@@ -1,0 +1,194 @@
+/* =====================================================================
+   TỶ PHÚ ĐẤT VIỆT 3D - dang_nhap.css (Dùng cho Đăng nhập & Đăng ký)
+   ===================================================================== */
+
+@import url('trang_chu.css');
+
+.auth-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  width: 480px;
+  max-width: 100%;
+  background: var(--ctp-cream);
+  border: 3px solid #ffffff;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+.auth-header {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  padding: 22px 24px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.auth-header.register {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+}
+
+.auth-logo {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+}
+
+.auth-title {
+  font-size: 23px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.auth-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.94;
+  margin-top: 4px;
+}
+
+.auth-body {
+  padding: 24px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #4a3d31;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ctp-sand-dark);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ctp-ink);
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.form-input:focus {
+  border-color: var(--ctp-blue);
+  box-shadow: 0 0 0 3px rgba(0, 152, 240, 0.18);
+}
+
+.char-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.char-pick-item {
+  background: #ffffff;
+  border: 2px solid var(--ctp-sand);
+  border-radius: 12px;
+  padding: 8px 4px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.char-pick-item img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+.char-pick-item span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  margin-top: 4px;
+  color: var(--ctp-ink);
+}
+
+.char-pick-item.selected {
+  border-color: #16a34a;
+  background: #dcfce7;
+  transform: translateY(-2px);
+}
+
+.demo-accounts-box {
+  background: #fffbeb;
+  border: 1.5px dashed #f59e0b;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.demo-accounts-title {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #92400e;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.demo-btns-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.demo-acc-btn {
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1.5px solid #fde68a;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ctp-ink);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.demo-acc-btn:hover {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.auth-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  padding-top: 6px;
+  border-top: 1px solid var(--ctp-sand);
+}
+
+.auth-footer-links a {
+  color: var(--ctp-blue-dark);
+  text-decoration: none;
+  font-weight: 800;
+}
+
+.auth-footer-links a:hover {
+  text-decoration: underline;
+}

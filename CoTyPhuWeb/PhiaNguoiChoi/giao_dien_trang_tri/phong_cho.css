@@ -1,0 +1,194 @@
+/* =====================================================================
+   TỶ PHÚ ĐẤT VIỆT 3D - phong_cho.css
+   ===================================================================== */
+
+@import url('trang_chu.css');
+
+.waiting-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 20px;
+}
+
+.room-banner-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #ffffff;
+  border: 2px solid var(--ctp-sand);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+.room-code-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+  border: 2px solid #f59e0b;
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #78350f;
+  cursor: pointer;
+}
+
+.seats-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.seat-slot-card {
+  background: #ffffff;
+  border: 2.5px solid var(--ctp-sand);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  min-height: 205px;
+  justify-content: center;
+}
+
+.seat-slot-card.occupied {
+  border-color: var(--slot-color, #0e8cc7);
+  background: linear-gradient(180deg, #f8fcff 0%, #ffffff 65%);
+}
+
+.seat-slot-card.empty {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.seat-ava-wrap {
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
+  border: 3px solid var(--slot-color, #0e8cc7);
+  background: #eef6ff;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+.seat-ava-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+.seat-player-name {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: var(--ctp-ink);
+}
+
+.seat-role-badge {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.seat-role-badge.bot {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.char-switch-mini {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.char-dot-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.char-dot-btn.active {
+  border-color: #f59e0b;
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px #fef08a;
+}
+
+.waiting-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--ctp-sand);
+}
+
+/* Hộp trò chuyện trực tuyến */
+.chat-box-messages {
+  height: 300px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1.5px solid var(--ctp-sand);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chat-msg-item {
+  background: var(--ctp-cream);
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.chat-msg-item strong {
+  color: #0369a1;
+  font-weight: 900;
+}
+
+.chat-msg-time {
+  font-size: 11px;
+  color: var(--ctp-muted);
+  margin-left: 6px;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ctp-sand-dark);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .waiting-layout {
+    grid-template-columns: 1fr;
+  }
+}

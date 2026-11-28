@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ví Xu Của Tôi - Tỷ Phú Đất Việt 3D</title>
+  <link rel="stylesheet" href="../giao_dien_trang_tri/vi_xu.css">
+</head>
+<body>
+  <div class="ctp-app-shell">
+    <div id="thanh-dieu-huong"></div>
+
+    <section class="wallet-hero">
+      <div class="wallet-balance-block">
+        <img src="../hinh_anh/giao_dien/dong_xu.svg" alt="Đồng Xu" class="wallet-big-coin">
+        <div>
+          <div class="wallet-label">Số dư Ví Xu hiện có</div>
+          <div id="wallet-so-du" class="wallet-amount">0 Xu</div>
+        </div>
+      </div>
+
+      <button type="button" id="btn-diem-danh" class="ctp-btn ctp-btn-green ctp-btn-lg">
+        🎁 ĐIỂM DANH NHẬN +5,000 XU
+      </button>
+    </section>
+
+    <section class="ctp-panel">
+      <div class="ctp-panel-header gold">
+        <h2 class="ctp-panel-title">💎 Nạp Gói Xu Khuyến Mãi (Demo Miễn Phí)</h2>
+      </div>
+      <div class="ctp-panel-body">
+        <div class="packs-grid">
+          <div class="pack-card">
+            <div class="pack-icon">🪙</div>
+            <div class="pack-title">Gói Khởi Nghiệp</div>
+            <div class="pack-xu">+10,000 Xu</div>
+            <p class="pack-desc">Phù hợp tham gia các bàn đấu phổ thông 1,000 Xu.</p>
+            <button type="button" class="ctp-btn ctp-btn-blue ctp-btn-sm" data-nap-goi="GOI_KHOI_NGHIEP">NHẬN NGAY</button>
+          </div>
+
+          <div class="pack-card">
+            <div class="pack-icon">💰</div>
+            <div class="pack-title">Gói Đại Gia Bất Động Sản</div>
+            <div class="pack-xu">+50,000 Xu</div>
+            <p class="pack-desc">Sẵn sàng chinh phục các phòng cược lớn 5,000 Xu.</p>
+            <button type="button" class="ctp-btn ctp-btn-gold ctp-btn-sm" data-nap-goi="GOI_DAI_GIA">NHẬN NGAY</button>
+          </div>
+
+          <div class="pack-card">
+            <div class="pack-icon">👑</div>
+            <div class="pack-title">Gói Tỷ Phú Di Sản</div>
+            <div class="pack-xu">+200,000 Xu</div>
+            <p class="pack-desc">Thống lĩnh bảng xếp hạng Đại Gia Đất Việt!</p>
+            <button type="button" class="ctp-btn ctp-btn-green ctp-btn-sm" data-nap-goi="GOI_TY_PHU">NHẬN NGAY</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ctp-panel">
+      <div class="ctp-panel-header">
+        <h2 class="ctp-panel-title">📋 Lịch Sử Biến Động Ví Xu</h2>
+      </div>
+      <div class="ctp-panel-body">
+        <div class="ctp-table-wrap">
+          <table class="ctp-table">
+            <thead>
+              <tr>
+                <th>Loại giao dịch</th>
+                <th>Số Xu thay đổi</th>
+                <th>Số dư sau GD</th>
+                <th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody id="wallet-tx-body">
+              <tr><td colspan="4" style="text-align:center;padding:20px">Đang tải lịch sử giao dịch...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
+  <script src="../xu_ly_giao_dien/vi_xu.js"></script>
+</body>
+</html>

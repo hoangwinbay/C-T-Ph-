@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Nhập - Tỷ Phú Đất Việt 3D</title>
+  <link rel="stylesheet" href="../giao_dien_trang_tri/dang_nhap.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="../hinh_anh/giao_dien/logo_ty_phu.svg" alt="Logo Tỷ Phú Đất Việt" class="auth-logo">
+        <h1 class="auth-title">TỶ PHÚ ĐẤT VIỆT 3D</h1>
+        <p class="auth-subtitle">Đăng nhập để chinh phục 40 Di Sản Việt Nam</p>
+      </div>
+
+      <form id="form-dang-nhap" class="auth-body">
+        <div class="form-group">
+          <label class="form-label" for="ten-dang-nhap">👤 Tên đăng nhập</label>
+          <input id="ten-dang-nhap" class="form-input" type="text" placeholder="Ví dụ: soixam" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="mat-khau">🔑 Mật khẩu</label>
+          <input id="mat-khau" class="form-input" type="password" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="ctp-btn ctp-btn-blue ctp-btn-lg" style="width:100%">
+          🎲 VÀO SẢNH TỶ PHÚ
+        </button>
+
+        <div class="demo-accounts-box">
+          <div class="demo-accounts-title">⚡ Đăng nhập nhanh tài khoản mẫu (Mật khẩu: 123456)</div>
+          <div class="demo-btns-row">
+            <button type="button" class="demo-acc-btn" data-demo-user="soixam">🐺 Sói Xám (50k Xu)</button>
+            <button type="button" class="demo-acc-btn" data-demo-user="meolaitau">🐱 Mèo Lái Tàu (35k Xu)</button>
+            <button type="button" class="demo-acc-btn" data-demo-user="cunvayxanh">🐶 Cún Váy Xanh (28k Xu)</button>
+            <button type="button" class="demo-acc-btn" data-demo-user="chobecgie">🐕 Chó Becgie (42k Xu)</button>
+          </div>
+        </div>
+
+        <div class="auth-footer-links">
+          <a href="dang_ky.html">✨ Tạo tài khoản mới (+25,000 Xu)</a>
+          <a href="trang_chu.html">🏠 Về trang chủ</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
+  <script src="../xu_ly_giao_dien/dang_nhap.js"></script>
+</body>
+</html>

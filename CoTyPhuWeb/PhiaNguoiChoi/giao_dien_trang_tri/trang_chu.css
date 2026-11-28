@@ -1,0 +1,558 @@
+/* =====================================================================
+   TỶ PHÚ ĐẤT VIỆT 3D - HÀNH TRÌNH DI SẢN
+   Tệp: trang_chu.css (Hệ thống giao diện nền tảng & Trang chủ Sảnh Di Sản)
+   Đồng bộ 100% bảng màu kem #fdf7ec, dải ruy-băng nổi, nút 3D & nền đồng cỏ
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap');
+
+:root {
+  --ctp-cream: #fdf7ec;
+  --ctp-cream-2: #f5efe6;
+  --ctp-sand: #eadcc5;
+  --ctp-sand-dark: #d6cab8;
+  --ctp-ink: #2b241d;
+  --ctp-muted: #6e5f50;
+  --ctp-blue: #0098f0;
+  --ctp-blue-dark: #0077c2;
+  --ctp-gold: #f59e0b;
+  --ctp-gold-dark: #b45309;
+  --ctp-green: #16a34a;
+  --ctp-green-dark: #15803d;
+  --ctp-red: #dc2626;
+  --ctp-red-dark: #991b1b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ctp-ink);
+  background: #4e6928 url('../hinh_anh/ban_co/background.jpg') no-repeat center center fixed;
+  background-size: cover;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 25%, rgba(22, 34, 14, 0.22) 0%, rgba(12, 18, 10, 0.62) 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ctp-app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 20px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ==========================================
+   THANH ĐIỀU HƯỚNG SẢNH (TOPBAR RIBBON)
+   ========================================== */
+.ctp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--ctp-cream);
+  border: 2.5px solid #ffffff;
+  border-bottom: 5px solid var(--ctp-sand-dark);
+  border-radius: 20px;
+  padding: 10px 18px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+  flex-wrap: wrap;
+}
+
+.ctp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+}
+
+.ctp-brand-logo {
+  width: 46px;
+  height: 46px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+}
+
+.ctp-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.ctp-brand-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ctp-ink);
+  letter-spacing: 0.4px;
+}
+
+.ctp-brand-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ctp-gold-dark);
+}
+
+.ctp-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ctp-nav-pill {
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #4f4337;
+  transition: all 0.16s ease;
+}
+
+.ctp-nav-pill:hover {
+  background: #f3e8d4;
+  color: var(--ctp-ink);
+}
+
+.ctp-nav-pill.active {
+  background: linear-gradient(180deg, #33ccff 0%, #0098f0 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #0077c2;
+}
+
+.ctp-user-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ctp-coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  border-radius: 999px;
+  padding: 5px 10px 5px 7px;
+  color: #78350f;
+  font-weight: 900;
+  font-size: 13.5px;
+  box-shadow: 0 3px 0 #d97706;
+  transition: transform 0.15s ease;
+}
+
+.ctp-coin-pill:hover {
+  transform: translateY(-1px);
+}
+
+.ctp-coin-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.ctp-coin-plus {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ctp-user-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--u-color, #0e8cc7);
+  color: #ffffff;
+  padding: 4px 8px 4px 5px;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.ctp-user-ava {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #ffffff;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+.ctp-user-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  max-width: 130px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ctp-logout-btn {
+  border: none;
+  background: rgba(0, 0, 0, 0.22);
+  color: #ffffff;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ctp-logout-btn:hover {
+  background: rgba(220, 38, 38, 0.85);
+}
+
+/* ==========================================
+   THẺ KHUNG KEM & NÚT BẤM 3D CHUẨN GAME
+   ========================================== */
+.ctp-panel {
+  background: var(--ctp-cream);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.38);
+  border: 2px solid #ffffff;
+}
+
+.ctp-panel-header {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #ffffff;
+}
+
+.ctp-panel-header.gold {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+}
+
+.ctp-panel-header.green {
+  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+}
+
+.ctp-panel-header.purple {
+  background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+}
+
+.ctp-panel-title {
+  font-size: 18px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.ctp-panel-body {
+  padding: 22px;
+}
+
+.ctp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: none;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: #ffffff;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.ctp-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.ctp-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.ctp-btn:disabled {
+  background: #9aa7b2 !important;
+  box-shadow: 0 4px 0 #74808a !important;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.ctp-btn-sm {
+  padding: 8px 16px;
+  font-size: 12.5px;
+}
+
+.ctp-btn-lg {
+  padding: 15px 32px;
+  font-size: 16px;
+}
+
+.ctp-btn-blue {
+  background: linear-gradient(180deg, #33ccff 0%, #0098f0 100%);
+  box-shadow: 0 4px 0 #0077c2, 0 8px 18px rgba(0, 152, 240, 0.32);
+}
+
+.ctp-btn-gold {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  box-shadow: 0 4px 0 #92400e, 0 8px 18px rgba(217, 119, 6, 0.32);
+}
+
+.ctp-btn-green {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  box-shadow: 0 4px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.32);
+}
+
+.ctp-btn-red {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  box-shadow: 0 4px 0 #991b1b, 0 8px 18px rgba(220, 38, 38, 0.32);
+}
+
+.ctp-btn-cream {
+  background: #ffffff;
+  color: var(--ctp-ink);
+  border: 2px solid var(--ctp-sand-dark);
+  box-shadow: 0 4px 0 #cbbba6;
+}
+
+/* ==========================================
+   TRANG CHỦ SẢNH CHÍNH (HERO + GRID)
+   ========================================== */
+.hero-banner {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  background: linear-gradient(135deg, #fffcf5 0%, #f7ebd4 100%);
+  border: 3px solid #ffffff;
+  border-radius: 24px;
+  padding: 28px 30px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+  align-items: center;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 10px;
+}
+
+.hero-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #231b12;
+  margin-bottom: 10px;
+}
+
+.hero-desc {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ctp-muted);
+  margin-bottom: 20px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-mascot-deck {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.mascot-mini-card {
+  background: #ffffff;
+  border: 2px solid var(--ctp-sand);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mascot-mini-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ctp-blue);
+}
+
+.mascot-mini-card.selected {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.2);
+}
+
+.mascot-mini-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: 50% 15%;
+  background: #eef6ff;
+  flex-shrink: 0;
+}
+
+.mascot-mini-info strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ctp-ink);
+}
+
+.mascot-mini-info span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ctp-muted);
+}
+
+.home-two-cols {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 22px;
+}
+
+.quick-room-row, .leader-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border: 1.5px solid var(--ctp-sand);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+}
+
+.quick-room-row:last-child, .leader-row:last-child {
+  margin-bottom: 0;
+}
+
+.leader-rank {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f3e8d4;
+  color: var(--ctp-ink);
+  font-weight: 900;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.leader-rank.top-1 { background: #fde047; color: #713f12; }
+.leader-rank.top-2 { background: #e2e8f0; color: #1e293b; }
+.leader-rank.top-3 { background: #fed7aa; color: #7c2d12; }
+
+.empty-box {
+  text-align: center;
+  padding: 26px 16px;
+  background: #ffffff;
+  border: 2px dashed var(--ctp-sand-dark);
+  border-radius: 14px;
+  color: var(--ctp-muted);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ==========================================
+   TOAST NOTIFICATION DÙNG CHUNG
+   ========================================== */
+.ctp-toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ctp-toast {
+  min-width: 260px;
+  max-width: 380px;
+  background: var(--ctp-cream);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  border: 2px solid #ffffff;
+  transition: all 0.3s ease;
+}
+
+.ctp-toast.fade-out {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+.ctp-toast-head {
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(180deg, #33ccff 0%, #0098f0 100%);
+}
+
+.ctp-toast-success .ctp-toast-head {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+}
+
+.ctp-toast-error .ctp-toast-head {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+}
+
+.ctp-toast-body {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ctp-ink);
+}
+
+@media (max-width: 920px) {
+  .hero-banner, .home-two-cols {
+    grid-template-columns: 1fr;
+  }
+  .hero-heading {
+    font-size: 28px;
+  }
+}

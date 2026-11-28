@@ -1,0 +1,54 @@
+<mxfile host="app.diagrams.net" modified="2026-11-28T16:50:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="cotyphu-arch" name="Kien Truc He Thong Co Ty Phu Web">
+    <mxGraphModel dx="1280" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Tầng 1: Phía Người Chơi -->
+        <mxCell id="client_box" value="PHÍA NGƯỜI CHƠI (PhiaNguoiChoi)&#xa;• Giao diện HTML5 &amp; CSS3 (9 màn hình)&#xa;• Bàn cờ 3D Isometric (Three.js + WebGL)&#xa;• Kết nối REST API &amp; WebSocket (ket_noi_may_chu.js)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;align=left;spacingLeft=14;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="180" width="270" height="180" as="geometry"/>
+        </mxCell>
+
+        <!-- Tầng 2: Máy Chủ Java Spring Boot -->
+        <mxCell id="server_box" value="MÁY CHỦ JAVA SPRING BOOT (MayChuJava)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="420" y="90" width="350" height="390" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ctrl_box" value="Tầng Controller (REST API)&#xa;TaiKhoan • TrangChu • Phong&#xa;Xu • VanChoi • LichSu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="server_box">
+          <mxGeometry x="25" y="50" width="300" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ws_box" value="Tầng WebSocket (/ws/cotyphu)&#xa;CauHinhWebSocket • XuLyWebSocket&#xa;(Đồng bộ phòng chờ, Chat &amp; Bàn cờ 3D)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="server_box">
+          <mxGeometry x="25" y="135" width="300" height="75" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="game_box" value="Tầng Game Engine (com.cotyphu.game)&#xa;BanCo • QuanCo • XucXac • LuatChoi • QuanLyLuotChoi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="server_box">
+          <mxGeometry x="25" y="225" width="300" height="65" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="dao_box" value="Tầng Truy Xuất Dữ Liệu (DAO + JDBC)&#xa;TaiKhoanDAO • PhongDAO • VanChoiDAO&#xa;TaiSanDAO • XuDAO • LichSuDAO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="server_box">
+          <mxGeometry x="25" y="305" width="300" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Tầng 3: Cơ Sở Dữ Liệu -->
+        <mxCell id="db_box" value="CƠ SỞ DỮ LIỆU (CoSoDuLieu)&#xa;Microsoft SQL Server (CoTyPhuDB)&#xa;+ Dự phòng tự động H2 Embedded&#xa;&#xa;8 Bảng: TaiKhoan, DiaDanh (40 ô),&#xa;PhongChoi, NguoiChoi, VanChoi,&#xa;TaiSan, GiaoDichXu, LichSuChoi" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="860" y="165" width="250" height="220" as="geometry"/>
+        </mxCell>
+
+        <!-- Các luồng kết nối -->
+        <mxCell id="edge1" value="HTTP REST JSON&#xa;(:8080/api/*)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="client_box" target="ctrl_box">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="edge2" value="WebSocket Realtime&#xa;(ws://:8080/ws/cotyphu)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#9673a6;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="client_box" target="ws_box">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="edge3" value="JDBC / HikariCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="dao_box" target="db_box">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

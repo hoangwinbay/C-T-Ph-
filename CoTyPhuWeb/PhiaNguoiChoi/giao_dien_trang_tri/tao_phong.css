@@ -1,0 +1,102 @@
+/* =====================================================================
+   TỶ PHÚ ĐẤT VIỆT 3D - tao_phong.css
+   ===================================================================== */
+
+@import url('trang_chu.css');
+
+.create-room-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.create-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.create-form-grid .full-span {
+  grid-column: 1 / -1;
+}
+
+.field-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #4a3d31;
+}
+
+.field-input, .field-select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ctp-sand-dark);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ctp-ink);
+  outline: none;
+}
+
+.field-input:focus, .field-select:focus {
+  border-color: var(--ctp-blue);
+}
+
+.option-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.opt-pill {
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--ctp-sand);
+  background: #ffffff;
+  text-align: center;
+  font-weight: 800;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.opt-pill.active {
+  background: linear-gradient(180deg, #daf1ff 0%, #ffffff 100%);
+  border-color: var(--ctp-blue);
+  color: #0369a1;
+  box-shadow: 0 3px 10px rgba(0, 152, 240, 0.18);
+}
+
+.bot-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border: 2px solid var(--ctp-sand);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .create-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .option-pills {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

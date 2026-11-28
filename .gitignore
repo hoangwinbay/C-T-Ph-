@@ -1,0 +1,20 @@
+# Maven & Java build outputs
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.log
+
+# Runtime embedded database
+**/data/
+*.mv.db
+*.trace.db
+
+# IDE & OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
