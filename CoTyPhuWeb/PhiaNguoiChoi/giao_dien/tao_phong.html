@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo Phòng Đấu Mới - Tỷ Phú Đất Việt 3D</title>
+  <link rel="stylesheet" href="../giao_dien_trang_tri/tao_phong.css">
+</head>
+<body>
+  <div class="ctp-app-shell">
+    <div id="thanh-dieu-huong"></div>
+
+    <div class="create-room-wrap">
+      <section class="ctp-panel">
+        <div class="ctp-panel-header green">
+          <h1 class="ctp-panel-title">➕ Thiết Lập Phòng Đấu Di Sản</h1>
+          <a href="danh_sach_phong.html" class="ctp-btn ctp-btn-cream ctp-btn-sm">← QUAY LẠI</a>
+        </div>
+
+        <form id="form-tao-phong" class="ctp-panel-body">
+          <div class="create-form-grid">
+            <div class="field-box">
+              <label class="field-label" for="ten-phong">🏷️ Tên phòng thi đấu</label>
+              <input id="ten-phong" class="field-input" type="text" placeholder="Nhập tên phòng..." required>
+            </div>
+
+            <div class="field-box">
+              <label class="field-label" for="mat-khau-phong">🔒 Mật khẩu phòng (để trống nếu công khai)</label>
+              <input id="mat-khau-phong" class="field-input" type="text" placeholder="Không bắt buộc">
+            </div>
+
+            <div class="field-box full-span">
+              <label class="field-label">👥 Số người chơi tối đa</label>
+              <div class="option-pills">
+                <div class="opt-pill" data-group="soNguoi" data-val="2">2 Người</div>
+                <div class="opt-pill" data-group="soNguoi" data-val="3">3 Người</div>
+                <div class="opt-pill active" data-group="soNguoi" data-val="4">4 Người (Chuẩn)</div>
+              </div>
+            </div>
+
+            <div class="field-box full-span">
+              <label class="field-label">🪙 Mức cược Ví Xu mỗi người (Người thắng nhận toàn bộ quỹ thưởng)</label>
+              <div class="option-pills">
+                <div class="opt-pill" data-group="mucCuoc" data-val="0">Miễn phí (0 Xu)</div>
+                <div class="opt-pill active" data-group="mucCuoc" data-val="1000">1,000 Xu</div>
+                <div class="opt-pill" data-group="mucCuoc" data-val="5000">5,000 Xu</div>
+                <div class="opt-pill" data-group="mucCuoc" data-val="10000">10,000 Xu</div>
+              </div>
+            </div>
+
+            <div class="field-box full-span">
+              <label class="field-label">💵 Vốn khởi điểm trên bàn cờ</label>
+              <div class="option-pills">
+                <div class="opt-pill" data-group="vonDau" data-val="10000">10 Tỷ</div>
+                <div class="opt-pill active" data-group="vonDau" data-val="15000">15 Tỷ (Chuẩn)</div>
+                <div class="opt-pill" data-group="vonDau" data-val="20000">20 Tỷ</div>
+                <div class="opt-pill" data-group="vonDau" data-val="30000">30 Tỷ</div>
+              </div>
+            </div>
+
+            <div class="field-box full-span">
+              <label class="field-label">⏱️ Thời gian giới hạn ván đấu</label>
+              <div class="option-pills">
+                <div class="opt-pill" data-group="thoiGian" data-val="10">10 Phút</div>
+                <div class="opt-pill active" data-group="thoiGian" data-val="20">20 Phút (Chuẩn)</div>
+                <div class="opt-pill" data-group="thoiGian" data-val="30">30 Phút</div>
+                <div class="opt-pill" data-group="thoiGian" data-val="45">45 Phút</div>
+              </div>
+            </div>
+
+            <div class="bot-toggle-row full-span">
+              <div>
+                <strong style="font-size:14px">🤖 Cho phép thêm Máy AI (Bot) lấp chỗ trống</strong>
+                <div style="font-size:12px;color:#6e5f50;font-weight:600">Giúp bạn bắt đầu ván ngay kể cả khi chỉ có 1 người trong phòng chờ.</div>
+              </div>
+              <input id="cho-phep-bot" type="checkbox" checked style="width:22px;height:22px;accent-color:#16a34a">
+            </div>
+          </div>
+
+          <div class="create-actions">
+            <a href="danh_sach_phong.html" class="ctp-btn ctp-btn-cream">HỦY</a>
+            <button type="submit" class="ctp-btn ctp-btn-green ctp-btn-lg">🚀 MỞ PHÒNG CHỜ NGAY</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
+  <script src="../xu_ly_giao_dien/tao_phong.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+/* =====================================================================
+   TỶ PHÚ ĐẤT VIỆT 3D - vi_xu.css (Ví Xu & Bảng Lịch Sử Đấu)
+   ===================================================================== */
+
+@import url('trang_chu.css');
+
+.wallet-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+  border: 3px solid #ffffff;
+  border-radius: 22px;
+  padding: 24px 28px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.wallet-balance-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.wallet-big-coin {
+  width: 68px;
+  height: 68px;
+}
+
+.wallet-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #92400e;
+  text-transform: uppercase;
+}
+
+.wallet-amount {
+  font-size: 34px;
+  font-weight: 900;
+  color: #78350f;
+}
+
+.packs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.pack-card {
+  background: #ffffff;
+  border: 2px solid var(--ctp-sand);
+  border-radius: 18px;
+  padding: 20px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.pack-card:hover {
+  transform: translateY(-4px);
+  border-color: #f59e0b;
+}
+
+.pack-icon {
+  font-size: 40px;
+}
+
+.pack-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ctp-ink);
+}
+
+.pack-xu {
+  font-size: 22px;
+  font-weight: 900;
+  color: #d97706;
+}
+
+.pack-desc {
+  font-size: 12.5px;
+  color: var(--ctp-muted);
+  font-weight: 600;
+}
+
+/* Bảng Giao Dịch & Lịch Sử Chơi */
+.ctp-table-wrap {
+  overflow-x: auto;
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1.5px solid var(--ctp-sand);
+}
+
+.ctp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.ctp-table th {
+  background: #f5efe6;
+  color: #4a3d31;
+  font-weight: 900;
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--ctp-sand);
+}
+
+.ctp-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f1e9dc;
+  font-weight: 700;
+}
+
+.ctp-table tr:last-child td {
+  border-bottom: none;
+}
+
+.xu-pos { color: #15803d; font-weight: 900; }
+.xu-neg { color: #dc2626; font-weight: 900; }
+
+.badge-kq {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.badge-kq.thang { background: #dcfce7; color: #15803d; }
+.badge-kq.thua { background: #e2e8f0; color: #334155; }
+.badge-kq.pha_san { background: #fee2e2; color: #b91c1c; }
+
+@media (max-width: 820px) {
+  .packs-grid {
+    grid-template-columns: 1fr;
+  }
+}

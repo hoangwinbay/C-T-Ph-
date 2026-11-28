@@ -1,0 +1,142 @@
+-- =====================================================================
+-- TỶ PHÚ ĐẤT VIỆT 3D - HÀNH TRÌNH DI SẢN
+-- Tệp: TaoBang.sql
+-- Mô tả: Khởi tạo 8 bảng dữ liệu cốt lõi khớp với tầng Model/DAO Java
+-- =====================================================================
+
+USE CoTyPhuDB;
+GO
+
+IF OBJECT_ID(N'dbo.LichSuChoi', N'U') IS NOT NULL DROP TABLE dbo.LichSuChoi;
+IF OBJECT_ID(N'dbo.TaiSan', N'U') IS NOT NULL DROP TABLE dbo.TaiSan;
+IF OBJECT_ID(N'dbo.VanChoi', N'U') IS NOT NULL DROP TABLE dbo.VanChoi;
+IF OBJECT_ID(N'dbo.NguoiChoi', N'U') IS NOT NULL DROP TABLE dbo.NguoiChoi;
+IF OBJECT_ID(N'dbo.PhongChoi', N'U') IS NOT NULL DROP TABLE dbo.PhongChoi;
+IF OBJECT_ID(N'dbo.GiaoDichXu', N'U') IS NOT NULL DROP TABLE dbo.GiaoDichXu;
+IF OBJECT_ID(N'dbo.DiaDanh', N'U') IS NOT NULL DROP TABLE dbo.DiaDanh;
+IF OBJECT_ID(N'dbo.TaiKhoan', N'U') IS NOT NULL DROP TABLE dbo.TaiKhoan;
+GO
+
+-- 1. Bảng Tài Khoản Người Dùng
+CREATE TABLE dbo.TaiKhoan (
+    ma_tai_khoan       INT IDENTITY(1,1) PRIMARY KEY,
+    ten_dang_nhap      NVARCHAR(50)  NOT NULL UNIQUE,
+    mat_khau_hash      NVARCHAR(255) NOT NULL,
+    ho_ten             NVARCHAR(100) NOT NULL,
+    email              NVARCHAR(120) NULL,
+    nhan_vat_mac_dinh  INT           NOT NULL DEFAULT 0,
+    so_du_xu           BIGINT        NOT NULL DEFAULT 20000,
+    so_tran_thang      INT           NOT NULL DEFAULT 0,
+    so_tran_choi       INT           NOT NULL DEFAULT 0,
+    ngay_diem_danh     DATE          NULL,
+    trang_thai         NVARCHAR(20)  NOT NULL DEFAULT N'HOAT_DONG',
+    ngay_tao           DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);
+
+-- 2. Bảng 40 Ô Địa Danh Bàn Cờ Việt Nam
+CREATE TABLE dbo.DiaDanh (
+    ma_o                  INT           PRIMARY KEY,
+    ten_dia_danh          NVARCHAR(120) NOT NULL,
+    loai_o                NVARCHAR(30)  NOT NULL,
+    nhom_mau              NVARCHAR(40)  NULL,
+    ma_mau_hex            NVARCHAR(16)  NULL,
+    canh_ban_co           NVARCHAR(20)  NOT NULL,
+    gia_mua               INT           NOT NULL DEFAULT 0,
+    tien_thue_co_ban      INT           NOT NULL DEFAULT 0,
+    tien_thue_bo_mau      INT           NOT NULL DEFAULT 0,
+    tien_thue_khach_san   INT           NOT NULL DEFAULT 0,
+    bieu_tuong            NVARCHAR(16)  NULL,
+    mo_ta                 NVARCHAR(300) NULL
+);
+
+-- 3. Bảng Phòng Chơi
+CREATE TABLE dbo.PhongChoi (
+    ma_phong             INT IDENTITY(1,1) PRIMARY KEY,
+    ma_code              NVARCHAR(12)  NOT NULL UNIQUE,
+    ten_phong            NVARCHAR(100) NOT NULL,
+    mat_khau_phong       NVARCHAR(60)  NULL,
+    ma_chu_phong         INT           NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
+    ten_chu_phong        NVARCHAR(100) NOT NULL,
+    so_nguoi_toi_da      INT           NOT NULL DEFAULT 4,
+    muc_cuoc_xu          BIGINT        NOT NULL DEFAULT 1000,
+    von_khoi_diem        INT           NOT NULL DEFAULT 15000,
+    thoi_gian_tran_phut  INT           NOT NULL DEFAULT 20,
+    cho_phep_bot         BIT           NOT NULL DEFAULT 1,
+    trang_thai           NVARCHAR(20)  NOT NULL DEFAULT N'CHO',
+    ngay_tao             DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);
+
+-- 4. Bảng Người Chơi Trong Phòng / Bàn Cờ
+CREATE TABLE dbo.NguoiChoi (
+    ma_nguoi_choi   INT IDENTITY(1,1) PRIMARY KEY,
+    ma_phong        INT           NOT NULL REFERENCES dbo.PhongChoi(ma_phong) ON DELETE CASCADE,
+    ma_tai_khoan    INT           NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
+    ten_hien_thi    NVARCHAR(100) NOT NULL,
+    la_bot          BIT           NOT NULL DEFAULT 0,
+    vi_tri_ghe      INT           NOT NULL,
+    nhan_vat        INT           NOT NULL DEFAULT 0,
+    san_sang        BIT           NOT NULL DEFAULT 1,
+    tien_mat        INT           NOT NULL DEFAULT 15000,
+    vi_tri_o        INT           NOT NULL DEFAULT 0,
+    trong_tu        BIT           NOT NULL DEFAULT 0,
+    so_luot_tu      INT           NOT NULL DEFAULT 0,
+    the_ra_tu       INT           NOT NULL DEFAULT 0,
+    da_pha_san      BIT           NOT NULL DEFAULT 0
+);
+
+-- 5. Bảng Ván Chơi
+CREATE TABLE dbo.VanChoi (
+    ma_van                  INT IDENTITY(1,1) PRIMARY KEY,
+    ma_phong                INT           NOT NULL REFERENCES dbo.PhongChoi(ma_phong) ON DELETE CASCADE,
+    luot_hien_tai           INT           NOT NULL DEFAULT 0,
+    tong_so_luot            INT           NOT NULL DEFAULT 0,
+    thoi_gian_con_lai_giay  INT           NOT NULL DEFAULT 1200,
+    trang_thai              NVARCHAR(25)  NOT NULL DEFAULT N'DANG_DIEN_RA',
+    ma_nguoi_thang          INT           NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
+    ten_nguoi_thang         NVARCHAR(100) NULL,
+    ly_do_thang             NVARCHAR(200) NULL,
+    thoi_gian_bat_dau       DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
+    thoi_gian_ket_thuc      DATETIME2     NULL
+);
+
+-- 6. Bảng Tài Sản Sở Hữu Trong Ván Chơi
+CREATE TABLE dbo.TaiSan (
+    ma_tai_san          INT IDENTITY(1,1) PRIMARY KEY,
+    ma_van              INT NOT NULL REFERENCES dbo.VanChoi(ma_van) ON DELETE CASCADE,
+    ma_o                INT NOT NULL REFERENCES dbo.DiaDanh(ma_o),
+    vi_tri_ghe_so_huu   INT NOT NULL,
+    cap_cong_trinh      INT NOT NULL DEFAULT 0,
+    tong_gia_tri        INT NOT NULL DEFAULT 0,
+    he_so_le_hoi        INT NOT NULL DEFAULT 1,
+    co_khien            BIT NOT NULL DEFAULT 0,
+    so_luot_cup_dien    INT NOT NULL DEFAULT 0
+);
+
+-- 7. Bảng Giao Dịch Ví Xu
+CREATE TABLE dbo.GiaoDichXu (
+    ma_giao_dich    INT IDENTITY(1,1) PRIMARY KEY,
+    ma_tai_khoan    INT           NOT NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan) ON DELETE CASCADE,
+    loai_giao_dich  NVARCHAR(30)  NOT NULL,
+    so_xu           BIGINT        NOT NULL,
+    so_du_sau       BIGINT        NOT NULL,
+    ghi_chu         NVARCHAR(255) NULL,
+    thoi_gian       DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);
+
+-- 8. Bảng Lịch Sử Chơi
+CREATE TABLE dbo.LichSuChoi (
+    ma_lich_su          INT IDENTITY(1,1) PRIMARY KEY,
+    ma_van              INT           NULL REFERENCES dbo.VanChoi(ma_van),
+    ma_phong            INT           NULL REFERENCES dbo.PhongChoi(ma_phong),
+    ma_tai_khoan        INT           NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
+    ten_phong           NVARCHAR(100) NOT NULL,
+    ten_nguoi_choi      NVARCHAR(100) NOT NULL,
+    nhan_vat            INT           NOT NULL DEFAULT 0,
+    hang_chung_cuoc     INT           NOT NULL DEFAULT 1,
+    tai_san_cuoi_tran   INT           NOT NULL DEFAULT 0,
+    xu_thay_doi         BIGINT        NOT NULL DEFAULT 0,
+    ket_qua             NVARCHAR(20)  NOT NULL,
+    ly_do               NVARCHAR(200) NULL,
+    thoi_gian_ghi       DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);
+GO

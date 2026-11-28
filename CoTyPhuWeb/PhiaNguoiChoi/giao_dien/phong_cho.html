@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phòng Chờ Trực Tuyến - Tỷ Phú Đất Việt 3D</title>
+  <link rel="stylesheet" href="../giao_dien_trang_tri/phong_cho.css">
+</head>
+<body>
+  <div class="ctp-app-shell">
+    <div id="thanh-dieu-huong"></div>
+
+    <div class="waiting-layout">
+      <section class="ctp-panel">
+        <div class="ctp-panel-header">
+          <h1 class="ctp-panel-title" id="wait-ten-phong">Phòng Chờ Tỷ Phú</h1>
+          <button type="button" id="btn-roi-phong" class="ctp-btn ctp-btn-red ctp-btn-sm">🚪 RỜI PHÒNG</button>
+        </div>
+
+        <div class="ctp-panel-body">
+          <div class="room-banner-bar">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:#6e5f50">THÔNG SỐ VÁN ĐẤU</div>
+              <strong id="wait-thong-so" style="font-size:14px">Đang đồng bộ thông tin phòng...</strong>
+            </div>
+            <div id="wait-ma-code" class="room-code-big" title="Nhấn để sao chép mã phòng">#VN0000</div>
+          </div>
+
+          <div id="wait-seats-grid" class="seats-grid-4"></div>
+
+          <div class="waiting-controls">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" id="btn-them-bot" class="ctp-btn ctp-btn-cream ctp-btn-sm">🤖 + THÊM MÁY</button>
+              <button type="button" id="btn-xoa-bot" class="ctp-btn ctp-btn-cream ctp-btn-sm">➖ BỚT MÁY</button>
+            </div>
+            <button type="button" id="btn-bat-dau-van" class="ctp-btn ctp-btn-green ctp-btn-lg">
+              🎲 BẮT ĐẦU VÁN ĐẤU
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="ctp-panel">
+        <div class="ctp-panel-header gold">
+          <h2 class="ctp-panel-title">💬 Trò Chuyện Phòng Chờ</h2>
+        </div>
+        <div class="ctp-panel-body">
+          <div id="wait-chat-list" class="chat-box-messages"></div>
+          <form id="wait-chat-form" class="chat-input-row">
+            <input id="wait-chat-input" class="chat-input" type="text" placeholder="Nhập tin nhắn giao lưu..." maxlength="180">
+            <button type="submit" class="ctp-btn ctp-btn-blue ctp-btn-sm">GỬI</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
+  <script src="../xu_ly_giao_dien/phong_cho.js"></script>
+</body>
+</html>

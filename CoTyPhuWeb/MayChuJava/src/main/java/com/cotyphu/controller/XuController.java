@@ -1,0 +1,83 @@
+package com.cotyphu.controller;
+
+import com.cotyphu.dao.TaiKhoanDAO;
+import com.cotyphu.dao.XuDAO;
+import com.cotyphu.model.TaiKhoan;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/xu")
+public class XuController {
+
+    private final XuDAO xuDAO;
+    private final TaiKhoanDAO taiKhoanDAO;
+
+    public XuController(XuDAO xuDAO, TaiKhoanDAO taiKhoanDAO) {
+        this.xuDAO = xuDAO;
+        this.taiKhoanDAO = taiKhoanDAO;
+    }
+
+    @GetMapping("/{maTaiKhoan}")
+    public ResponseEntity<?> layViXu(@PathVariable int maTaiKhoan) {
+        Optional<TaiKhoan> opt = taiKhoanDAO.timTheoMa(maTaiKhoan);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("loi", "Không tìm thấy tài khoản"));
+        }
+        TaiKhoan tk = opt.get();
+        boolean daDiemDanh = LocalDate.now().equals(tk.getNgayDiemDanh());
+        return ResponseEntity.ok(Map.of(
+                "maTaiKhoan", tk.getMaTaiKhoan(),
+                "hoTen", tk.getHoTen(),
+                "soDuXu", tk.getSoDuXu(),
+                "daDiemDanhHomNay", daDiemDanh,
+                "giaoDich", xuDAO.layLichSuGiaoDich(maTaiKhoan, 30)
+        ));
+    }
+
+    @PostMapping("/diem-danh")
+    public ResponseEntity<?> diemDanh(@RequestBody Map<String, Object> body) {
+        int maTaiKhoan = ((Number) body.getOrDefault("maTaiKhoan", 0)).intValue();
+        try {
+            long soDuMoi = xuDAO.diemDanhHangNgay(maTaiKhoan);
+            return ResponseEntity.ok(Map.of("soDuXu", soDuMoi, "thongBao", "Điểm danh thành công! +5,000 Xu"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("loi", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/nap-goi")
+    public ResponseEntity<?> napGoiXu(@RequestBody Map<String, Object> body) {
+        int maTaiKhoan = ((Number) body.getOrDefault("maTaiKhoan", 0)).intValue();
+        String maGoi = String.valueOf(body.getOrDefault("maGoi", "GOI_KHOI_NGHIEP"));
+
+        long soXu;
+        String tenGoi;
+        switch (maGoi) {
+            case "GOI_DAI_GIA" -> {
+                soXu = 50000L;
+                tenGoi = "Nạp Gói Đại Gia Bất Động Sản (+50,000 Xu)";
+            }
+            case "GOI_TY_PHU" -> {
+                soXu = 200000L;
+                tenGoi = "Nạp Gói Tỷ Phú Di Sản (+200,000 Xu)";
+            }
+            default -> {
+                soXu = 10000L;
+                tenGoi = "Nạp Gói Khởi Nghiệp (+10,000 Xu)";
+            }
+        }
+
+        try {
+            long soDuMoi = xuDAO.thayDoiXu(maTaiKhoan, soXu, "NAP_XU", tenGoi);
+            return ResponseEntity.ok(Map.of("soDuXu", soDuMoi, "thongBao", tenGoi));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("loi", e.getMessage()));
+        }
+    }
+}

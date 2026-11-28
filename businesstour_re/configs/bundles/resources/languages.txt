@@ -1,1 +1,0 @@
-﻿["ar-AR","cs-CS","da-DA","de-DE","en-EN","es-AG","es-ES","fi-FI","fr-FR","hi-HI","hr-HR","hu-HU","id-ID","it-IT","ja-JA","ko-KO","ms-MS","nl-NL","pl-PL","pt-BR","pt-PT","ro-RO","ru-RU","sv-SV","th-TH","tr-TR","uk-UK","vi-VI","zh-ZH"]

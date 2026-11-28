@@ -1,0 +1,162 @@
+/* =====================================================================
+   TỶ PHÚ ĐẤT VIỆT 3D - danh_sach_phong.css
+   ===================================================================== */
+
+@import url('trang_chu.css');
+
+.lobby-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.join-code-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.join-code-input {
+  width: 170px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ctp-sand-dark);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-align: center;
+  color: var(--ctp-ink);
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+}
+
+.room-card {
+  background: #ffffff;
+  border: 2px solid var(--ctp-sand);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 8px 20px rgba(34, 42, 54, 0.08);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.room-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ctp-blue);
+}
+
+.room-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.room-code-tag {
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.6px;
+}
+
+.room-status-tag {
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.room-status-tag.cho {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.room-status-tag.dang-choi {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.room-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ctp-ink);
+}
+
+.room-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--ctp-cream);
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.room-meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ctp-muted);
+}
+
+.room-meta-item strong {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ctp-ink);
+  margin-top: 2px;
+}
+
+.room-avatars-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.room-seats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seat-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px dashed var(--ctp-sand-dark);
+  background: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.seat-dot.filled {
+  border-style: solid;
+  border-color: var(--ctp-blue);
+}
+
+.seat-dot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
