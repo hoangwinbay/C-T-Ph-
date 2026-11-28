@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tỷ Phú Đất Việt 3D - Hành Trình Di Sản</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 3D WebGL Canvas Layer -->
+  <div id="canvas-container"></div>
+
+  <!-- UI Overlay Layer -->
+  <div id="ui-layer">
+    <!-- 4 Corners Player HUD Cards -->
+    <div class="player-hud-card corner-top-left" id="hud-player-0" data-player="0" data-open-assets="0" title="Click để mở bảng Quản lý Bất động sản">
+      <div class="hud-ribbon-header">
+        <div class="hud-name-row">
+          <span class="hud-player-name">Sói Xám</span>
+        </div>
+      </div>
+      <div class="hud-card-body">
+        <div class="hud-money-row">
+          <span class="hud-money" id="hud-money-0">15 Tỷ</span>
+          <span class="hud-cash-icon" aria-hidden="true">💵</span>
+        </div>
+        <div class="hud-divider-bar"></div>
+      </div>
+      <div class="hud-assets-tab">
+        <span class="hud-assets-label">Tài sản:</span>
+        <span class="hud-networth" id="hud-networth-0">15 Tỷ</span>
+      </div>
+      <div class="hud-avatar-box">
+        <div class="hud-avatar">
+          <img class="hud-avatar-img" id="hud-avatar-img-0" alt="Sói Xám">
+        </div>
+        <div class="hud-turn-indicator">LƯỢT ĐI</div>
+      </div>
+    </div>
+
+    <div class="player-hud-card corner-top-right" id="hud-player-1" data-player="1" data-open-assets="1" title="Click để mở bảng Quản lý Bất động sản">
+      <div class="hud-ribbon-header">
+        <div class="hud-name-row">
+          <span class="hud-player-name">Mèo Lái Tàu</span>
+        </div>
+      </div>
+      <div class="hud-card-body">
+        <div class="hud-money-row">
+          <span class="hud-money" id="hud-money-1">15 Tỷ</span>
+          <span class="hud-cash-icon" aria-hidden="true">💵</span>
+        </div>
+        <div class="hud-divider-bar"></div>
+      </div>
+      <div class="hud-assets-tab">
+        <span class="hud-assets-label">Tài sản:</span>
+        <span class="hud-networth" id="hud-networth-1">15 Tỷ</span>
+      </div>
+      <div class="hud-avatar-box">
+        <div class="hud-avatar">
+          <img class="hud-avatar-img" id="hud-avatar-img-1" alt="Mèo Lái Tàu">
+        </div>
+        <div class="hud-turn-indicator">LƯỢT ĐI</div>
+      </div>
+    </div>
+
+    <div class="player-hud-card corner-bottom-left" id="hud-player-2" data-player="2" data-open-assets="2" title="Click để mở bảng Quản lý Bất động sản">
+      <div class="hud-ribbon-header">
+        <div class="hud-name-row">
+          <span class="hud-player-name">Cún Váy Xanh</span>
+        </div>
+      </div>
+      <div class="hud-card-body">
+        <div class="hud-money-row">
+          <span class="hud-money" id="hud-money-2">15 Tỷ</span>
+          <span class="hud-cash-icon" aria-hidden="true">💵</span>
+        </div>
+        <div class="hud-divider-bar"></div>
+      </div>
+      <div class="hud-assets-tab">
+        <span class="hud-assets-label">Tài sản:</span>
+        <span class="hud-networth" id="hud-networth-2">15 Tỷ</span>
+      </div>
+      <div class="hud-avatar-box">
+        <div class="hud-avatar">
+          <img class="hud-avatar-img" id="hud-avatar-img-2" alt="Cún Váy Xanh">
+        </div>
+        <div class="hud-turn-indicator">LƯỢT ĐI</div>
+      </div>
+    </div>
+
+    <div class="player-hud-card corner-bottom-right" id="hud-player-3" data-player="3" data-open-assets="3" title="Click để mở bảng Quản lý Bất động sản">
+      <div class="hud-ribbon-header">
+        <div class="hud-name-row">
+          <span class="hud-player-name">Chó Becgie</span>
+        </div>
+      </div>
+      <div class="hud-card-body">
+        <div class="hud-money-row">
+          <span class="hud-money" id="hud-money-3">15 Tỷ</span>
+          <span class="hud-cash-icon" aria-hidden="true">💵</span>
+        </div>
+        <div class="hud-divider-bar"></div>
+      </div>
+      <div class="hud-assets-tab">
+        <span class="hud-assets-label">Tài sản:</span>
+        <span class="hud-networth" id="hud-networth-3">15 Tỷ</span>
+      </div>
+      <div class="hud-avatar-box">
+        <div class="hud-avatar">
+          <img class="hud-avatar-img" id="hud-avatar-img-3" alt="Chó Becgie">
+        </div>
+        <div class="hud-turn-indicator">LƯỢT ĐI</div>
+      </div>
+    </div>
+
+    <!-- Match Timer Pill (20:00 countdown & 30s per turn) -->
+    <div id="match-timer-pill" class="match-timer-pill" title="Thời gian trận đấu & lượt hiện tại">
+      <span>⏱️</span>
+      <span id="match-timer-text">20:00</span>
+      <span class="timer-sep">|</span>
+      <span id="turn-timer-wrap" class="turn-timer-wrap">⏳ <span id="turn-timer-text">15s</span></span>
+    </div>
+
+    <!-- Toast container for notifications / Pass GO -->
+    <div id="game-toast-container" class="game-toast-container"></div>
+
+    <!-- Modal Mua & Nâng Cấp Bất Động Sản 3D -->
+    <div id="property-modal-overlay" class="modal-overlay hidden">
+      <div class="property-modal" id="property-modal">
+        <!-- Modal Header -->
+        <div class="modal-header">
+          <button type="button" id="btn-modal-close-x" class="build-close-x hidden" aria-label="Đóng">✕</button>
+          <div class="modal-badge-row">
+            <span class="modal-type-badge" id="modal-type-badge">MUA ĐẤT</span>
+            <div class="modal-player-tag" id="modal-player-tag">
+              <span class="modal-player-icon" id="modal-player-icon">🐺</span>
+              <span class="modal-player-name" id="modal-player-name">Sói Xám</span>
+              <span class="modal-player-money" id="modal-player-money">15 Tỷ</span>
+            </div>
+          </div>
+          <div class="modal-title-row">
+            <div class="modal-tile-icon" id="modal-tile-icon">🏛️</div>
+            <div class="modal-title-text">
+              <h2 class="modal-tile-name" id="modal-tile-name">Văn Miếu - Quốc Tử Giám</h2>
+              <span class="modal-tile-group" id="modal-tile-group">Nhóm 1 • Thủ Đô Ngàn Năm</span>
+            </div>
+          </div>
+          <p class="modal-tile-desc" id="modal-tile-desc">Trường đại học đầu tiên của Việt Nam tại Thủ đô Hà Nội.</p>
+        </div>
+
+        <!-- Modal Body Content -->
+        <div class="modal-body" id="modal-body-content"></div>
+
+        <!-- Modal Footer Actions -->
+        <div class="modal-footer" id="modal-footer-actions">
+          <button id="btn-modal-action" class="btn-modal-primary">Mua đất [500 Triệu]</button>
+          <button id="btn-modal-cancel" class="btn-modal-secondary">Bỏ qua</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Chiến Thắng Đột Tử (Sudden Death Victory Modal) -->
+    <div id="victory-modal-overlay" class="modal-overlay hidden">
+      <div class="victory-modal" id="victory-modal">
+        <div class="modal-bar-header victory-bar">
+          <h1 class="victory-title" id="victory-title">🏆 CHIẾN THẮNG!</h1>
+        </div>
+
+        <div class="victory-body">
+          <div class="victory-player-card" id="victory-player-card">
+            <div class="victory-player-avatar" id="victory-player-avatar">🐺</div>
+            <div class="victory-player-info">
+              <div class="victory-player-name" id="victory-player-name">Sói Xám</div>
+              <div class="victory-player-stat" id="victory-player-stat">20 Tỷ 💵</div>
+            </div>
+          </div>
+
+          <div class="victory-landmarks-showcase" id="victory-landmarks-showcase">
+            <div class="showcase-grid">
+              <div class="showcase-item">
+                <span class="showcase-icon">⛰️</span>
+                <span class="showcase-name">Tam Đảo</span>
+              </div>
+              <div class="showcase-item">
+                <span class="showcase-icon">🌊</span>
+                <span class="showcase-name">Pongour</span>
+              </div>
+              <div class="showcase-item">
+                <span class="showcase-icon">🧭</span>
+                <span class="showcase-name">Cà Mau</span>
+              </div>
+              <div class="showcase-item">
+                <span class="showcase-icon">🏰</span>
+                <span class="showcase-name">Bà Nà</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="victory-actions">
+            <button id="btn-restart-game" class="btn-build-buy gold">
+              <span>🔄 CHƠI VÁN MỚI</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Nhà Tù Côn Đảo (Jail Turn Action Modal) -->
+    <div id="jail-modal-overlay" class="modal-overlay hidden">
+      <div class="jail-modal" id="jail-modal">
+        <div class="modal-bar-header jail-bar">
+          <h2 class="jail-title">⛓️ NHÀ TÙ CÔN ĐẢO</h2>
+          <span class="jail-badge" id="jail-badge">1/3</span>
+        </div>
+
+        <div class="jail-options-container" id="jail-options-container"></div>
+      </div>
+    </div>
+
+    <!-- Modal Sân Bay Di Sản (Ô 30 - Flight Hub) -->
+    <div id="airport-modal-overlay" class="modal-overlay hidden">
+      <div class="airport-modal" id="airport-modal">
+        <div class="airport-header">
+          <div class="airport-badge-row">
+            <span class="airport-badge">✈️ CHUYẾN BAY DI SẢN</span>
+            <span class="airport-player-pill" id="airport-player-pill">🐺 Sói Xám</span>
+          </div>
+          <h2 class="airport-title">Sân Bay Di Sản</h2>
+          <p class="airport-desc">Chọn bất kỳ ô đích nào trên bàn cờ để bay thẳng tới ngay lập tức!</p>
+        </div>
+        <div class="airport-tiles-grid" id="airport-tiles-grid"></div>
+      </div>
+    </div>
+
+    <!-- Modal Quản Lý Bất Động Sản & Cảnh Báo Phá Sản -->
+    <div id="assets-modal-overlay" class="modal-overlay hidden">
+      <div class="assets-modal" id="assets-modal">
+        <div class="modal-bar-header">
+          <h2 class="assets-title" id="assets-title">TÀI SẢN</h2>
+          <button type="button" id="btn-assets-close-x" class="build-close-x" aria-label="Đóng">✕</button>
+        </div>
+
+        <div class="assets-body">
+          <div class="assets-debt-box hidden" id="assets-debt-box">
+            <div class="debt-stat">
+              <span>Nợ</span>
+              <strong id="debt-required">0 Triệu</strong>
+            </div>
+            <div class="debt-stat">
+              <span>Tiền mặt</span>
+              <strong id="debt-current">0 Triệu</strong>
+            </div>
+            <div class="debt-stat danger">
+              <span>Thiếu</span>
+              <strong id="debt-shortfall">0 Triệu</strong>
+            </div>
+          </div>
+
+          <div class="assets-list" id="assets-list"></div>
+
+          <div class="assets-footer" id="assets-footer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Roll Button (Inner Board Lower Center) -->
+    <button id="btn-roll" class="btn-roll" type="button">QUAY</button>
+  </div>
+
+  <!-- Local Offline Libraries -->
+  <script src="libs/three.min.js"></script>
+  <script src="libs/confetti.min.js"></script>
+  <script src="board_data.js"></script>
+  <script src="player_sprites.js"></script>
+  <script src="banknote_texture.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

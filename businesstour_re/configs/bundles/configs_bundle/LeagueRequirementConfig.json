@@ -1,0 +1,42 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.LeagueRequirementConfig",
+  "_name": "LeagueRequirementConfig",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": -5163884117484189911
+    },
+    "m_Name": "LeagueRequirementConfig",
+    "_leagueSettingsArray": [
+      {
+        "_chipsRequirement": 0,
+        "_bet": 100
+      },
+      {
+        "_chipsRequirement": 10000,
+        "_bet": 200
+      },
+      {
+        "_chipsRequirement": 30000,
+        "_bet": 500
+      },
+      {
+        "_chipsRequirement": 100000,
+        "_bet": 1000
+      },
+      {
+        "_chipsRequirement": 1000000,
+        "_bet": 2000
+      },
+      {
+        "_chipsRequirement": 10000000,
+        "_bet": 5000
+      }
+    ]
+  }
+}

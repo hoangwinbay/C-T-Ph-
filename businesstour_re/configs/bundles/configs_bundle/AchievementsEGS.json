@@ -1,0 +1,303 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.AchievementsConfig",
+  "_name": "AchievementsEGS",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": -3527726494137726523
+    },
+    "m_Name": "AchievementsEGS",
+    "_achievementsArray": [
+      {
+        "_achievementName": "TRIPLE_MONOPOLY_I",
+        "_achievementGroup": "winsTripleMonopoly",
+        "_eGroup": 0,
+        "_keyName": "achievements_txt_won_triple_01_name",
+        "_keyDescription": "achievements_txt_won_triple_01_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 6326728628705030391
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 10,
+        "_statName": "tripleMonopolyWins"
+      },
+      {
+        "_achievementName": "TRIPLE_MONOPOLY_II",
+        "_achievementGroup": "winsTripleMonopoly",
+        "_eGroup": 0,
+        "_keyName": "achievements_txt_won_triple_02_name",
+        "_keyDescription": "achievements_txt_won_triple_02_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -4158878052581234956
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 50,
+        "_statName": "tripleMonopolyWins"
+      },
+      {
+        "_achievementName": "TRIPLE_MONOPOLY_III",
+        "_achievementGroup": "winsTripleMonopoly",
+        "_eGroup": 0,
+        "_keyName": "achievements_txt_won_triple_03_name",
+        "_keyDescription": "achievements_txt_won_triple_03_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -7281594616286462042
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 100,
+        "_statName": "tripleMonopolyWins"
+      },
+      {
+        "_achievementName": "LINE_MONOPOLY_I",
+        "_achievementGroup": "winsLineMonopoly",
+        "_eGroup": 1,
+        "_keyName": "achievements_txt_won_line_01_name",
+        "_keyDescription": "achievements_txt_won_line_01_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 5773276809444332388
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 5,
+        "_statName": "buyAllCitiesOneSide"
+      },
+      {
+        "_achievementName": "LINE_MONOPOLY_II",
+        "_achievementGroup": "winsLineMonopoly",
+        "_eGroup": 1,
+        "_keyName": "achievements_txt_won_line_02_name",
+        "_keyDescription": "achievements_txt_won_line_02_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -8928586688074718227
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 25,
+        "_statName": "buyAllCitiesOneSide"
+      },
+      {
+        "_achievementName": "LINE_MONOPOLY_III",
+        "_achievementGroup": "winsLineMonopoly",
+        "_eGroup": 1,
+        "_keyName": "achievements_txt_won_line_03_name",
+        "_keyDescription": "achievements_txt_won_line_03_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 6360973219737687190
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 50,
+        "_statName": "buyAllCitiesOneSide"
+      },
+      {
+        "_achievementName": "RESORT_MONOPOLY_I",
+        "_achievementGroup": "winsResortMonopoly",
+        "_eGroup": 2,
+        "_keyName": "achievements_txt_won_resort_01_name",
+        "_keyDescription": "achievements_txt_won_resort_01_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 5821685164479995114
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 10,
+        "_statName": "buyAllResortCities"
+      },
+      {
+        "_achievementName": "RESORT_MONOPOLY_II",
+        "_achievementGroup": "winsResortMonopoly",
+        "_eGroup": 2,
+        "_keyName": "achievements_txt_won_resort_02_name",
+        "_keyDescription": "achievements_txt_won_resort_02_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -5747068704288638974
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 50,
+        "_statName": "buyAllResortCities"
+      },
+      {
+        "_achievementName": "RESORT_MONOPOLY_III",
+        "_achievementGroup": "winsResortMonopoly",
+        "_eGroup": 2,
+        "_keyName": "achievements_txt_won_resort_03_name",
+        "_keyDescription": "achievements_txt_won_resort_03_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -9163640350646409028
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 100,
+        "_statName": "buyAllResortCities"
+      },
+      {
+        "_achievementName": "LEASES_I",
+        "_achievementGroup": "winsEnemiesBankrupt",
+        "_eGroup": 3,
+        "_keyName": "achievements_txt_won_lastplayer_01_name",
+        "_keyDescription": "achievements_txt_won_lastplayer_01_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 8316726664359035607
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 10,
+        "_statName": "bankruptAllOpponents"
+      },
+      {
+        "_achievementName": "LEASES_II",
+        "_achievementGroup": "winsEnemiesBankrupt",
+        "_eGroup": 3,
+        "_keyName": "achievements_txt_won_lastplayer_02_name",
+        "_keyDescription": "achievements_txt_won_lastplayer_02_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 6804360755472168143
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 50,
+        "_statName": "bankruptAllOpponents"
+      },
+      {
+        "_achievementName": "LEASES_III",
+        "_achievementGroup": "winsEnemiesBankrupt",
+        "_eGroup": 3,
+        "_keyName": "achievements_txt_won_lastplayer_03_name",
+        "_keyDescription": "achievements_txt_won_lastplayer_03_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 7404707293764623067
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 100,
+        "_statName": "bankruptAllOpponents"
+      },
+      {
+        "_achievementName": "TRAVELER_I",
+        "_achievementGroup": "travelsDone",
+        "_eGroup": 4,
+        "_keyName": "achievements_txt_traveler_01_name",
+        "_keyDescription": "achievements_txt_traveler_01_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 5892119415732939695
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 50,
+        "_statName": "worldTour"
+      },
+      {
+        "_achievementName": "TRAVELER_II",
+        "_achievementGroup": "travelsDone",
+        "_eGroup": 4,
+        "_keyName": "achievements_txt_traveler_02_name",
+        "_keyDescription": "achievements_txt_traveler_02_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -5967141817511581573
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 200,
+        "_statName": "worldTour"
+      },
+      {
+        "_achievementName": "TRAVELER_III",
+        "_achievementGroup": "travelsDone",
+        "_eGroup": 4,
+        "_keyName": "achievements_txt_traveler_03_name",
+        "_keyDescription": "achievements_txt_traveler_03_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 8997039358827711278
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 500,
+        "_statName": "worldTour"
+      },
+      {
+        "_achievementName": "ELECTRICIAN",
+        "_achievementGroup": "blackoutsDone",
+        "_eGroup": 5,
+        "_keyName": "achievements_txt_light_name",
+        "_keyDescription": "achievements_txt_light_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -7035745330202391809
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 50,
+        "_statName": "turnOffLights"
+      },
+      {
+        "_achievementName": "LUCKY",
+        "_achievementGroup": "escapedJailFirstTry",
+        "_eGroup": 6,
+        "_keyName": "achievements_txt_lucky_name",
+        "_keyDescription": "achievements_txt_lucky_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 8471160703261548895
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 50,
+        "_statName": "escapeLostIslandWithPair"
+      },
+      {
+        "_achievementName": "VIEW_FROM_ABOVE",
+        "_achievementGroup": "highestRentMultiplier",
+        "_eGroup": 7,
+        "_keyName": "achievements_txt_multipler_name",
+        "_keyDescription": "achievements_txt_multipler_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -8994939695906942649
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": ""
+      },
+      {
+        "_achievementName": "UNFAIR_GAME",
+        "_achievementGroup": "threePairsInRowDone",
+        "_eGroup": 8,
+        "_keyName": "achievements_txt_pair_3x_name",
+        "_keyDescription": "achievements_txt_pair_3x_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": -3384072120503056398
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": ""
+      }
+    ]
+  }
+}

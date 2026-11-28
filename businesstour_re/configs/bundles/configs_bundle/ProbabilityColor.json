@@ -1,0 +1,39 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.ProbabilityColorAsset",
+  "_name": "ProbabilityColor",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": -6814536410873642468
+    },
+    "m_Name": "ProbabilityColor",
+    "_colorItems": [
+      {
+        "_value": 0.05000000074505806,
+        "_color": {
+          "rgba": 4294608870
+        }
+      },
+      {
+        "_value": 0.20000000298023224,
+        "_color": {
+          "rgba": 4294617770
+        }
+      },
+      {
+        "_value": 0.5,
+        "_color": {
+          "rgba": 4294631815
+        }
+      }
+    ],
+    "_defaultColor": {
+      "rgba": 4294967295
+    }
+  }
+}

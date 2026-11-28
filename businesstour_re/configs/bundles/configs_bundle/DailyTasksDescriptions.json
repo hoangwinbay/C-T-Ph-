@@ -1,0 +1,48 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.TasksDescriptionSettings",
+  "_name": "DailyTasksDescriptions",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": 1635502961175544660
+    },
+    "m_Name": "DailyTasksDescriptions",
+    "_descriptions": {
+      "m_keys": [
+        "rollPair",
+        "spendOnProperty",
+        "buildHotels",
+        "buyOut",
+        "buildResorts",
+        "travel",
+        "chanceCards",
+        "passStart",
+        "collectRent",
+        "goToIsland",
+        "monopoly",
+        "rollOdd",
+        "rollEven"
+      ],
+      "m_values": [
+        "daily_tasks_txt_task_09",
+        "daily_tasks_txt_task_13",
+        "daily_tasks_txt_task_12",
+        "daily_tasks_txt_task_06",
+        "daily_tasks_txt_task_08",
+        "daily_tasks_txt_task_07",
+        "daily_tasks_txt_task_05",
+        "daily_tasks_txt_task_04",
+        "daily_tasks_txt_task_03",
+        "daily_tasks_txt_task_02",
+        "daily_tasks_txt_task_01",
+        "daily_tasks_txt_task_11",
+        "daily_tasks_txt_task_10"
+      ]
+    }
+  }
+}

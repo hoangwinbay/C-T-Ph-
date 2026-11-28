@@ -1,0 +1,1010 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.CreditsConfig",
+  "_name": "CreditsConfig",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": 5720642969042241545
+    },
+    "m_Name": "CreditsConfig",
+    "_fontVerdana": {
+      "m_FileID": 1,
+      "m_PathID": 6924553513203149270
+    },
+    "_fontArchive": {
+      "m_FileID": 2,
+      "m_PathID": -1219815792849549487
+    },
+    "_creditsEntry": [
+      {
+        "_key": "",
+        "_fontSize": 36,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 16,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_company_publisher",
+        "_fontSize": 36,
+        "_fontStyle": 0,
+        "_font": 1,
+        "_preferedHeight": 50,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 36,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 10,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_general_producer",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 34,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_general_producer_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 34,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 31,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_company_developer",
+        "_fontSize": 36,
+        "_fontStyle": 0,
+        "_font": 1,
+        "_preferedHeight": 80,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_production",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_production_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_production_name02",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_production_name03",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_art_direction",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_art_direction_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_art_direction_name02",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_2d_art",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_2d_art_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_2d_art_name02",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_2d_art_name03",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_2d_art_name04",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_2d_art_name05",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_2d_art_name06",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_2d_art_name07",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 36,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_music_sound",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_music_sound_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_management",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_management_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_management_name02",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_gamedesign",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_gamedesign_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_gamedesign_name02",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_gamedesign_name03",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_programming",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_programming_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_programming_name02",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_programming_name03",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_programming_name04",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_programming_name05",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_support",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_support_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_support_name02",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_pr",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_pr_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name01",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name02",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name03",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name04",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name05",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name06",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name07",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name08",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name09",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name10",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name11",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name12",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name13",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name14",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name15",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name16",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name17",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name18",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name19",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name20",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name21",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name22",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name23",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name24",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name25",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name26",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name27",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name28",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name29",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name30",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name31",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name32",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name33",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name34",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name35",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name36",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name37",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name38",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name39",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name40",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name41",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name42",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name43",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name44",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name45",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name46",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name47",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name48",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name49",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name50",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name51",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name52",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 36,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 10,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 36,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 10,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name53",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 34,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 36,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 10,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name54",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name55",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name56",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name57",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name58",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name59",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name60",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 36,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 10,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 36,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 10,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name61",
+        "_fontSize": 26,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 34,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "",
+        "_fontSize": 36,
+        "_fontStyle": 1,
+        "_font": 0,
+        "_preferedHeight": 10,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name62",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name63",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name64",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      },
+      {
+        "_key": "credits_txt_thanks_name65",
+        "_fontSize": 26,
+        "_fontStyle": 0,
+        "_font": 0,
+        "_preferedHeight": 40,
+        "_tags": "<color=black>{0}</color>"
+      }
+    ]
+  }
+}

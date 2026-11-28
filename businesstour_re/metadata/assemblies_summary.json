@@ -1,0 +1,1199 @@
+{
+  "metadata_version": 31,
+  "totals": {
+    "images": 130,
+    "types": 21500,
+    "methods": 139829,
+    "fields": 82042,
+    "properties": 29334,
+    "events": 2330,
+    "parameters": 136462,
+    "string_literals": 28922
+  },
+  "assemblies": [
+    {
+      "name": "Assembly-CSharp.dll",
+      "typeCount": 5623,
+      "methodCount": 36429,
+      "fieldCount": 17823,
+      "propertyCount": 9306,
+      "eventCount": 1002,
+      "namespaces": {
+        "BusinessTour": 2547,
+        "<global>": 185,
+        "MessagePack.Decoders": 170,
+        "MessagePack.Formatters": 119,
+        "Navigation": 59,
+        "BusinessTour.Offers": 42,
+        "MessagePack.Formatters.BusinessTour": 41,
+        "MessagePack.Internal": 33,
+        "MessagePack": 28,
+        "MessagePack.Unity": 25,
+        "MessagePack.Resolvers": 20,
+        "BusinessTour.VoiceChat": 16,
+        "BusinessTour.UserGeneratedContent": 15,
+        "BusinessTour.BuildingConfig": 13,
+        "BusinessTour.Defs": 13,
+        "BusinessTour.Leagues": 11,
+        "BusinessTour.Firebase": 10,
+        "BusinessTour.InputSystem": 9,
+        "OptimizedScrollList": 9,
+        "BusinessTour.Rules": 8,
+        "BusinessTour.VoiceChatControls": 8,
+        "ExternalJson": 8,
+        "UnityEngine.UI": 8,
+        "BusinessTour.AntiCheat": 7,
+        "BusinessTour.Cheats.Model": 7,
+        "BusinessTour.PublicPlayerProfile.RecentGames": 7,
+        "BusinessTour.BoardDecorationsConfig": 6,
+        "BusinessTour.Rules.ThrowDice": 6,
+        "BusinessTour.Rules.WinConditions": 6,
+        "Creobit.Backend.Auth": 6,
+        "BusinessTour.Profanity": 5,
+        "GAF.Objects": 5,
+        "BusinessTour.Gameplay.Board": 4,
+        "MessagePack.Formatters.AntiCheat": 4,
+        "Navigation.MapsManagement": 4,
+        "AcceptTermsAndPolicyScene": 3,
+        "BusinessTour.Crashlytics": 3,
+        "BusinessTour.Defs.VoiceChat": 3,
+        "BusinessTour.Permissions": 3,
+        "BusinessTour.Rules.MapModify": 3,
+        "Creobit": 3,
+        "Creobit.Backend.Link": 3,
+        "InputHelpHints": 3,
+        "PressAScene": 3,
+        "BusinessTour.League.Data": 2,
+        "BusinessTour.UI.Lobby.MatchSeedView": 2,
+        "Creobit.Backend": 2,
+        "Creobit.Localization": 2,
+        "GAF.Assets": 2,
+        "GAF.Core": 2,
+        "GAFInternal.Objects": 2,
+        "PatternMasters.Input": 2,
+        "BusinessTour.Editor": 1,
+        "BusinessTour.SeedCalculator.Tests": 1,
+        "BusinessTour.UI.GameHUD.PlayerPanel.TurnPrediction": 1,
+        "GAFInternal.Core": 1,
+        "MessagePack.Formatters.UnityEngine": 1,
+        "MessagePack.LZ4": 1,
+        "PhotonExtension": 1,
+        "StoreArabicSupport": 1,
+        "System.Reflection": 1
+      }
+    },
+    {
+      "name": "mscorlib.dll",
+      "typeCount": 1863,
+      "methodCount": 14178,
+      "fieldCount": 7624,
+      "propertyCount": 2285,
+      "eventCount": 4
+    },
+    {
+      "name": "System.dll",
+      "typeCount": 1973,
+      "methodCount": 15640,
+      "fieldCount": 8844,
+      "propertyCount": 3689,
+      "eventCount": 118
+    },
+    {
+      "name": "UnityEngine.UIElementsModule.dll",
+      "typeCount": 1548,
+      "methodCount": 10806,
+      "fieldCount": 5723,
+      "propertyCount": 2780,
+      "eventCount": 57
+    },
+    {
+      "name": "Unity.InputSystem.dll",
+      "typeCount": 643,
+      "methodCount": 5788,
+      "fieldCount": 3215,
+      "propertyCount": 1542,
+      "eventCount": 39
+    },
+    {
+      "name": "System.Xml.dll",
+      "typeCount": 669,
+      "methodCount": 6663,
+      "fieldCount": 3736,
+      "propertyCount": 1757,
+      "eventCount": 2
+    },
+    {
+      "name": "PlayFab.dll",
+      "typeCount": 1308,
+      "methodCount": 4401,
+      "fieldCount": 7283,
+      "propertyCount": 65,
+      "eventCount": 892
+    },
+    {
+      "name": "Assembly-CSharp-firstpass.dll",
+      "typeCount": 947,
+      "methodCount": 4995,
+      "fieldCount": 2787,
+      "propertyCount": 395,
+      "eventCount": 1,
+      "namespaces": {
+        "UniRx.Operators": 165,
+        "UniRx": 129,
+        "UniRx.Triggers": 37,
+        "UniRx.InternalUtil": 16,
+        "IngameDebugConsole": 13,
+        "DG.Tweening": 8,
+        "<global>": 6,
+        "UniRx.Diagnostics": 6,
+        "CodeStage.AdvancedFPSCounter": 5,
+        "CodeStage.AdvancedFPSCounter.CountersData": 5,
+        "UnityEngine.SignInWithApple": 5,
+        "SFB": 3,
+        "CodeStage.AdvancedFPSCounter.Labels": 2,
+        "UniRx.Toolkit": 2,
+        "CodeStage.AdvancedFPSCounter.Utils": 1,
+        "ExitGames.Client.Photon": 1,
+        "RandomchaosLtd.SAUIM": 1,
+        "TMPro": 1,
+        "UnityEngine.UI.Extensions": 1
+      }
+    },
+    {
+      "name": "System.Data.dll",
+      "typeCount": 241,
+      "methodCount": 3458,
+      "fieldCount": 1202,
+      "propertyCount": 426,
+      "eventCount": 11
+    },
+    {
+      "name": "UnityEngine.CoreModule.dll",
+      "typeCount": 778,
+      "methodCount": 3740,
+      "fieldCount": 2632,
+      "propertyCount": 631,
+      "eventCount": 17
+    },
+    {
+      "name": "Unity.TextMeshPro.dll",
+      "typeCount": 197,
+      "methodCount": 1819,
+      "fieldCount": 1717,
+      "propertyCount": 423,
+      "eventCount": 6
+    },
+    {
+      "name": "System.Core.dll",
+      "typeCount": 665,
+      "methodCount": 3439,
+      "fieldCount": 1264,
+      "propertyCount": 672,
+      "eventCount": 1
+    },
+    {
+      "name": "Newtonsoft.Json.dll",
+      "typeCount": 311,
+      "methodCount": 2435,
+      "fieldCount": 1021,
+      "propertyCount": 456,
+      "eventCount": 6
+    },
+    {
+      "name": "UnityEngine.TextCoreTextEngineModule.dll",
+      "typeCount": 109,
+      "methodCount": 752,
+      "fieldCount": 1163,
+      "propertyCount": 123,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.UI.dll",
+      "typeCount": 205,
+      "methodCount": 1904,
+      "fieldCount": 861,
+      "propertyCount": 506,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.Stores.dll",
+      "typeCount": 296,
+      "methodCount": 1264,
+      "fieldCount": 1071,
+      "propertyCount": 131,
+      "eventCount": 3
+    },
+    {
+      "name": "Photon3Unity3D.dll",
+      "typeCount": 99,
+      "methodCount": 973,
+      "fieldCount": 625,
+      "propertyCount": 204,
+      "eventCount": 1
+    },
+    {
+      "name": "ACTk.Runtime.dll",
+      "typeCount": 144,
+      "methodCount": 1673,
+      "fieldCount": 559,
+      "propertyCount": 133,
+      "eventCount": 15
+    },
+    {
+      "name": "spine-csharp.dll",
+      "typeCount": 119,
+      "methodCount": 1168,
+      "fieldCount": 668,
+      "propertyCount": 366,
+      "eventCount": 13
+    },
+    {
+      "name": "Unity.Purchasing.dll",
+      "typeCount": 428,
+      "methodCount": 1294,
+      "fieldCount": 898,
+      "propertyCount": 198,
+      "eventCount": 36
+    },
+    {
+      "name": "PhotonVoice.API.dll",
+      "typeCount": 197,
+      "methodCount": 1032,
+      "fieldCount": 819,
+      "propertyCount": 267,
+      "eventCount": 5
+    },
+    {
+      "name": "spine-unity.dll",
+      "typeCount": 118,
+      "methodCount": 738,
+      "fieldCount": 502,
+      "propertyCount": 85,
+      "eventCount": 36
+    },
+    {
+      "name": "Mono.Security.dll",
+      "typeCount": 128,
+      "methodCount": 788,
+      "fieldCount": 739,
+      "propertyCount": 207,
+      "eventCount": 0
+    },
+    {
+      "name": "DOTween.dll",
+      "typeCount": 189,
+      "methodCount": 1074,
+      "fieldCount": 625,
+      "propertyCount": 18,
+      "eventCount": 1
+    },
+    {
+      "name": "GAF.dll",
+      "typeCount": 132,
+      "methodCount": 952,
+      "fieldCount": 504,
+      "propertyCount": 294,
+      "eventCount": 3
+    },
+    {
+      "name": "UnityEngine.IMGUIModule.dll",
+      "typeCount": 54,
+      "methodCount": 713,
+      "fieldCount": 388,
+      "propertyCount": 145,
+      "eventCount": 1
+    },
+    {
+      "name": "UnityEngine.PropertiesModule.dll",
+      "typeCount": 165,
+      "methodCount": 839,
+      "fieldCount": 379,
+      "propertyCount": 151,
+      "eventCount": 0
+    },
+    {
+      "name": "PhotonRealtime.dll",
+      "typeCount": 80,
+      "methodCount": 575,
+      "fieldCount": 580,
+      "propertyCount": 121,
+      "eventCount": 3
+    },
+    {
+      "name": "PhotonUnityNetworking.dll",
+      "typeCount": 67,
+      "methodCount": 475,
+      "fieldCount": 340,
+      "propertyCount": 73,
+      "eventCount": 3
+    },
+    {
+      "name": "Unity.2D.Animation.Runtime.dll",
+      "typeCount": 94,
+      "methodCount": 461,
+      "fieldCount": 276,
+      "propertyCount": 69,
+      "eventCount": 3
+    },
+    {
+      "name": "UnityEngine.dll",
+      "typeCount": 1,
+      "methodCount": 0,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.PaymentProviderService.dll",
+      "typeCount": 122,
+      "methodCount": 392,
+      "fieldCount": 383,
+      "propertyCount": 131,
+      "eventCount": 0
+    },
+    {
+      "name": "PhotonVoice.dll",
+      "typeCount": 46,
+      "methodCount": 359,
+      "fieldCount": 197,
+      "propertyCount": 84,
+      "eventCount": 5
+    },
+    {
+      "name": "Coffee.SoftMaskForUGUI.dll",
+      "typeCount": 65,
+      "methodCount": 417,
+      "fieldCount": 217,
+      "propertyCount": 66,
+      "eventCount": 5
+    },
+    {
+      "name": "UnityEngine.AndroidJNIModule.dll",
+      "typeCount": 33,
+      "methodCount": 350,
+      "fieldCount": 127,
+      "propertyCount": 33,
+      "eventCount": 0
+    },
+    {
+      "name": "Ionic.Zip.Reduced.dll",
+      "typeCount": 42,
+      "methodCount": 155,
+      "fieldCount": 311,
+      "propertyCount": 25,
+      "eventCount": 0
+    },
+    {
+      "name": "PhotonUnityNetworking.Utilities.dll",
+      "typeCount": 59,
+      "methodCount": 276,
+      "fieldCount": 207,
+      "propertyCount": 16,
+      "eventCount": 4
+    },
+    {
+      "name": "Firebase.App.dll",
+      "typeCount": 44,
+      "methodCount": 334,
+      "fieldCount": 128,
+      "propertyCount": 33,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Analytics.dll",
+      "typeCount": 59,
+      "methodCount": 299,
+      "fieldCount": 160,
+      "propertyCount": 77,
+      "eventCount": 14
+    },
+    {
+      "name": "Creobit.Backend.PlayFab.dll",
+      "typeCount": 63,
+      "methodCount": 282,
+      "fieldCount": 130,
+      "propertyCount": 86,
+      "eventCount": 1,
+      "namespaces": {
+        "Creobit.Backend.Store": 6,
+        "Creobit.Backend": 5,
+        "Creobit.Backend.Inventory": 5,
+        "Creobit.Backend.Link": 4,
+        "Creobit.Backend.User": 4,
+        "<global>": 3,
+        "Creobit.Backend.Auth": 3,
+        "Creobit.Backend.Wallet": 3,
+        "Creobit.Backend.Application": 2
+      }
+    },
+    {
+      "name": "System.Drawing.dll",
+      "typeCount": 11,
+      "methodCount": 67,
+      "fieldCount": 198,
+      "propertyCount": 23,
+      "eventCount": 0
+    },
+    {
+      "name": "System.Numerics.dll",
+      "typeCount": 15,
+      "methodCount": 228,
+      "fieldCount": 41,
+      "propertyCount": 8,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.LiveContentAdapterService.dll",
+      "typeCount": 68,
+      "methodCount": 183,
+      "fieldCount": 165,
+      "propertyCount": 55,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.WebshopService.dll",
+      "typeCount": 72,
+      "methodCount": 167,
+      "fieldCount": 149,
+      "propertyCount": 30,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.InputForUIModule.dll",
+      "typeCount": 48,
+      "methodCount": 240,
+      "fieldCount": 221,
+      "propertyCount": 72,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.TextCoreFontEngineModule.dll",
+      "typeCount": 24,
+      "methodCount": 191,
+      "fieldCount": 141,
+      "propertyCount": 58,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.UnityWebRequestModule.dll",
+      "typeCount": 20,
+      "methodCount": 185,
+      "fieldCount": 92,
+      "propertyCount": 28,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.HierarchyCoreModule.dll",
+      "typeCount": 44,
+      "methodCount": 281,
+      "fieldCount": 131,
+      "propertyCount": 52,
+      "eventCount": 0
+    },
+    {
+      "name": "System.Xml.Linq.dll",
+      "typeCount": 38,
+      "methodCount": 228,
+      "fieldCount": 94,
+      "propertyCount": 46,
+      "eventCount": 0
+    },
+    {
+      "name": "Creobit.Backend.Unity.dll",
+      "typeCount": 29,
+      "methodCount": 134,
+      "fieldCount": 73,
+      "propertyCount": 21,
+      "eventCount": 4,
+      "namespaces": {
+        "Creobit.Backend.Store": 8,
+        "<global>": 3
+      }
+    },
+    {
+      "name": "PhotonChat.dll",
+      "typeCount": 23,
+      "methodCount": 147,
+      "fieldCount": 190,
+      "propertyCount": 31,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Collections.dll",
+      "typeCount": 93,
+      "methodCount": 209,
+      "fieldCount": 211,
+      "propertyCount": 37,
+      "eventCount": 0
+    },
+    {
+      "name": "FancyScrollView.dll",
+      "typeCount": 37,
+      "methodCount": 216,
+      "fieldCount": 121,
+      "propertyCount": 42,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Core.Internal.dll",
+      "typeCount": 70,
+      "methodCount": 181,
+      "fieldCount": 99,
+      "propertyCount": 29,
+      "eventCount": 1
+    },
+    {
+      "name": "Creobit.Backend.Core.dll",
+      "typeCount": 68,
+      "methodCount": 203,
+      "fieldCount": 120,
+      "propertyCount": 63,
+      "eventCount": 0,
+      "namespaces": {
+        "Creobit.Backend": 12,
+        "Creobit.Backend.Store": 12,
+        "Creobit.Backend.User": 4,
+        "<global>": 3,
+        "Creobit.Backend.Inventory": 3,
+        "Creobit.Backend.Wallet": 3,
+        "Creobit.Backend.Application": 2,
+        "Creobit.Backend.Auth": 2,
+        "Creobit.Backend.Link": 2
+      }
+    },
+    {
+      "name": "UnityEngine.AnimationModule.dll",
+      "typeCount": 37,
+      "methodCount": 143,
+      "fieldCount": 94,
+      "propertyCount": 12,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.GameCenterModule.dll",
+      "typeCount": 25,
+      "methodCount": 163,
+      "fieldCount": 87,
+      "propertyCount": 28,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Burst.dll",
+      "typeCount": 36,
+      "methodCount": 120,
+      "fieldCount": 69,
+      "propertyCount": 14,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.Security.dll",
+      "typeCount": 20,
+      "methodCount": 145,
+      "fieldCount": 49,
+      "propertyCount": 33,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.PhysicsModule.dll",
+      "typeCount": 21,
+      "methodCount": 120,
+      "fieldCount": 97,
+      "propertyCount": 25,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.UIModule.dll",
+      "typeCount": 11,
+      "methodCount": 177,
+      "fieldCount": 21,
+      "propertyCount": 33,
+      "eventCount": 2
+    },
+    {
+      "name": "Unity.2D.IK.Runtime.dll",
+      "typeCount": 24,
+      "methodCount": 158,
+      "fieldCount": 66,
+      "propertyCount": 28,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.AudioModule.dll",
+      "typeCount": 20,
+      "methodCount": 129,
+      "fieldCount": 22,
+      "propertyCount": 20,
+      "eventCount": 3
+    },
+    {
+      "name": "UnityEngine.Physics2DModule.dll",
+      "typeCount": 17,
+      "methodCount": 107,
+      "fieldCount": 54,
+      "propertyCount": 21,
+      "eventCount": 0
+    },
+    {
+      "name": "Firebase.Platform.dll",
+      "typeCount": 39,
+      "methodCount": 132,
+      "fieldCount": 69,
+      "propertyCount": 32,
+      "eventCount": 0
+    },
+    {
+      "name": "Firebase.Messaging.dll",
+      "typeCount": 23,
+      "methodCount": 165,
+      "fieldCount": 66,
+      "propertyCount": 58,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.AccessibilityModule.dll",
+      "typeCount": 21,
+      "methodCount": 144,
+      "fieldCount": 99,
+      "propertyCount": 50,
+      "eventCount": 3
+    },
+    {
+      "name": "UnityEngine.XRModule.dll",
+      "typeCount": 31,
+      "methodCount": 65,
+      "fieldCount": 139,
+      "propertyCount": 20,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.TextRenderingModule.dll",
+      "typeCount": 16,
+      "methodCount": 65,
+      "fieldCount": 77,
+      "propertyCount": 12,
+      "eventCount": 1
+    },
+    {
+      "name": "UnityEngine.UnityAnalyticsModule.dll",
+      "typeCount": 14,
+      "methodCount": 57,
+      "fieldCount": 25,
+      "propertyCount": 2,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.ParticleSystemModule.dll",
+      "typeCount": 17,
+      "methodCount": 75,
+      "fieldCount": 74,
+      "propertyCount": 31,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.InputLegacyModule.dll",
+      "typeCount": 13,
+      "methodCount": 81,
+      "fieldCount": 57,
+      "propertyCount": 24,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.TilemapModule.dll",
+      "typeCount": 15,
+      "methodCount": 59,
+      "fieldCount": 60,
+      "propertyCount": 13,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.Utilities.dll",
+      "typeCount": 26,
+      "methodCount": 98,
+      "fieldCount": 49,
+      "propertyCount": 14,
+      "eventCount": 2
+    },
+    {
+      "name": "UnityEngine.TerrainModule.dll",
+      "typeCount": 14,
+      "methodCount": 43,
+      "fieldCount": 34,
+      "propertyCount": 7,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.UnityAnalyticsCommonModule.dll",
+      "typeCount": 36,
+      "methodCount": 65,
+      "fieldCount": 102,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "PhotonVoice.PUN.dll",
+      "typeCount": 9,
+      "methodCount": 36,
+      "fieldCount": 22,
+      "propertyCount": 9,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.SharedInternalsModule.dll",
+      "typeCount": 29,
+      "methodCount": 65,
+      "fieldCount": 37,
+      "propertyCount": 23,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.VFXModule.dll",
+      "typeCount": 15,
+      "methodCount": 35,
+      "fieldCount": 28,
+      "propertyCount": 1,
+      "eventCount": 0
+    },
+    {
+      "name": "ResourceManagement.dll",
+      "typeCount": 23,
+      "methodCount": 65,
+      "fieldCount": 42,
+      "propertyCount": 2,
+      "eventCount": 0,
+      "namespaces": {
+        "AssetPacks": 6,
+        "ResourceManagement": 6,
+        "<global>": 3
+      }
+    },
+    {
+      "name": "Unity.Mathematics.dll",
+      "typeCount": 19,
+      "methodCount": 117,
+      "fieldCount": 31,
+      "propertyCount": 4,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.SubsystemsModule.dll",
+      "typeCount": 15,
+      "methodCount": 32,
+      "fieldCount": 15,
+      "propertyCount": 4,
+      "eventCount": 0
+    },
+    {
+      "name": "Firebase.Analytics.dll",
+      "typeCount": 10,
+      "methodCount": 43,
+      "fieldCount": 127,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.AssetBundleModule.dll",
+      "typeCount": 7,
+      "methodCount": 24,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.DirectorModule.dll",
+      "typeCount": 9,
+      "methodCount": 23,
+      "fieldCount": 19,
+      "propertyCount": 4,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.UnityWebRequestWWWModule.dll",
+      "typeCount": 2,
+      "methodCount": 19,
+      "fieldCount": 3,
+      "propertyCount": 9,
+      "eventCount": 0
+    },
+    {
+      "name": "Creobit.Localization.dll",
+      "typeCount": 22,
+      "methodCount": 74,
+      "fieldCount": 35,
+      "propertyCount": 11,
+      "eventCount": 2,
+      "namespaces": {
+        "Creobit.Localization": 14,
+        "<global>": 3
+      }
+    },
+    {
+      "name": "Firebase.Crashlytics.dll",
+      "typeCount": 12,
+      "methodCount": 56,
+      "fieldCount": 45,
+      "propertyCount": 8,
+      "eventCount": 0
+    },
+    {
+      "name": "unigame.morelinq.runtime.dll",
+      "typeCount": 17,
+      "methodCount": 70,
+      "fieldCount": 45,
+      "propertyCount": 4,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.InputSystem.ForUI.dll",
+      "typeCount": 4,
+      "methodCount": 38,
+      "fieldCount": 32,
+      "propertyCount": 2,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Core.Registration.dll",
+      "typeCount": 7,
+      "methodCount": 49,
+      "fieldCount": 33,
+      "propertyCount": 10,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.VideoModule.dll",
+      "typeCount": 16,
+      "methodCount": 18,
+      "fieldCount": 45,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Creobit.Backend.AppStorePlayFab.dll",
+      "typeCount": 16,
+      "methodCount": 57,
+      "fieldCount": 42,
+      "propertyCount": 11,
+      "eventCount": 0,
+      "namespaces": {
+        "<global>": 3,
+        "Creobit.Backend.Store": 1
+      }
+    },
+    {
+      "name": "UnityEngine.InputModule.dll",
+      "typeCount": 7,
+      "methodCount": 20,
+      "fieldCount": 26,
+      "propertyCount": 5,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.JSONSerializeModule.dll",
+      "typeCount": 2,
+      "methodCount": 9,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.UnityWebRequestAssetBundleModule.dll",
+      "typeCount": 4,
+      "methodCount": 10,
+      "fieldCount": 0,
+      "propertyCount": 1,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.UnityWebRequestTextureModule.dll",
+      "typeCount": 6,
+      "methodCount": 16,
+      "fieldCount": 8,
+      "propertyCount": 3,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.SpriteMaskModule.dll",
+      "typeCount": 2,
+      "methodCount": 15,
+      "fieldCount": 0,
+      "propertyCount": 5,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.VRModule.dll",
+      "typeCount": 3,
+      "methodCount": 6,
+      "fieldCount": 1,
+      "propertyCount": 2,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.AIModule.dll",
+      "typeCount": 3,
+      "methodCount": 4,
+      "fieldCount": 1,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.ImageConversionModule.dll",
+      "typeCount": 2,
+      "methodCount": 4,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.GridModule.dll",
+      "typeCount": 2,
+      "methodCount": 1,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "UnityEngine.SpriteShapeModule.dll",
+      "typeCount": 2,
+      "methodCount": 0,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Core.Configuration.dll",
+      "typeCount": 13,
+      "methodCount": 30,
+      "fieldCount": 12,
+      "propertyCount": 5,
+      "eventCount": 1
+    },
+    {
+      "name": "NativeShare.Runtime.dll",
+      "typeCount": 10,
+      "methodCount": 27,
+      "fieldCount": 20,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Core.dll",
+      "typeCount": 13,
+      "methodCount": 39,
+      "fieldCount": 21,
+      "propertyCount": 9,
+      "eventCount": 1
+    },
+    {
+      "name": "Unity.Services.Core.Scheduler.dll",
+      "typeCount": 9,
+      "methodCount": 29,
+      "fieldCount": 18,
+      "propertyCount": 4,
+      "eventCount": 0
+    },
+    {
+      "name": "Creobit.Adverising.Dummy.dll",
+      "typeCount": 11,
+      "methodCount": 26,
+      "fieldCount": 14,
+      "propertyCount": 9,
+      "eventCount": 1,
+      "namespaces": {
+        "Creobit.Advertising": 5,
+        "<global>": 3
+      }
+    },
+    {
+      "name": "Creobit.Advertising.Core.dll",
+      "typeCount": 15,
+      "methodCount": 24,
+      "fieldCount": 22,
+      "propertyCount": 3,
+      "eventCount": 1,
+      "namespaces": {
+        "Creobit.Advertising": 5,
+        "<global>": 3
+      }
+    },
+    {
+      "name": "Creobit.Backend.IosPlayFab.dll",
+      "typeCount": 11,
+      "methodCount": 17,
+      "fieldCount": 14,
+      "propertyCount": 0,
+      "eventCount": 0,
+      "namespaces": {
+        "<global>": 3,
+        "Creobit.Backend.Auth": 1,
+        "Creobit.Backend.Link": 1
+      }
+    },
+    {
+      "name": "Unity.Analytics.DataPrivacy.dll",
+      "typeCount": 5,
+      "methodCount": 6,
+      "fieldCount": 14,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.Apple.dll",
+      "typeCount": 2,
+      "methodCount": 43,
+      "fieldCount": 1,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "System.Configuration.dll",
+      "typeCount": 15,
+      "methodCount": 35,
+      "fieldCount": 9,
+      "propertyCount": 11,
+      "eventCount": 0
+    },
+    {
+      "name": "System.Runtime.Serialization.dll",
+      "typeCount": 5,
+      "methodCount": 14,
+      "fieldCount": 10,
+      "propertyCount": 7,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Advertisement.IosSupport.dll",
+      "typeCount": 4,
+      "methodCount": 7,
+      "fieldCount": 6,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.SecurityCore.dll",
+      "typeCount": 4,
+      "methodCount": 29,
+      "fieldCount": 18,
+      "propertyCount": 17,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Core.Device.dll",
+      "typeCount": 8,
+      "methodCount": 29,
+      "fieldCount": 6,
+      "propertyCount": 5,
+      "eventCount": 0
+    },
+    {
+      "name": "Creobit.Adverising.Unity.dll",
+      "typeCount": 7,
+      "methodCount": 7,
+      "fieldCount": 12,
+      "propertyCount": 2,
+      "eventCount": 0,
+      "namespaces": {
+        "<global>": 3,
+        "Creobit.Advertising": 1
+      }
+    },
+    {
+      "name": "Creobit.Backend.AppStore.dll",
+      "typeCount": 8,
+      "methodCount": 5,
+      "fieldCount": 7,
+      "propertyCount": 2,
+      "eventCount": 0,
+      "namespaces": {
+        "<global>": 3,
+        "Creobit.Backend.Store": 2
+      }
+    },
+    {
+      "name": "Mono.WebBrowser.dll",
+      "typeCount": 2,
+      "methodCount": 1,
+      "fieldCount": 1,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Firebase.TaskExtension.dll",
+      "typeCount": 6,
+      "methodCount": 10,
+      "fieldCount": 6,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.InternalAPIEngineBridge.001.dll",
+      "typeCount": 3,
+      "methodCount": 7,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Purchasing.AppleMacosStub.dll",
+      "typeCount": 2,
+      "methodCount": 18,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Core.Telemetry.dll",
+      "typeCount": 5,
+      "methodCount": 10,
+      "fieldCount": 4,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Core.Environments.Internal.dll",
+      "typeCount": 2,
+      "methodCount": 3,
+      "fieldCount": 1,
+      "propertyCount": 1,
+      "eventCount": 0
+    },
+    {
+      "name": "SonyNP.dll",
+      "typeCount": 3,
+      "methodCount": 0,
+      "fieldCount": 5,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Services.Core.Threading.dll",
+      "typeCount": 2,
+      "methodCount": 1,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Coffee.SoftMaskForUGUI.R.dll",
+      "typeCount": 2,
+      "methodCount": 0,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "Unity.Burst.Unsafe.dll",
+      "typeCount": 3,
+      "methodCount": 2,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    },
+    {
+      "name": "__Generated",
+      "typeCount": 5,
+      "methodCount": 3,
+      "fieldCount": 0,
+      "propertyCount": 0,
+      "eventCount": 0
+    }
+  ]
+}

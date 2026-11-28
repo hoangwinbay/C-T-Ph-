@@ -1,0 +1,678 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.AchievementsConfig",
+  "_name": "AchievementsXbox",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": -3527726494137726523
+    },
+    "m_Name": "AchievementsXbox",
+    "_achievementsArray": [
+      {
+        "_achievementName": "1",
+        "_achievementGroup": "",
+        "_eGroup": 43,
+        "_keyName": "achievements_base_43_name",
+        "_keyDescription": "achievements_base_43_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": "1"
+      },
+      {
+        "_achievementName": "2",
+        "_achievementGroup": "",
+        "_eGroup": 40,
+        "_keyName": "achievements_base_44_name",
+        "_keyDescription": "achievements_base_44_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": "2"
+      },
+      {
+        "_achievementName": "3",
+        "_achievementGroup": "",
+        "_eGroup": 44,
+        "_keyName": "achievements_base_41_name",
+        "_keyDescription": "achievements_base_41_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": "3"
+      },
+      {
+        "_achievementName": "4",
+        "_achievementGroup": "",
+        "_eGroup": 39,
+        "_keyName": "achievements_base_42_name",
+        "_keyDescription": "achievements_base_42_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": "4"
+      },
+      {
+        "_achievementName": "5",
+        "_achievementGroup": "",
+        "_eGroup": 45,
+        "_keyName": "achievements_base_30_name",
+        "_keyDescription": "achievements_base_30_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": "5"
+      },
+      {
+        "_achievementName": "6",
+        "_achievementGroup": "",
+        "_eGroup": 46,
+        "_keyName": "achievements_base_31_name",
+        "_keyDescription": "achievements_base_31_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": "6"
+      },
+      {
+        "_achievementName": "7",
+        "_achievementGroup": "",
+        "_eGroup": 10,
+        "_keyName": "achievements_base_32_name",
+        "_keyDescription": "achievements_base_32_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 5000,
+        "_statName": "7"
+      },
+      {
+        "_achievementName": "8",
+        "_achievementGroup": "",
+        "_eGroup": 11,
+        "_keyName": "achievements_base_33_name",
+        "_keyDescription": "achievements_base_33_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 5000,
+        "_statName": "8"
+      },
+      {
+        "_achievementName": "9",
+        "_achievementGroup": "",
+        "_eGroup": 12,
+        "_keyName": "achievements_base_34_name",
+        "_keyDescription": "achievements_base_34_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000,
+        "_statName": "9"
+      },
+      {
+        "_achievementName": "10",
+        "_achievementGroup": "",
+        "_eGroup": 4,
+        "_keyName": "achievements_base_35_name",
+        "_keyDescription": "achievements_base_35_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000,
+        "_statName": "10"
+      },
+      {
+        "_achievementName": "11",
+        "_achievementGroup": "",
+        "_eGroup": 16,
+        "_keyName": "achievements_base_36_name",
+        "_keyDescription": "achievements_base_36_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1250,
+        "_statName": "11"
+      },
+      {
+        "_achievementName": "12",
+        "_achievementGroup": "",
+        "_eGroup": 17,
+        "_keyName": "achievements_base_37_name",
+        "_keyDescription": "achievements_base_37_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1500,
+        "_statName": "12"
+      },
+      {
+        "_achievementName": "13",
+        "_achievementGroup": "",
+        "_eGroup": 18,
+        "_keyName": "achievements_base_38_name",
+        "_keyDescription": "achievements_base_38_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1250,
+        "_statName": "13"
+      },
+      {
+        "_achievementName": "14",
+        "_achievementGroup": "",
+        "_eGroup": 41,
+        "_keyName": "achievements_base_39_name",
+        "_keyDescription": "achievements_base_39_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 500,
+        "_statName": "14"
+      },
+      {
+        "_achievementName": "15",
+        "_achievementGroup": "",
+        "_eGroup": 48,
+        "_keyName": "achievements_base_40_name",
+        "_keyDescription": "achievements_base_40_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 500,
+        "_statName": "15"
+      },
+      {
+        "_achievementName": "16",
+        "_achievementGroup": "",
+        "_eGroup": 47,
+        "_keyName": "achievements_base_17_name",
+        "_keyDescription": "achievements_base_17_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 0,
+        "_minProgress": 0,
+        "_maxProgress": 1,
+        "_statName": "16"
+      },
+      {
+        "_achievementName": "17",
+        "_achievementGroup": "",
+        "_eGroup": 23,
+        "_keyName": "achievements_base_18_name",
+        "_keyDescription": "achievements_base_18_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 250,
+        "_statName": "17"
+      },
+      {
+        "_achievementName": "18",
+        "_achievementGroup": "",
+        "_eGroup": 24,
+        "_keyName": "achievements_base_19_name",
+        "_keyDescription": "achievements_base_19_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 250,
+        "_statName": "18"
+      },
+      {
+        "_achievementName": "19",
+        "_achievementGroup": "",
+        "_eGroup": 25,
+        "_keyName": "achievements_base_20_name",
+        "_keyDescription": "achievements_base_20_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 250,
+        "_statName": "19"
+      },
+      {
+        "_achievementName": "20",
+        "_achievementGroup": "",
+        "_eGroup": 26,
+        "_keyName": "achievements_base_21_name",
+        "_keyDescription": "achievements_base_21_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 250,
+        "_statName": "20"
+      },
+      {
+        "_achievementName": "21",
+        "_achievementGroup": "",
+        "_eGroup": 27,
+        "_keyName": "achievements_base_22_name",
+        "_keyDescription": "achievements_base_22_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 250,
+        "_statName": "21"
+      },
+      {
+        "_achievementName": "22",
+        "_achievementGroup": "",
+        "_eGroup": 28,
+        "_keyName": "achievements_base_23_name",
+        "_keyDescription": "achievements_base_23_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 250,
+        "_statName": "22"
+      },
+      {
+        "_achievementName": "23",
+        "_achievementGroup": "",
+        "_eGroup": 13,
+        "_keyName": "achievements_base_24_name",
+        "_keyDescription": "achievements_base_24_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 500,
+        "_statName": "23"
+      },
+      {
+        "_achievementName": "24",
+        "_achievementGroup": "",
+        "_eGroup": 14,
+        "_keyName": "achievements_base_25_name",
+        "_keyDescription": "achievements_base_25_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 750,
+        "_statName": "24"
+      },
+      {
+        "_achievementName": "25",
+        "_achievementGroup": "",
+        "_eGroup": 15,
+        "_keyName": "achievements_base_26_name",
+        "_keyDescription": "achievements_base_26_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000,
+        "_statName": "25"
+      },
+      {
+        "_achievementName": "26",
+        "_achievementGroup": "",
+        "_eGroup": 19,
+        "_keyName": "achievements_base_27_name",
+        "_keyDescription": "achievements_base_27_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000,
+        "_statName": "26"
+      },
+      {
+        "_achievementName": "27",
+        "_achievementGroup": "",
+        "_eGroup": 20,
+        "_keyName": "achievements_base_28_name",
+        "_keyDescription": "achievements_base_28_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 750,
+        "_statName": "27"
+      },
+      {
+        "_achievementName": "28",
+        "_achievementGroup": "",
+        "_eGroup": 21,
+        "_keyName": "achievements_base_29_name",
+        "_keyDescription": "achievements_base_29_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 500,
+        "_statName": "28"
+      },
+      {
+        "_achievementName": "29",
+        "_achievementGroup": "",
+        "_eGroup": 38,
+        "_keyName": "achievements_base_08_name",
+        "_keyDescription": "achievements_base_08_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000000000,
+        "_statName": "29"
+      },
+      {
+        "_achievementName": "30",
+        "_achievementGroup": "",
+        "_eGroup": 37,
+        "_keyName": "achievements_base_09_name",
+        "_keyDescription": "achievements_base_09_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 500000000,
+        "_statName": "30"
+      },
+      {
+        "_achievementName": "31",
+        "_achievementGroup": "",
+        "_eGroup": 42,
+        "_keyName": "achievements_base_10_name",
+        "_keyDescription": "achievements_base_10_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000,
+        "_statName": "31"
+      },
+      {
+        "_achievementName": "32",
+        "_achievementGroup": "",
+        "_eGroup": 22,
+        "_keyName": "achievements_base_11_name",
+        "_keyDescription": "achievements_base_11_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1500,
+        "_statName": "32"
+      },
+      {
+        "_achievementName": "33",
+        "_achievementGroup": "",
+        "_eGroup": 9,
+        "_keyName": "achievements_base_12_name",
+        "_keyDescription": "achievements_base_12_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 150,
+        "_statName": "33"
+      },
+      {
+        "_achievementName": "34",
+        "_achievementGroup": "",
+        "_eGroup": 30,
+        "_keyName": "achievements_base_13_name",
+        "_keyDescription": "achievements_base_13_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 5000,
+        "_statName": "34"
+      },
+      {
+        "_achievementName": "35",
+        "_achievementGroup": "",
+        "_eGroup": 29,
+        "_keyName": "achievements_base_14_name",
+        "_keyDescription": "achievements_base_14_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 5000,
+        "_statName": "35"
+      },
+      {
+        "_achievementName": "36",
+        "_achievementGroup": "",
+        "_eGroup": 36,
+        "_keyName": "achievements_base_15_name",
+        "_keyDescription": "achievements_base_15_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 500,
+        "_statName": "36"
+      },
+      {
+        "_achievementName": "37",
+        "_achievementGroup": "",
+        "_eGroup": 31,
+        "_keyName": "achievements_base_16_name",
+        "_keyDescription": "achievements_base_16_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000,
+        "_statName": "37"
+      },
+      {
+        "_achievementName": "38",
+        "_achievementGroup": "",
+        "_eGroup": 32,
+        "_keyName": "achievements_base_05_name",
+        "_keyDescription": "achievements_base_05_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000,
+        "_statName": "38"
+      },
+      {
+        "_achievementName": "39",
+        "_achievementGroup": "",
+        "_eGroup": 35,
+        "_keyName": "achievements_base_06_name",
+        "_keyDescription": "achievements_base_06_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000,
+        "_statName": "39"
+      },
+      {
+        "_achievementName": "40",
+        "_achievementGroup": "",
+        "_eGroup": 8,
+        "_keyName": "achievements_base_07_name",
+        "_keyDescription": "achievements_base_07_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 50,
+        "_statName": "40"
+      },
+      {
+        "_achievementName": "41",
+        "_achievementGroup": "",
+        "_eGroup": 34,
+        "_keyName": "achievements_base_03_name",
+        "_keyDescription": "achievements_base_03_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 500,
+        "_statName": "41"
+      },
+      {
+        "_achievementName": "42",
+        "_achievementGroup": "",
+        "_eGroup": 33,
+        "_keyName": "achievements_base_04_name",
+        "_keyDescription": "achievements_base_04_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 10000,
+        "_statName": "42"
+      },
+      {
+        "_achievementName": "43",
+        "_achievementGroup": "",
+        "_eGroup": 49,
+        "_keyName": "achievements_base_02_name",
+        "_keyDescription": "achievements_base_02_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 1000000000,
+        "_statName": "43"
+      },
+      {
+        "_achievementName": "44",
+        "_achievementGroup": "",
+        "_eGroup": 50,
+        "_keyName": "achievements_base_01_name",
+        "_keyDescription": "achievements_base_01_description",
+        "_icon": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_hasProgress": 1,
+        "_minProgress": 0,
+        "_maxProgress": 43,
+        "_statName": "44"
+      }
+    ]
+  }
+}

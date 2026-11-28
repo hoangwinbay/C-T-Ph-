@@ -1,0 +1,30 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.TournamentBetImage",
+  "_name": "TournamentBetImage",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": 8596805575229443874
+    },
+    "m_Name": "TournamentBetImage",
+    "_data": [
+      {
+        "currencyType": "gg",
+        "imageName": "PriceViewR"
+      },
+      {
+        "currencyType": "tt",
+        "imageName": "PriceViewRTicket"
+      },
+      {
+        "currencyType": "ticket",
+        "imageName": "PriceViewRTicket"
+      }
+    ]
+  }
+}

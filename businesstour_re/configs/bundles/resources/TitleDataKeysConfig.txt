@@ -1,0 +1,6 @@
+{
+	"RatingAwards": "RatingAwards[3]",
+	"LootboxesSchedule": "LootboxesSchedule[0]",
+	"LeaguesCurrentIterations": "LeaguesCurrentIterations[0]",
+	"CloudScripts": "CloudScripts[0]"
+}

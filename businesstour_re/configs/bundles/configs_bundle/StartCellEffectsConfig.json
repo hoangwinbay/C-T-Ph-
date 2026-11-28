@@ -1,0 +1,79 @@
+{
+  "_script": "Assembly-CSharp::.StartCellEffectsConfig",
+  "_name": "StartCellEffectsConfig",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": -1806789953986818353
+    },
+    "m_Name": "StartCellEffectsConfig",
+    "_effectUpgradeRandomCityConfig": {
+      "m_keys": [
+        0,
+        1,
+        2
+      ],
+      "m_values": [
+        {
+          "m_FileID": 3,
+          "m_PathID": -6303506358331989017
+        },
+        {
+          "m_FileID": 3,
+          "m_PathID": -6303506358331989017
+        },
+        {
+          "m_FileID": 3,
+          "m_PathID": 6996053159428315799
+        }
+      ]
+    },
+    "_effectUpgradeChosenCityConfig": {
+      "m_keys": [
+        0,
+        1,
+        2
+      ],
+      "m_values": [
+        {
+          "m_FileID": 3,
+          "m_PathID": 3216449690393773889
+        },
+        {
+          "m_FileID": 3,
+          "m_PathID": 3216449690393773889
+        },
+        {
+          "m_FileID": 3,
+          "m_PathID": -2728777852049925062
+        }
+      ]
+    },
+    "_effectThrowDiceExtraConfig": {
+      "m_keys": [
+        0,
+        1,
+        2
+      ],
+      "m_values": [
+        {
+          "m_FileID": 3,
+          "m_PathID": 3586717583723740067
+        },
+        {
+          "m_FileID": 3,
+          "m_PathID": 3586717583723740067
+        },
+        {
+          "m_FileID": 3,
+          "m_PathID": 551404485399595917
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,477 @@
+{
+  "BusinessTour_evidence_id": "ev_fd9ec9442f3df8b59632605886304f88b0e906da25a4db5782be22e65cd7baf4",
+  "BusinessTour_edges_count": 6,
+  "BusinessTour_rpaths": [
+    "@executable_path/Frameworks"
+  ],
+  "UnityFramework_evidence_id": "ev_a7324558efc2697e6917ce3eb04342708a50f58e96167e3e422681c6da8250ea",
+  "UnityFramework_sha256": "fdd742738fc1858e37af41456e7ecfd5cb445277c5f4f02cf829d3822489867b",
+  "UnityFramework_edges_count": 58,
+  "UnityFramework_edges": [
+    {
+      "install_name": "/usr/lib/libc++.1.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/libsqlite3.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/libz.1.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/CoreText.framework/CoreText",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/Foundation.framework/Foundation",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/LocalAuthentication.framework/LocalAuthentication",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/Security.framework/Security",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/StoreKit.framework/StoreKit",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/UIKit.framework/UIKit",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/CoreMotion.framework/CoreMotion",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/libSystem.B.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/libxml2.2.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/Metal.framework/Metal",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/MediaToolbox.framework/MediaToolbox",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/AVKit.framework/AVKit",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/CFNetwork.framework/CFNetwork",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/CoreVideo.framework/CoreVideo",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/OpenAL.framework/OpenAL",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/libiconv.2.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "@executable_path/Frameworks/EOSSDK.framework/EOSSDK",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/GameController.framework/GameController",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/NotificationCenter.framework/NotificationCenter",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/VideoToolbox.framework/VideoToolbox",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/libobjc.A.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/AVFAudio.framework/AVFAudio",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/AdSupport.framework/AdSupport",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/MetricKit.framework/MetricKit",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftCore.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftCoreImage.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftDarwin.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftDataDetection.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftDispatch.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftMetal.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftOSLog.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftObjectiveC.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftQuartzCore.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftSpatial.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftXPC.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswift_Concurrency.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftos.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftsimd.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftFoundation.dylib",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftUIKit.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/usr/lib/swift/libswiftFileProvider.dylib",
+      "weak": true,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    },
+    {
+      "install_name": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+      "weak": false,
+      "resolution": {
+        "status": "undetermined",
+        "image": null
+      }
+    }
+  ],
+  "UnityFramework_findings": []
+}

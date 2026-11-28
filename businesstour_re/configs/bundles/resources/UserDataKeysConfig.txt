@@ -1,0 +1,20 @@
+{
+  "LastRewardChipsRating": "LastRewardChipsRating[0]",
+  "MyAvatarDispayOptions": "MyAvatarDispayOptions[0]",
+  "PlayedGames": "PlayedGames[0]",
+  "PremiumStatusExpiredDate": "PremiumStatusExpiredDate[0]",
+  "PurchasedGoldProducts": "PurchasedGoldProducts[0]",
+  "CouponCount": "CouponCount[0]",
+  "TrialPremiumWasBeenUsed": "TrialPremiumWasBeenUsed[0]",
+  "ActivatedSmiles": "ActivatedSmiles[0]",
+  "PvpRegionSettings": "PvpRegionSettings[0]",
+  "ActivatedSteamItems": "activatedSteamItems",
+  "VipStatusKey": "currentVIPStatus",
+  "VipStatusVisibleKey": "VipStatusVisible[0]",
+  "RemainigLinkAttempts": "remainigLinkAttempts",
+  "PremiumFieldName": "latestPremiumStatus",
+  "KidsPremiumFieldName":"latestKidsPremiumStatus",
+  "BoostersForChipsOfferCooldown": "BoostersForChipsOfferCooldown[0]",
+  "LeaguesExcludedPlayers": "LeaguesExcludedPlayers[0]",
+  "LeagueGamesCount": "LeagueGamesCount[0]"
+}

@@ -1,0 +1,93 @@
+{
+  "CFBundlePackageType": "APPL",
+  "UILaunchStoryboardName": "LaunchScreen-iPhone",
+  "NSBluetoothAlwaysUsageDescription": "App uses Bluetooth to find, connect and communicate with nearby devices. Please grant access.",
+  "NSPhotoLibraryUsageDescription": "The app requires access to Photos to save media to it.",
+  "DTPlatformVersion": "26.2",
+  "stripSwiftSymbols": true,
+  "DTSDKBuild": "23C57",
+  "UIStatusBarStyle": "UIStatusBarStyleDefault",
+  "CFBundleIcons~ipad": {
+    "CFBundlePrimaryIcon": {
+      "CFBundleIconFiles": [
+        "AppIcon60x60",
+        "AppIcon76x76"
+      ],
+      "CFBundleIconName": "AppIcon"
+    }
+  },
+  "LSRequiresIPhoneOS": true,
+  "LSSupportsOpeningDocumentsInPlace": true,
+  "Unity_LoadingActivityIndicatorStyle": -1,
+  "CFBundleDisplayName": "BusinessTour",
+  "DTXcodeBuild": "17C529",
+  "CADisableMinimumFrameDurationOnPhone": false,
+  "CFBundleIdentifier": "com.eightfloor.businesstour.f2p.appstore",
+  "UIFileSharingEnabled": true,
+  "UIDeviceFamily": [
+    1,
+    2
+  ],
+  "CrashlyticsUnityVersion": "6000.0.58f2",
+  "provisioningProfiles": {
+    "com.eightfloor.businesstour.f2p.appstore": "fe9a09e2-803a-4f0e-a77b-7a07f4fe3b38"
+  },
+  "CFBundleInfoDictionaryVersion": "6.0",
+  "CFBundleIcons": {
+    "CFBundlePrimaryIcon": {
+      "CFBundleIconFiles": [
+        "AppIcon60x60"
+      ],
+      "CFBundleIconName": "AppIcon"
+    }
+  },
+  "CFBundleSupportedPlatforms": [
+    "iPhoneOS"
+  ],
+  "UIRequiresFullScreen": true,
+  "UILaunchStoryboardName~ipod": "LaunchScreen-iPhone",
+  "ITSAppUsesNonExemptEncryption": false,
+  "MinimumOSVersion": "15.0",
+  "NSPhotoLibraryAddUsageDescription": "The app requires access to Photos to save media to it.",
+  "CFBundleName": "BusinessTour",
+  "CFBundleShortVersionString": "2.21.1",
+  "UIStatusBarHidden": true,
+  "SKAdNetworkItems": [],
+  "UIBackgroundModes": [
+    "remote-notification"
+  ],
+  "UIRequiredDeviceCapabilities": [
+    "arm64",
+    "metal"
+  ],
+  "CFBundleExecutable": "BusinessTour",
+  "UIViewControllerBasedStatusBarAppearance": true,
+  "method": "app-store",
+  "signingCertificate": "Apple Distribution: 8FLOOR COMPANY LIMITED (5886D7C75F)",
+  "UIPrerenderedIcon": false,
+  "DTAppStoreToolsBuild": "27A9275",
+  "UIRequiresPersistentWiFi": false,
+  "BuildMachineOSBuild": "24G830",
+  "DTPlatformName": "iphoneos",
+  "NSMicrophoneUsageDescription": "Enable microphone access to use voice chat in the game.",
+  "CADisableMinimumFrameDuration": false,
+  "CFBundleAllowMixedLocalizations": true,
+  "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+  "CFBundleVersion": "0",
+  "CFBundleDevelopmentRegion": "en",
+  "DTSDKName": "iphoneos26.2",
+  "signingStyle": "manual",
+  "teamID": "5886D7C75F",
+  "NSAppTransportSecurity": {
+    "NSAllowsArbitraryLoads": true,
+    "NSAllowsLocalNetworking": true
+  },
+  "DTPlatformBuild": "23C57",
+  "UILaunchStoryboardName~ipad": "LaunchScreen-iPad",
+  "DTXcode": "2630",
+  "UISupportedInterfaceOrientations": [
+    "UIInterfaceOrientationLandscapeRight",
+    "UIInterfaceOrientationLandscapeLeft"
+  ],
+  "UILaunchStoryboardName~iphone": "LaunchScreen-iPhone"
+}

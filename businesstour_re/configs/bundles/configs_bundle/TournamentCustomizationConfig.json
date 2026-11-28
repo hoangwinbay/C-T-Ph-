@@ -1,0 +1,90 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.TournamentCustomizationConfig",
+  "_name": "TournamentCustomizationConfig",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": -5830356167739770295
+    },
+    "m_Name": "TournamentCustomizationConfig",
+    "_backgroundMap": {
+      "m_keys": [
+        "Customizable",
+        "Sky",
+        "Sunrise",
+        "Sunset",
+        "Night",
+        "NightSky",
+        "Summer",
+        "Autumn",
+        "Winter",
+        "Spring",
+        "Wonderland",
+        "AncientGreece",
+        "Farm",
+        "FireAndIce",
+        "RockAndGround",
+        "LightAndDarkDay",
+        "LightAndDarkNight",
+        "WaterAndGrass",
+        "PsychicAndGhost",
+        "ElectricAndSteel"
+      ],
+      "m_values": [
+        "",
+        "386",
+        "387",
+        "388",
+        "389",
+        "390",
+        "398",
+        "399",
+        "400",
+        "401",
+        "478",
+        "516",
+        "621",
+        "634",
+        "647",
+        "660",
+        "661",
+        "674",
+        "687",
+        "700"
+      ]
+    },
+    "_buildingsMap": {
+      "m_keys": [
+        "Customizable",
+        "BusinessTour",
+        "Fantasy",
+        "Wonderland"
+      ],
+      "m_values": [
+        "BuildingsDecorationsConfig_Classic",
+        "BuildingsDecorationsConfig_Classic_Locked",
+        "BuildingsDecorationsConfig_Fantasy",
+        "BuildingsDecorationsConfig_Wonderland"
+      ]
+    },
+    "_moneyMap": {
+      "m_keys": [
+        "Customizable",
+        "BusinessTour",
+        "Fantasy",
+        "Wonderland"
+      ],
+      "m_values": [
+        "MoneyDecorationsConfig_Classic",
+        "MoneyDecorationsConfig_Classic_Locked",
+        "MoneyDecorationsConfig_Fantasy",
+        "MoneyDecorationsConfig_Wonderland"
+      ]
+    }
+  }
+}

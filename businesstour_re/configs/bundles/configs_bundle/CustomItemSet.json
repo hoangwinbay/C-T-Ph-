@@ -1,0 +1,109 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.CustomItemDefinitionCollection",
+  "_name": "CustomItemSet",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": -4347592301858776369
+    },
+    "m_Name": "CustomItemSet",
+    "_skinId": "Items",
+    "_serializedDefinitions": [
+      {
+        "_itemId": "premium_one_hour",
+        "_itemNumber": "1",
+        "_overriddenIds": {
+          "m_keys": [],
+          "m_values": []
+        },
+        "_isAlwaysAvailable": 0,
+        "_lockitKeyName": "inapp_txt_premium_account_name",
+        "_lockitKeyDescription": "inapp_txt_premium_account_description",
+        "_previewPath": "frame_club_premium"
+      },
+      {
+        "_itemId": "premium_one_day",
+        "_itemNumber": "2",
+        "_overriddenIds": {
+          "m_keys": [],
+          "m_values": []
+        },
+        "_isAlwaysAvailable": 0,
+        "_lockitKeyName": "inapp_txt_premium_account_name",
+        "_lockitKeyDescription": "inapp_txt_premium_account_description",
+        "_previewPath": "frame_club_premium"
+      },
+      {
+        "_itemId": "premium_kids_one_hour",
+        "_itemNumber": "3",
+        "_overriddenIds": {
+          "m_keys": [],
+          "m_values": []
+        },
+        "_isAlwaysAvailable": 0,
+        "_lockitKeyName": "inapp_txt_premium_account_name",
+        "_lockitKeyDescription": "inapp_txt_premium_account_description",
+        "_previewPath": "frame_club_premium"
+      },
+      {
+        "_itemId": "premium_kids_one_day",
+        "_itemNumber": "4",
+        "_overriddenIds": {
+          "m_keys": [],
+          "m_values": []
+        },
+        "_isAlwaysAvailable": 0,
+        "_lockitKeyName": "inapp_txt_premium_account_name",
+        "_lockitKeyDescription": "inapp_txt_premium_account_description",
+        "_previewPath": "frame_club_premium"
+      },
+      {
+        "_itemId": "cinemaTickets_null",
+        "_itemNumber": "5",
+        "_overriddenIds": {
+          "m_keys": [
+            3,
+            4
+          ],
+          "m_values": [
+            "cinemaTickets",
+            "cinemaTickets"
+          ]
+        },
+        "_isAlwaysAvailable": 0,
+        "_lockitKeyName": "cinema_ticket_txt_name",
+        "_lockitKeyDescription": "cinema_ticket_txt_name",
+        "_previewPath": "icon_cinema"
+      },
+      {
+        "_itemId": "rouletteFortuneTickets",
+        "_itemNumber": "6",
+        "_overriddenIds": {
+          "m_keys": [],
+          "m_values": []
+        },
+        "_isAlwaysAvailable": 0,
+        "_lockitKeyName": "fortune_roulette_ticket_txt_name",
+        "_lockitKeyDescription": "fortune_roulette_ticket_txt_name",
+        "_previewPath": "icon_fortune"
+      },
+      {
+        "_itemId": "rouletteTournamentTickets",
+        "_itemNumber": "7",
+        "_overriddenIds": {
+          "m_keys": [],
+          "m_values": []
+        },
+        "_isAlwaysAvailable": 0,
+        "_lockitKeyName": "tournament_roulette_ticket_txt_name",
+        "_lockitKeyDescription": "tournament_roulette_ticket_txt_name",
+        "_previewPath": "icon_tournament"
+      }
+    ]
+  }
+}

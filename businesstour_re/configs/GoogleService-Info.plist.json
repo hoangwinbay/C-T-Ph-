@@ -1,0 +1,17 @@
+{
+  "API_KEY": "AIzaSyCAUu8Qxc-vfaD6ofdkfyflc52tn4FXow0",
+  "BUNDLE_ID": "com.eightfloor.businesstour.f2p.appstore",
+  "CLIENT_ID": "517699644495-1ebu4uibdpnk1mk6m63dbsgkrl49620i.apps.googleusercontent.com",
+  "DATABASE_URL": "https://business-tour-e8432.firebaseio.com",
+  "GCM_SENDER_ID": "517699644495",
+  "GOOGLE_APP_ID": "1:517699644495:ios:623072cd5d8e2616a00e3a",
+  "IS_ADS_ENABLED": false,
+  "IS_ANALYTICS_ENABLED": false,
+  "IS_APPINVITE_ENABLED": true,
+  "IS_GCM_ENABLED": true,
+  "IS_SIGNIN_ENABLED": true,
+  "PLIST_VERSION": "1",
+  "PROJECT_ID": "business-tour-e8432",
+  "REVERSED_CLIENT_ID": "com.googleusercontent.apps.517699644495-1ebu4uibdpnk1mk6m63dbsgkrl49620i",
+  "STORAGE_BUCKET": "business-tour-e8432.firebasestorage.app"
+}

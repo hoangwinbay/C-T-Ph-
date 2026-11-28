@@ -1,0 +1,280 @@
+[
+  {
+    "file": "BusinessTour",
+    "size_bytes": 87952,
+    "cputype": "0x100000C",
+    "filetype": 2,
+    "ncmds": 25,
+    "flags": "0x200085",
+    "encryption_info": {
+      "cryptoff": 16384,
+      "cryptsize": 16384,
+      "cryptid": 0,
+      "decrypted": true
+    },
+    "rpaths": [
+      "@executable_path/Frameworks"
+    ],
+    "segments": [
+      {
+        "name": "__PAGEZERO",
+        "vmaddr": "0x0",
+        "vmsize": 4294967296,
+        "fileoff": 0,
+        "filesize": 0,
+        "initprot": 0,
+        "maxprot": 0,
+        "nsects": 0
+      },
+      {
+        "name": "__TEXT",
+        "vmaddr": "0x100000000",
+        "vmsize": 32768,
+        "fileoff": 0,
+        "filesize": 32768,
+        "initprot": 5,
+        "maxprot": 5,
+        "nsects": 6
+      },
+      {
+        "name": "__DATA_CONST",
+        "vmaddr": "0x100008000",
+        "vmsize": 16384,
+        "fileoff": 32768,
+        "filesize": 16384,
+        "initprot": 3,
+        "maxprot": 3,
+        "nsects": 4
+      },
+      {
+        "name": "__DATA",
+        "vmaddr": "0x10000C000",
+        "vmsize": 16384,
+        "fileoff": 49152,
+        "filesize": 16384,
+        "initprot": 3,
+        "maxprot": 3,
+        "nsects": 4
+      },
+      {
+        "name": "__LINKEDIT",
+        "vmaddr": "0x100010000",
+        "vmsize": 32768,
+        "fileoff": 65536,
+        "filesize": 22416,
+        "initprot": 1,
+        "maxprot": 1,
+        "nsects": 0
+      }
+    ],
+    "load_dylibs_count": 6,
+    "load_dylibs": [
+      "/System/Library/Frameworks/StoreKit.framework/StoreKit",
+      "/System/Library/Frameworks/Foundation.framework/Foundation",
+      "/usr/lib/libobjc.A.dylib",
+      "/usr/lib/libc++.1.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+    ]
+  },
+  {
+    "file": "UnityFramework",
+    "size_bytes": 116974112,
+    "cputype": "0x100000C",
+    "filetype": 6,
+    "ncmds": 76,
+    "flags": "0x4918085",
+    "encryption_info": {
+      "cryptoff": 16384,
+      "cryptsize": 103235584,
+      "cryptid": 0,
+      "decrypted": true
+    },
+    "rpaths": [
+      "/usr/lib/swift",
+      "@executable_path/Frameworks"
+    ],
+    "segments": [
+      {
+        "name": "__TEXT",
+        "vmaddr": "0x0",
+        "vmsize": 103268352,
+        "fileoff": 0,
+        "filesize": 103268352,
+        "initprot": 5,
+        "maxprot": 5,
+        "nsects": 29
+      },
+      {
+        "name": "__DATA_CONST",
+        "vmaddr": "0x627C000",
+        "vmsize": 4390912,
+        "fileoff": 103268352,
+        "filesize": 4390912,
+        "initprot": 3,
+        "maxprot": 3,
+        "nsects": 13
+      },
+      {
+        "name": "__DATA",
+        "vmaddr": "0x66AC000",
+        "vmsize": 7995392,
+        "fileoff": 107659264,
+        "filesize": 4276224,
+        "initprot": 3,
+        "maxprot": 3,
+        "nsects": 16
+      },
+      {
+        "name": "__LINKEDIT",
+        "vmaddr": "0x6E4C000",
+        "vmsize": 5046272,
+        "fileoff": 111935488,
+        "filesize": 5038624,
+        "initprot": 1,
+        "maxprot": 1,
+        "nsects": 0
+      }
+    ],
+    "load_dylibs_count": 58,
+    "load_dylibs": [
+      "/usr/lib/libc++.1.dylib",
+      "/usr/lib/libsqlite3.dylib",
+      "/usr/lib/libz.1.dylib",
+      "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+      "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony",
+      "/System/Library/Frameworks/CoreText.framework/CoreText",
+      "/System/Library/Frameworks/Foundation.framework/Foundation",
+      "/System/Library/Frameworks/LocalAuthentication.framework/LocalAuthentication",
+      "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+      "/System/Library/Frameworks/Security.framework/Security",
+      "/System/Library/Frameworks/StoreKit.framework/StoreKit",
+      "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration",
+      "/System/Library/Frameworks/UIKit.framework/UIKit",
+      "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+      "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+      "/System/Library/Frameworks/CoreMotion.framework/CoreMotion",
+      "/usr/lib/libSystem.B.dylib",
+      "/usr/lib/libxml2.2.dylib",
+      "/System/Library/Frameworks/Metal.framework/Metal",
+      "/System/Library/Frameworks/MediaToolbox.framework/MediaToolbox",
+      "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox",
+      "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+      "/System/Library/Frameworks/AVKit.framework/AVKit",
+      "/System/Library/Frameworks/CFNetwork.framework/CFNetwork",
+      "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+      "/System/Library/Frameworks/CoreVideo.framework/CoreVideo",
+      "/System/Library/Frameworks/OpenAL.framework/OpenAL",
+      "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+      "/usr/lib/libiconv.2.dylib",
+      "@executable_path/Frameworks/EOSSDK.framework/EOSSDK",
+      "/System/Library/Frameworks/GameController.framework/GameController",
+      "/System/Library/Frameworks/NotificationCenter.framework/NotificationCenter",
+      "/System/Library/Frameworks/VideoToolbox.framework/VideoToolbox",
+      "/usr/lib/libobjc.A.dylib",
+      "/System/Library/Frameworks/AVFAudio.framework/AVFAudio",
+      "/System/Library/Frameworks/AdSupport.framework/AdSupport",
+      "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+      "/System/Library/Frameworks/MetricKit.framework/MetricKit",
+      "/usr/lib/swift/libswiftCore.dylib",
+      "/usr/lib/swift/libswiftCoreFoundation.dylib",
+      "/usr/lib/swift/libswiftCoreImage.dylib",
+      "/usr/lib/swift/libswiftDarwin.dylib",
+      "/usr/lib/swift/libswiftDataDetection.dylib",
+      "/usr/lib/swift/libswiftDispatch.dylib",
+      "/usr/lib/swift/libswiftMetal.dylib",
+      "/usr/lib/swift/libswiftOSLog.dylib",
+      "/usr/lib/swift/libswiftObjectiveC.dylib",
+      "/usr/lib/swift/libswiftQuartzCore.dylib",
+      "/usr/lib/swift/libswiftSpatial.dylib",
+      "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+      "/usr/lib/swift/libswiftXPC.dylib",
+      "/usr/lib/swift/libswift_Concurrency.dylib",
+      "/usr/lib/swift/libswiftos.dylib",
+      "/usr/lib/swift/libswiftsimd.dylib",
+      "/usr/lib/swift/libswiftFoundation.dylib",
+      "/usr/lib/swift/libswiftUIKit.dylib",
+      "/usr/lib/swift/libswiftFileProvider.dylib",
+      "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
+    ]
+  },
+  {
+    "file": "EOSSDK",
+    "size_bytes": 11799840,
+    "cputype": "0x100000C",
+    "filetype": 6,
+    "ncmds": 42,
+    "flags": "0x910085",
+    "encryption_info": {
+      "cryptoff": 16384,
+      "cryptsize": 10518528,
+      "cryptid": 0,
+      "decrypted": true
+    },
+    "rpaths": [
+      "@executable_path/Frameworks",
+      "@loader_path/Frameworks"
+    ],
+    "segments": [
+      {
+        "name": "__TEXT",
+        "vmaddr": "0x0",
+        "vmsize": 10534912,
+        "fileoff": 0,
+        "filesize": 10534912,
+        "initprot": 5,
+        "maxprot": 5,
+        "nsects": 12
+      },
+      {
+        "name": "__DATA",
+        "vmaddr": "0xA0C000",
+        "vmsize": 1327104,
+        "fileoff": 10534912,
+        "filesize": 720896,
+        "initprot": 3,
+        "maxprot": 3,
+        "nsects": 20
+      },
+      {
+        "name": "__LINKEDIT",
+        "vmaddr": "0xB50000",
+        "vmsize": 557056,
+        "fileoff": 11255808,
+        "filesize": 544032,
+        "initprot": 1,
+        "maxprot": 1,
+        "nsects": 0
+      }
+    ],
+    "load_dylibs_count": 26,
+    "load_dylibs": [
+      "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+      "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+      "/System/Library/Frameworks/WebKit.framework/WebKit",
+      "/System/Library/Frameworks/UIKit.framework/UIKit",
+      "/System/Library/Frameworks/Foundation.framework/Foundation",
+      "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox",
+      "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+      "/System/Library/Frameworks/GameKit.framework/GameKit",
+      "/System/Library/Frameworks/StoreKit.framework/StoreKit",
+      "/System/Library/Frameworks/CoreVideo.framework/CoreVideo",
+      "/System/Library/Frameworks/CoreMedia.framework/CoreMedia",
+      "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+      "/System/Library/Frameworks/GameController.framework/GameController",
+      "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration",
+      "/System/Library/Frameworks/DeviceCheck.framework/DeviceCheck",
+      "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+      "/System/Library/Frameworks/CoreMotion.framework/CoreMotion",
+      "/System/Library/Frameworks/AdSupport.framework/AdSupport",
+      "/System/Library/Frameworks/iAd.framework/iAd",
+      "/System/Library/Frameworks/Security.framework/Security",
+      "/System/Library/Frameworks/CoreAudio.framework/CoreAudio",
+      "/usr/lib/libz.1.dylib",
+      "/usr/lib/libc++.1.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+      "/usr/lib/libobjc.A.dylib"
+    ]
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "_script": "Assembly-CSharp::BusinessTour.MusicConfig",
+  "_name": "MusicConfig",
+  "data": {
+    "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": 0
+    },
+    "m_Enabled": 1,
+    "m_Script": {
+      "m_FileID": 0,
+      "m_PathID": 8030652070105748850
+    },
+    "m_Name": "MusicConfig",
+    "_compositions": [
+      {
+        "_name": "Music01_neutral",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music02_neutral_v2",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music03_neutral_v5",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music04_neutral_v2",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music05_myst_v2",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music06_winter_v3",
+        "_type": 1,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music07_France_v3",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music08_Turkish_v3",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music09_Brasil_v1",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music10_fantasy_v1",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music11_summer_v1",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      },
+      {
+        "_name": "Music12_Alice_tournament",
+        "_type": 0,
+        "_canBeUsedOnMobilePlatorms": 1
+      }
+    ]
+  }
+}
