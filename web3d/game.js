@@ -3053,21 +3053,22 @@ class CoTyPhu3D {
       if (child.userData && child.userData.disposeGeo && child.geometry) {
         child.geometry.dispose();
       }
+      if (child.userData && child.userData.disposeMatOnly && child.material) {
+        child.material.dispose();
+      }
     });
     tileMesh.remove(group);
     tileMesh.userData.buildingGroup = null;
   }
 
-  // Dải viền màu người chơi sở hữu
+  // Dải viền màu người chơi sở hữu (vật liệu riêng từng ô để làm tối độc lập khi chọn ô)
   createOwnerRibbonMesh(player, edge, tileW, tileH) {
-    const assets = this.getBuildingAssets();
-    if (!assets.ribbonMats[player.index]) {
-      assets.ribbonMats[player.index] = new THREE.MeshLambertMaterial({
-        color: player.color,
-        emissive: player.color,
-        emissiveIntensity: 0.2
-      });
-    }
+    const ribbonMat = new THREE.MeshLambertMaterial({
+      color: player.color,
+      emissive: player.color,
+      emissiveIntensity: 0.2
+    });
+    ribbonMat.userData = { origColor: player.color };
 
     const ribbonGroup = new THREE.Group();
     let geo, posX = 0, posZ = 0;
@@ -3079,9 +3080,10 @@ class CoTyPhu3D {
       posX = (edge === 'left') ? -(tileW / 2 - 0.11) : (tileW / 2 - 0.11);
     }
 
-    const mesh = new THREE.Mesh(geo, assets.ribbonMats[player.index]);
+    const mesh = new THREE.Mesh(geo, ribbonMat);
     mesh.position.set(posX, 0.025, posZ);
     mesh.userData.disposeGeo = true;
+    mesh.userData.disposeMatOnly = true;
     ribbonGroup.add(mesh);
     return ribbonGroup;
   }
@@ -3107,8 +3109,9 @@ class CoTyPhu3D {
     // 1. Dải viền màu người chơi sở hữu
     buildingGroup.add(this.createOwnerRibbonMesh(player, edge, meshW, meshH));
 
-    // 2. Sprite 2D góc nhìn isometric (nhẹ, không lag, đồng bộ màu & kiểu nhà theo modal)
-    const sprite = new THREE.Sprite(this.getBuildingSpriteMaterial(player, level));
+    // 2. Sprite 2D góc nhìn isometric (nhẹ, không lag, clone material để làm tối độc lập theo từng ô)
+    const sprite = new THREE.Sprite(this.getBuildingSpriteMaterial(player, level).clone());
+    sprite.userData.disposeMatOnly = true;
     sprite.center.set(0.5, 0.27);
     sprite.renderOrder = 500;
 
@@ -3455,6 +3458,88 @@ class CoTyPhu3D {
     bannerEl.style.top = `calc(${top} - 36px)`;
   }
 
+  setTileBuildingDimmed(tileMesh, isDimmed) {
+    const group = tileMesh && tileMesh.userData && tileMesh.userData.buildingGroup;
+    if (!group) return;
+    group.traverse(child => {
+      const mat = child.material;
+      if (!mat) return;
+      if (child.isSprite) {
+        mat.color.setHex(isDimmed ? 0x262626 : 0xffffff);
+        mat.opacity = isDimmed ? 0.55 : 1;
+        mat.needsUpdate = true;
+      } else if (mat.userData && mat.userData.origColor) {
+        if (isDimmed) {
+          mat.color.setHex(0x222222);
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
+        } else {
+          mat.color.set(mat.userData.origColor);
+          mat.emissive.set(mat.userData.origColor);
+          mat.emissiveIntensity = 0.2;
+        }
+        mat.needsUpdate = true;
+      }
+    });
+  }
+
+  applyBoardDimAndHighlight(getTileVisual) {
+    document.body.classList.add('airport-selecting');
+    if (this.ambientLight) this.ambientLight.intensity = 0.22;
+    if (this.sunLight) this.sunLight.intensity = 0.20;
+    if (this.fillLight) this.fillLight.intensity = 0.05;
+
+    (this.boardDimTargets || []).forEach(({ mat }) => mat.color.setHex(0x404040));
+    if (this.sharedBodyMat) this.sharedBodyMat.color.setHex(0x454545);
+
+    this.tileMeshes.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const topMat = mesh.material[2];
+      const vis = getTileVisual(mesh, idx);
+      if (vis && vis.highlighted) {
+        topMat.color.setHex(0xffffff);
+        topMat.emissive.setHex(0xffffff);
+        topMat.emissiveMap = topMat.map;
+        topMat.emissiveIntensity = vis.intensity ?? 0.62;
+        topMat.needsUpdate = true;
+        mesh.userData.targetY = mesh.userData.defaultY + (vis.liftY ?? 0.10);
+        this.setTileBuildingDimmed(mesh, false);
+      } else {
+        topMat.color.setHex(0x1e1e1e);
+        topMat.emissive.setHex(0x000000);
+        topMat.emissiveMap = null;
+        topMat.emissiveIntensity = 1;
+        topMat.needsUpdate = true;
+        mesh.userData.targetY = mesh.userData.defaultY;
+        this.setTileBuildingDimmed(mesh, true);
+      }
+    });
+  }
+
+  restoreBoardDimAndHighlight() {
+    this.renderer.domElement.style.cursor = '';
+    document.body.classList.remove('airport-selecting');
+
+    if (this.ambientLight) this.ambientLight.intensity = 0.62;
+    if (this.sunLight) this.sunLight.intensity = 0.68;
+    if (this.fillLight) this.fillLight.intensity = 0.15;
+
+    (this.boardDimTargets || []).forEach(({ mat, orig }) => mat.color.setHex(orig));
+    if (this.sharedBodyMat) this.sharedBodyMat.color.setHex(0xfbf8f5);
+
+    this.tileMeshes.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const topMat = mesh.material[2];
+      topMat.color.setHex(0xffffff);
+      topMat.emissive.setHex(0x000000);
+      topMat.emissiveMap = null;
+      topMat.emissiveIntensity = 1;
+      topMat.needsUpdate = true;
+      this.setTileBuildingDimmed(mesh, false);
+      this.setTileSunken(idx, this.isAnyPlayerOnTile(idx));
+    });
+  }
+
   // Làm tối bàn cờ và chỉ làm sáng các ô hợp lệ để bấm chọn trực tiếp trên bàn cờ 3D
   openTileChoiceModal(player, { badge, title, desc, icon, tileIndices, onSelect, onCancel }) {
     if (!tileIndices || tileIndices.length === 0) {
@@ -3479,31 +3564,9 @@ class CoTyPhu3D {
       bannerEl
     };
 
-    document.body.classList.add('airport-selecting');
-    if (this.ambientLight) this.ambientLight.intensity = 0.22;
-    if (this.sunLight) this.sunLight.intensity = 0.20;
-    if (this.fillLight) this.fillLight.intensity = 0.05;
-
-    (this.boardDimTargets || []).forEach(({ mat }) => mat.color.setHex(0x404040));
-    if (this.sharedBodyMat) this.sharedBodyMat.color.setHex(0x454545);
-
-    this.tileMeshes.forEach((mesh, idx) => {
-      if (!mesh) return;
-      const topMat = mesh.material[2];
-      if (allowedSet.has(idx)) {
-        topMat.color.setHex(0xffffff);
-        topMat.emissive.setHex(0xffffff);
-        topMat.emissiveMap = topMat.map;
-        topMat.emissiveIntensity = 0.62;
-        topMat.needsUpdate = true;
-        mesh.userData.targetY = mesh.userData.defaultY + 0.10;
-      } else {
-        topMat.color.setHex(0x3a3a3a);
-        topMat.emissive.setHex(0x000000);
-        topMat.emissiveMap = null;
-        mesh.userData.targetY = mesh.userData.defaultY;
-      }
-    });
+    this.applyBoardDimAndHighlight((_mesh, idx) =>
+      allowedSet.has(idx) ? { highlighted: true, intensity: 0.62, liftY: 0.10 } : null
+    );
 
     if (this.btnRoll) {
       this.btnRoll.classList.remove('sell-mode', 'bankrupt-mode');
@@ -3537,26 +3600,7 @@ class CoTyPhu3D {
     this.stopTurnTimer();
     this.tileSelectState = null;
 
-    this.renderer.domElement.style.cursor = '';
-    document.body.classList.remove('airport-selecting');
-
-    if (this.ambientLight) this.ambientLight.intensity = 0.62;
-    if (this.sunLight) this.sunLight.intensity = 0.68;
-    if (this.fillLight) this.fillLight.intensity = 0.15;
-
-    (this.boardDimTargets || []).forEach(({ mat, orig }) => mat.color.setHex(orig));
-    if (this.sharedBodyMat) this.sharedBodyMat.color.setHex(0xfbf8f5);
-
-    this.tileMeshes.forEach((mesh, idx) => {
-      if (!mesh) return;
-      const topMat = mesh.material[2];
-      topMat.color.setHex(0xffffff);
-      topMat.emissive.setHex(0x000000);
-      topMat.emissiveMap = null;
-      topMat.emissiveIntensity = 1;
-      topMat.needsUpdate = true;
-      this.setTileSunken(idx, this.isAnyPlayerOnTile(idx));
-    });
+    this.restoreBoardDimAndHighlight();
 
     if (state.bannerEl) state.bannerEl.remove();
 
@@ -3882,35 +3926,9 @@ class CoTyPhu3D {
 
     this.airportSelectState = { player, hoveredIndex: null, bannerEl };
     this.btnRoll.disabled = true;
-    document.body.classList.add('airport-selecting');
-
-    // Giảm ánh sáng chung của bàn cờ
-    if (this.ambientLight) this.ambientLight.intensity = 0.22;
-    if (this.sunLight) this.sunLight.intensity = 0.20;
-    if (this.fillLight) this.fillLight.intensity = 0.05;
-
-    // Làm tối mặt bàn trung tâm và thân ô cờ
-    (this.boardDimTargets || []).forEach(({ mat }) => mat.color.setHex(0x404040));
-    if (this.sharedBodyMat) this.sharedBodyMat.color.setHex(0x454545);
-
-    // Chỉ làm sáng nổi bật các ô đất; các ô chức năng/góc khác tối đi
-    this.tileMeshes.forEach(mesh => {
-      if (!mesh) return;
-      const topMat = mesh.material[2];
-      if (mesh.userData.isLand) {
-        topMat.color.setHex(0xffffff);
-        topMat.emissive.setHex(0xffffff);
-        topMat.emissiveMap = topMat.map;
-        topMat.emissiveIntensity = 0.58;
-        topMat.needsUpdate = true;
-        mesh.userData.targetY = mesh.userData.defaultY + 0.08;
-      } else {
-        topMat.color.setHex(0x3a3a3a);
-        topMat.emissive.setHex(0x000000);
-        topMat.emissiveMap = null;
-        mesh.userData.targetY = mesh.userData.defaultY;
-      }
-    });
+    this.applyBoardDimAndHighlight((mesh) =>
+      mesh.userData.isLand ? { highlighted: true, intensity: 0.58, liftY: 0.08 } : null
+    );
 
     if (this.statusTileName) {
       this.statusTileName.textContent = '✈️ Chọn ô muốn bay tới';
@@ -3950,29 +3968,7 @@ class CoTyPhu3D {
     const { bannerEl } = this.airportSelectState;
     if (bannerEl) bannerEl.remove();
     this.airportSelectState = null;
-    this.renderer.domElement.style.cursor = '';
-    document.body.classList.remove('airport-selecting');
-
-    // Khôi phục ánh sáng & màu sắc bàn cờ
-    if (this.ambientLight) this.ambientLight.intensity = 0.62;
-    if (this.sunLight) this.sunLight.intensity = 0.68;
-    if (this.fillLight) this.fillLight.intensity = 0.15;
-
-    (this.boardDimTargets || []).forEach(({ mat, orig }) => mat.color.setHex(orig));
-    if (this.sharedBodyMat) this.sharedBodyMat.color.setHex(0xfbf8f5);
-
-    this.tileMeshes.forEach((mesh, idx) => {
-      if (!mesh) return;
-      const topMat = mesh.material[2];
-      topMat.color.setHex(0xffffff);
-      topMat.emissive.setHex(0x000000);
-      topMat.emissiveMap = null;
-      topMat.emissiveIntensity = 1;
-      topMat.needsUpdate = true;
-
-      const occupied = this.isAnyPlayerOnTile(idx);
-      this.setTileSunken(idx, occupied);
-    });
+    this.restoreBoardDimAndHighlight();
   }
 
   selectAirportDestination(tileIndex) {
@@ -4365,24 +4361,14 @@ class CoTyPhu3D {
       if (state.selectedSet.has(idx)) selectedRefund += val;
     });
 
-    this.tileMeshes.forEach((mesh, idx) => {
-      if (!mesh) return;
-      const topMat = mesh.material[2];
-      const isOwned = state.ownedTiles.includes(idx);
-      if (isOwned) {
-        const isChecked = state.selectedSet.has(idx);
-        topMat.color.setHex(0xffffff);
-        topMat.emissive.setHex(0xffffff);
-        topMat.emissiveMap = topMat.map;
-        topMat.emissiveIntensity = isChecked ? 0.95 : 0.45;
-        topMat.needsUpdate = true;
-        mesh.userData.targetY = mesh.userData.defaultY + (isChecked ? 0.24 : 0.08);
-      } else {
-        topMat.color.setHex(0x3a3a3a);
-        topMat.emissive.setHex(0x000000);
-        topMat.emissiveMap = null;
-        mesh.userData.targetY = mesh.userData.defaultY;
-      }
+    this.applyBoardDimAndHighlight((_mesh, idx) => {
+      if (!state.ownedTiles.includes(idx)) return null;
+      const isChecked = state.selectedSet.has(idx);
+      return {
+        highlighted: true,
+        intensity: isChecked ? 0.95 : 0.45,
+        liftY: isChecked ? 0.24 : 0.08
+      };
     });
 
     state.badges.forEach((badge, idx) => {
@@ -4425,27 +4411,7 @@ class CoTyPhu3D {
     if (!state) return;
     this.stopTurnTimer();
     this.liquidationState = null;
-
-    this.renderer.domElement.style.cursor = '';
-    document.body.classList.remove('airport-selecting');
-
-    if (this.ambientLight) this.ambientLight.intensity = 0.62;
-    if (this.sunLight) this.sunLight.intensity = 0.68;
-    if (this.fillLight) this.fillLight.intensity = 0.15;
-
-    (this.boardDimTargets || []).forEach(({ mat, orig }) => mat.color.setHex(orig));
-    if (this.sharedBodyMat) this.sharedBodyMat.color.setHex(0xfbf8f5);
-
-    this.tileMeshes.forEach((mesh, idx) => {
-      if (!mesh) return;
-      const topMat = mesh.material[2];
-      topMat.color.setHex(0xffffff);
-      topMat.emissive.setHex(0x000000);
-      topMat.emissiveMap = null;
-      topMat.emissiveIntensity = 1;
-      topMat.needsUpdate = true;
-      this.setTileSunken(idx, this.isAnyPlayerOnTile(idx));
-    });
+    this.restoreBoardDimAndHighlight();
 
     state.badges.forEach(badge => badge.remove());
     if (state.bannerEl) state.bannerEl.remove();
