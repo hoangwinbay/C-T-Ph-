@@ -14,6 +14,7 @@
       mau: '#0e8cc7',
       mauDam: '#096896',
       anh: '../hinh_anh/quan_co/p1_soi_xam_frame1.png',
+      chanDung: '../hinh_anh/nhan_vat/char4.png',
       danhHieu: 'Chiến lược gia Phố Cổ'
     },
     {
@@ -23,6 +24,7 @@
       mau: '#e67e22',
       mauDam: '#b85d0f',
       anh: '../hinh_anh/quan_co/p2_meo_lai_tau_frame1.png',
+      chanDung: '../hinh_anh/nhan_vat/char3.png',
       danhHieu: 'Thuyền trưởng Vịnh Hạ Long'
     },
     {
@@ -32,6 +34,7 @@
       mau: '#27ae60',
       mauDam: '#1c8246',
       anh: '../hinh_anh/quan_co/p3_cun_vay_xanh_frame1.png',
+      chanDung: '../hinh_anh/nhan_vat/char2.png',
       danhHieu: 'Nữ hoàng Du lịch Đảo Ngọc'
     },
     {
@@ -41,6 +44,7 @@
       mau: '#8e44ad',
       mauDam: '#682e82',
       anh: '../hinh_anh/quan_co/p4_cho_becgie_frame1.png',
+      chanDung: '../hinh_anh/nhan_vat/char1.png',
       danhHieu: 'Ông trùm Bất động sản Sài Gòn'
     }
   ];
@@ -177,6 +181,7 @@
 
     const links = [
       { id: 'trang_chu', nhan: '🏠 Trang chủ', href: 'trang_chu.html' },
+      { id: 'dau_doi', nhan: '⚔️ Đấu đội', href: 'dau_doi.html' },
       { id: 'danh_sach_phong', nhan: '🚪 Phòng chơi', href: 'danh_sach_phong.html' },
       { id: 'tao_phong', nhan: '➕ Tạo phòng', href: 'tao_phong.html' },
       { id: 'vi_xu', nhan: '🪙 Ví Xu', href: 'vi_xu.html' },

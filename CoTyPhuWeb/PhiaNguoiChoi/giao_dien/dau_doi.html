@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đấu Đội 2v2 - Tỷ Phú Đất Việt 3D</title>
+  <link rel="stylesheet" href="../giao_dien_trang_tri/trang_chu.css">
+  <link rel="stylesheet" href="../giao_dien_trang_tri/dau_doi.css">
+</head>
+<body>
+  <div class="ctp-app-shell">
+    <div id="thanh-dieu-huong"></div>
+
+    <main class="team-stage">
+      <div class="wooden-board">
+        <div class="ring-pair left-rings">
+          <span class="ring"></span>
+          <span class="ring"></span>
+        </div>
+        <div class="ring-pair right-rings">
+          <span class="ring"></span>
+          <span class="ring"></span>
+        </div>
+
+        <div class="ribbon-header">Đấu Đội 2v2</div>
+
+        <button id="btn-toggle-ai" class="ai-badge active" type="button" title="Bật/Tắt AI">
+          <span class="ai-hex">⬣</span> AI
+        </button>
+
+        <div class="team-matchup">
+          <div class="team-side">
+            <div class="team-slots">
+              <div class="player-slot slot-red" data-player="1" title="Bấm để đổi nhân vật Player 1">
+                <span class="slot-num">1</span>
+                <div class="avatar-frame">
+                  <img id="avatar-1" src="../hinh_anh/nhan_vat/char4.png" alt="Player 1">
+                </div>
+                <span id="char-name-1" class="slot-char-name">Sói Xám</span>
+                <span class="slot-label">Player</span>
+              </div>
+
+              <div class="player-slot slot-red" data-player="3">
+                <span class="slot-num">3</span>
+                <div class="avatar-frame">
+                  <img id="avatar-3" src="../hinh_anh/nhan_vat/char2.png" alt="Player 3">
+                </div>
+                <span id="char-name-3" class="slot-char-name">Cún Váy Xanh</span>
+                <span class="slot-label">AI</span>
+              </div>
+            </div>
+            <div class="team-bar bar-red"></div>
+          </div>
+
+          <div class="vs-badge">VS</div>
+
+          <div class="team-side">
+            <div class="team-slots">
+              <div class="player-slot slot-blue" data-player="2">
+                <span class="slot-num">2</span>
+                <div class="avatar-frame">
+                  <img id="avatar-2" src="../hinh_anh/nhan_vat/char3.png" alt="Player 2">
+                </div>
+                <span id="char-name-2" class="slot-char-name">Mèo Lái Tàu</span>
+                <span class="slot-label">AI</span>
+              </div>
+
+              <div class="player-slot slot-blue" data-player="4">
+                <span class="slot-num">4</span>
+                <div class="avatar-frame">
+                  <img id="avatar-4" src="../hinh_anh/nhan_vat/char1.png" alt="Player 4">
+                </div>
+                <span id="char-name-4" class="slot-char-name">Chó Becgie</span>
+                <span class="slot-label">AI</span>
+              </div>
+            </div>
+            <div class="team-bar bar-blue"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-actions">
+        <button id="btn-get-start" class="pill-btn btn-gold" type="button">🎲 Bắt đầu</button>
+        <button id="btn-exit" class="pill-btn btn-brown" type="button">Quay lại</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
+  <script src="../xu_ly_giao_dien/dau_doi.js"></script>
+</body>
+</html>

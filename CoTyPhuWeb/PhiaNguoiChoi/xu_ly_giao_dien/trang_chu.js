@@ -40,9 +40,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     deckEl.querySelectorAll('[data-chon-nv]').forEach(card => {
       card.addEventListener('click', async () => {
         const nvIdx = parseInt(card.getAttribute('data-chon-nv'), 10) || 0;
+        localStorage.setItem('selectedCharacterIndex', String(nvIdx));
         const hienTai = layTaiKhoanHienTai();
         if (!hienTai) {
-          hienThongBao('🔑 ĐĂNG NHẬP', 'Đăng nhập để lưu nhân vật yêu thích của bạn!', 'info');
+          deckEl.querySelectorAll('[data-chon-nv]').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          hienThongBao('🎭 ĐÃ CHỌN TẠM THỜI', `${NHAN_VAT[nvIdx].ten} (Đăng nhập để lưu vào tài khoản)`, 'info');
           return;
         }
         try {
@@ -60,6 +63,118 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     });
   }
+
+  // Cài đặt âm thanh BGM & SFX (Web Audio API)
+  const modalCaiDat = document.getElementById('modal-cai-dat-am-thanh');
+  const btnMoCaiDat = document.getElementById('btn-mo-cai-dat');
+  const btnDongCaiDat = document.getElementById('btn-dong-cai-dat');
+  const btnToggleMusic = document.getElementById('btn-toggle-music');
+  const btnToggleSfx = document.getElementById('btn-toggle-sfx');
+
+  let musicEnabled = localStorage.getItem('soundMusicEnabled') !== 'false';
+  let sfxEnabled = localStorage.getItem('soundSfxEnabled') !== 'false';
+  let audioCtx = null;
+  let bgmTimer = null;
+  const melodyNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46];
+  let noteStep = 0;
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioCtx = new AudioContextClass();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playClickSfx() {
+    if (!sfxEnabled) return;
+    ensureAudioContext();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(640, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + 0.06);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.06);
+  }
+
+  function updateBgmLoop() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+    if (!musicEnabled) return;
+    bgmTimer = setInterval(() => {
+      if (!musicEnabled || !audioCtx || audioCtx.state !== 'running') return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(melodyNotes[noteStep % melodyNotes.length], audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.28);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.28);
+      noteStep++;
+    }, 420);
+  }
+
+  function renderAudioButtons() {
+    if (btnToggleMusic) {
+      btnToggleMusic.textContent = musicEnabled ? 'BẬT' : 'TẮT';
+      btnToggleMusic.classList.toggle('is-on', musicEnabled);
+    }
+    if (btnToggleSfx) {
+      btnToggleSfx.textContent = sfxEnabled ? 'BẬT' : 'TẮT';
+      btnToggleSfx.classList.toggle('is-on', sfxEnabled);
+    }
+    localStorage.setItem('soundMusicEnabled', String(musicEnabled));
+    localStorage.setItem('soundSfxEnabled', String(sfxEnabled));
+    updateBgmLoop();
+  }
+
+  renderAudioButtons();
+  document.addEventListener('pointerdown', () => {
+    ensureAudioContext();
+    updateBgmLoop();
+  }, { once: true });
+
+  btnMoCaiDat?.addEventListener('click', () => {
+    playClickSfx();
+    renderAudioButtons();
+    modalCaiDat?.classList.add('active');
+  });
+
+  btnDongCaiDat?.addEventListener('click', () => {
+    playClickSfx();
+    modalCaiDat?.classList.remove('active');
+  });
+
+  modalCaiDat?.addEventListener('click', (e) => {
+    if (e.target === modalCaiDat) {
+      modalCaiDat.classList.remove('active');
+    }
+  });
+
+  btnToggleMusic?.addEventListener('click', () => {
+    musicEnabled = !musicEnabled;
+    renderAudioButtons();
+    playClickSfx();
+  });
+
+  btnToggleSfx?.addEventListener('click', () => {
+    sfxEnabled = !sfxEnabled;
+    renderAudioButtons();
+    if (sfxEnabled) playClickSfx();
+  });
 
   // Nút Chơi Nhanh 1 Chạm với Máy (tự động tạo phòng + 3 Bot và vào thẳng bàn cờ 3D)
   const btnChoiNhanh = document.getElementById('btn-choi-nhanh-bot');

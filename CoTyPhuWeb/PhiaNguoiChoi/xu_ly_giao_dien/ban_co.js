@@ -62,7 +62,7 @@ class CoTyPhu3D {
     this.isRolling = false;
     this.isGameOver = false;
     this.lastRollDoubles = false;
-    this.soundEnabled = true;
+    this.soundEnabled = localStorage.getItem('soundSfxEnabled') !== 'false';
     this.activePopAnimations = 0;
     this._hasActiveSpring = false;
     this._lastRenderTime = 0;
@@ -4757,7 +4757,13 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (!maCode) {
-    if (elRoomCode) elRoomCode.textContent = '🎮 Chế độ Bàn Cờ 4 Người';
+    // shortcut: chế độ 2v2 dùng chung bàn cờ 4 người offline, cần bổ sung luật cộng điểm đội khi làm backend 2v2
+    const cheDo = params.get('cheDo');
+    if (elRoomCode) {
+      elRoomCode.textContent = cheDo === 'dau_doi'
+        ? '⚔️ Chế độ Đấu Đội 2v2 (1&3 vs 2&4)'
+        : '🎮 Chế độ Bàn Cờ 4 Người';
+    }
     return;
   }
 
