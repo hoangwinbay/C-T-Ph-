@@ -42,14 +42,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (btnDiemDanh) {
         btnDiemDanh.disabled = !!data.daDiemDanhHomNay;
         btnDiemDanh.textContent = data.daDiemDanhHomNay
-          ? '✅ HÔM NAY ĐÃ NHẬN +5,000 XU'
-          : '🎁 ĐIỂM DANH NHẬN +5,000 XU';
+          ? '✅ Đã điểm danh'
+          : '🎁 Điểm danh +5,000';
       }
 
       if (tbodyGd) {
         const list = data.giaoDich || [];
         if (!list.length) {
-          tbodyGd.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px">Chưa có giao dịch nào.</td></tr>`;
+          tbodyGd.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px">Chưa có giao dịch.</td></tr>`;
         } else {
           tbodyGd.innerHTML = list.map(gd => {
             const duong = gd.soXu >= 0;

@@ -1,235 +1,442 @@
 // =====================================================================
-// TỶ PHÚ ĐẤT VIỆT 3D - phong_cho.js (Phòng Chờ Thời Gian Thực qua WebSocket)
+// TỶ PHÚ ĐẤT VIỆT 3D - phong_cho.js (Phòng Đơn tối đa 4 người)
 // =====================================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
   const {
+    API_GOC,
     NHAN_VAT,
+    batBuocDangNhap,
     layTaiKhoanHienTai,
     dungThanhDieuHuong,
     goiApi,
-    dinhDangXu,
-    dinhDangTienBanCo,
     hienThongBao,
     ketNoiPhongWebSocket
   } = window.KetNoiMayChu;
 
-  dungThanhDieuHuong('danh_sach_phong');
+  if (!batBuocDangNhap()) return;
 
-  const params = new URLSearchParams(window.location.search);
-  const maCode = (params.get('phong') || '').trim().toUpperCase();
-  if (!maCode) {
-    window.location.href = 'danh_sach_phong.html';
-    return;
-  }
+  dungThanhDieuHuong('phong_cho');
+
+  const MAX_PLAYERS = 4;
+  const roomCodeText = document.getElementById('room-code-text');
+  const roomLinkInput = document.getElementById('room-link-input');
+  const joinCodeInput = document.getElementById('join-code-input');
+  const playersGrid = document.getElementById('players-grid');
+  const roomStatusNote = document.getElementById('room-status-note');
+
+  const btnNewCode = document.getElementById('btn-new-code');
+  const btnCopyLink = document.getElementById('btn-copy-link');
+  const btnJoinRoom = document.getElementById('btn-join-room');
+  const btnAddBot = document.getElementById('btn-add-bot');
+  const btnStartMatch = document.getElementById('btn-start-match');
+  const btnBackHome = document.getElementById('btn-back-home');
 
   const tk = layTaiKhoanHienTai();
+  const savedChar = localStorage.getItem('selectedCharacterIndex');
+  const parsedChar = (tk && typeof tk.nhanVatMacDinh === 'number')
+    ? tk.nhanVatMacDinh
+    : (savedChar !== null ? parseInt(savedChar, 10) : 0);
+
+  let hostCharIndex = Number.isNaN(parsedChar)
+    ? 0
+    : ((parsedChar % NHAN_VAT.length) + NHAN_VAT.length) % NHAN_VAT.length;
+
+  let maCodeHienTai = '';
   let phongHienTai = null;
   let wsClient = null;
+  let cheDoOffline = false;
+  let guestCounter = 2;
 
-  const elTenPhong = document.getElementById('wait-ten-phong');
-  const elMaCode = document.getElementById('wait-ma-code');
-  const elThongSo = document.getElementById('wait-thong-so');
-  const elSeatsGrid = document.getElementById('wait-seats-grid');
-  const btnThemBot = document.getElementById('btn-them-bot');
-  const btnXoaBot = document.getElementById('btn-xoa-bot');
-  const btnBatDau = document.getElementById('btn-bat-dau-van');
-  const btnRoiPhong = document.getElementById('btn-roi-phong');
-  const chatList = document.getElementById('wait-chat-list');
-  const chatForm = document.getElementById('wait-chat-form');
-  const chatInput = document.getElementById('wait-chat-input');
+  function taoMaOffline() {
+    return `MARBLE-${Math.floor(1000 + Math.random() * 9000)}`;
+  }
+
+  function taoPhongOffline(code) {
+    return {
+      maCode: code || taoMaOffline(),
+      soNguoiToiDa: MAX_PLAYERS,
+      trangThai: 'CHO',
+      maChuPhong: tk ? tk.maTaiKhoan : null,
+      danhSachNguoiChoi: [
+        {
+          viTriGhe: 0,
+          maTaiKhoan: tk ? tk.maTaiKhoan : null,
+          tenHienThi: tk ? tk.hoTen : 'Bạn (Chủ phòng)',
+          laBot: false,
+          nhanVat: hostCharIndex
+        }
+      ]
+    };
+  }
+
+  function capNhatLinkMoi(code) {
+    maCodeHienTai = code;
+    if (roomCodeText) roomCodeText.textContent = code;
+    if (roomLinkInput) {
+      roomLinkInput.value = `${API_GOC}/giao_dien/phong_cho.html?phong=${encodeURIComponent(code)}`;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set('phong', code);
+    url.searchParams.delete('room');
+    window.history.replaceState({}, '', url.toString());
+  }
+
+  function chonNhanVatTrongOffline() {
+    const daDung = new Set((phongHienTai?.danhSachNguoiChoi || []).map((x) => x.nhanVat));
+    for (let i = 0; i < NHAN_VAT.length; i++) {
+      if (!daDung.has(i)) return i;
+    }
+    return 0;
+  }
+
+  function moWebSocket(code) {
+    if (wsClient) {
+      wsClient.dong();
+      wsClient = null;
+    }
+    if (cheDoOffline || !code) return;
+    wsClient = ketNoiPhongWebSocket(code, {
+      khiNhanThongDiep: (msg) => {
+        if (msg.loai === 'CAP_NHAT_PHONG' && msg.phong) {
+          renderPhong(msg.phong);
+        } else if (msg.loai === 'BAT_DAU_VAN') {
+          hienThongBao('🎲 BẮT ĐẦU TRẬN ĐẤU', 'Đang vào bàn cờ!', 'success');
+          setTimeout(() => {
+            window.location.href = `ban_co.html?phong=${encodeURIComponent(maCodeHienTai)}`;
+          }, 250);
+        }
+      }
+    });
+  }
 
   function renderPhong(phong) {
     if (!phong) return;
     phongHienTai = phong;
 
-    if (phong.trangThai === 'DANG_CHOI') {
+    if (!cheDoOffline && phong.trangThai === 'DANG_CHOI') {
       window.location.href = `ban_co.html?phong=${encodeURIComponent(phong.maCode)}`;
       return;
     }
 
-    if (elTenPhong) elTenPhong.textContent = phong.tenPhong;
-    if (elMaCode) elMaCode.textContent = `#${phong.maCode}`;
-    if (elThongSo) {
-      elThongSo.textContent = `Cược: ${dinhDangXu(phong.mucCuocXu)} • Vốn đầu: ${dinhDangTienBanCo(phong.vonKhoiDiem)} • Thời gian: ${phong.thoiGianTranPhut} phút`;
-    }
+    if (phong.maCode) capNhatLinkMoi(phong.maCode);
 
     const ds = phong.danhSachNguoiChoi || [];
-    if (elSeatsGrid) {
-      const slots = [0, 1, 2, 3].slice(0, phong.soNguoiToiDa);
-      elSeatsGrid.innerHTML = slots.map(ghe => {
-        const nc = ds.find(x => x.viTriGhe === ghe);
-        if (!nc) {
-          return `
-            <div class="seat-slot-card empty">
-              <div style="font-size:32px;opacity:0.45">🪑</div>
-              <strong style="color:#6e5f50">Ghế số ${ghe + 1} trống</strong>
-              <span style="font-size:12px;color:#8c7b6b">Đang chờ người vào hoặc thêm Máy</span>
-            </div>
-          `;
-        }
-        const nv = NHAN_VAT[nc.nhanVat] || NHAN_VAT[0];
-        const laToi = tk && !nc.laBot && nc.maTaiKhoan === tk.maTaiKhoan;
-        const laChu = phong.maChuPhong && nc.maTaiKhoan === phong.maChuPhong && !nc.laBot;
+    const maxSeats = Math.min(MAX_PLAYERS, phong.soNguoiToiDa || MAX_PLAYERS);
+    const activeCount = ds.length;
 
-        return `
-          <div class="seat-slot-card occupied" style="--slot-color:${nv.mau}">
-            <div class="seat-ava-wrap" style="--slot-color:${nv.mau}">
-              <img src="${nv.anh}" alt="${nv.ten}">
-            </div>
-            <div class="seat-player-name">${nc.tenHienThi} ${laToi ? '(Bạn)' : ''}</div>
-            <span class="seat-role-badge ${nc.laBot ? 'bot' : ''}">
-              ${nc.laBot ? '🤖 Máy AI Tự Động' : (laChu ? '👑 Chủ phòng' : '✅ Đã sẵn sàng')}
-            </span>
-            ${laToi ? `
-              <div class="char-switch-mini" title="Đổi linh vật đại diện">
-                ${NHAN_VAT.map((item, idx) => `
-                  <button type="button" class="char-dot-btn ${idx === nc.nhanVat ? 'active' : ''}"
-                    data-doi-ghe="${nc.viTriGhe}" data-doi-nv="${idx}">${item.bieuTuong}</button>
-                `).join('')}
-              </div>
-            ` : `<span style="font-size:12px;font-weight:700;color:#6e5f50">${nv.bieuTuong} ${nv.ten}</span>`}
-          </div>
-        `;
-      }).join('');
+    if (playersGrid) {
+      playersGrid.innerHTML = '';
+      for (let ghe = 0; ghe < maxSeats; ghe++) {
+        const nc = ds.find((x) => x.viTriGhe === ghe);
+        const card = document.createElement('div');
 
-      elSeatsGrid.querySelectorAll('[data-doi-nv]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const viTriGhe = parseInt(btn.getAttribute('data-doi-ghe'), 10);
-          const nhanVat = parseInt(btn.getAttribute('data-doi-nv'), 10);
-          try {
-            const pMoi = await goiApi(`/api/phong/${encodeURIComponent(maCode)}/cap-nhat`, {
-              method: 'POST',
-              body: { viTriGhe, nhanVat }
-            });
-            renderPhong(pMoi);
-          } catch (err) {
-            hienThongBao('⚠️ LỖI', err.message, 'error');
+        if (nc) {
+          const nv = NHAN_VAT[nc.nhanVat] || NHAN_VAT[0];
+          const laChu = !nc.laBot && (
+            (phong.maChuPhong && nc.maTaiKhoan === phong.maChuPhong) || ghe === 0
+          );
+          const laToi = !nc.laBot && (
+            (tk && nc.maTaiKhoan === tk.maTaiKhoan) || (!tk && ghe === 0)
+          );
+
+          card.className = `seat-card seat-filled${laToi ? ' is-self' : ''}`;
+          if (laToi) card.title = 'Bấm để đổi nhân vật';
+
+          const topBadge = document.createElement('span');
+          topBadge.className = 'seat-top';
+          topBadge.textContent = laChu
+            ? `P${ghe + 1} • HOST`
+            : `P${ghe + 1} • ${nc.laBot ? 'AI' : 'Online'}`;
+
+          const frame = document.createElement('div');
+          frame.className = 'avatar-frame';
+          const img = document.createElement('img');
+          img.src = nv.chanDung || nv.anh;
+          img.alt = nv.ten;
+          frame.appendChild(img);
+
+          const nameLabel = document.createElement('span');
+          nameLabel.className = 'seat-name';
+          nameLabel.textContent = `${nc.tenHienThi} (${nv.ten})`;
+
+          card.appendChild(topBadge);
+          card.appendChild(frame);
+          card.appendChild(nameLabel);
+
+          if (laToi) {
+            card.addEventListener('click', () => doiNhanVatCuaToi(nc));
           }
-        });
-      });
+
+          if (!laChu) {
+            const kickBtn = document.createElement('button');
+            kickBtn.type = 'button';
+            kickBtn.className = 'kick-btn';
+            kickBtn.textContent = 'Rời ghế';
+            kickBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              xoaKhoiGhe(nc);
+            });
+            card.appendChild(kickBtn);
+          }
+        } else {
+          card.className = 'seat-card seat-empty';
+
+          const topBadge = document.createElement('span');
+          topBadge.className = 'seat-top';
+          topBadge.textContent = `P${ghe + 1} • TRỐNG`;
+
+          const mark = document.createElement('div');
+          mark.className = 'empty-slot-mark';
+          mark.textContent = '+';
+
+          const nameLabel = document.createElement('span');
+          nameLabel.className = 'seat-name';
+          nameLabel.textContent = 'Chờ tham gia';
+
+          card.appendChild(topBadge);
+          card.appendChild(mark);
+          card.appendChild(nameLabel);
+        }
+
+        playersGrid.appendChild(card);
+      }
+    }
+
+    if (roomStatusNote) {
+      const cheDoText = cheDoOffline ? ' • Chế độ cục bộ' : '';
+      roomStatusNote.textContent =
+        `Mã phòng: ${maCodeHienTai} • Đang có ${activeCount}/${maxSeats} người chơi trong phòng${cheDoText}`;
     }
   }
 
-  function themTinNhanChat(nguoiGui, noiDung, thoiGian = '') {
-    if (!chatList) return;
-    const div = document.createElement('div');
-    div.className = 'chat-msg-item';
-    div.innerHTML = `<strong>${nguoiGui}:</strong> <span>${noiDung}</span> <span class="chat-msg-time">${thoiGian}</span>`;
-    chatList.appendChild(div);
-    chatList.scrollTop = chatList.scrollHeight;
-  }
-
-  // Đảm bảo người dùng hiện tại đã được ghi danh vào phòng
-  try {
-    const joined = await goiApi(`/api/phong/${encodeURIComponent(maCode)}/tham-gia`, {
-      method: 'POST',
-      body: {
-        maTaiKhoan: tk ? tk.maTaiKhoan : null,
-        tenHienThi: tk ? tk.hoTen : 'Tỷ Phú Khách',
-        nhanVat: tk ? tk.nhanVatMacDinh : 0
-      }
-    });
-    renderPhong(joined);
-  } catch (_) {
+  async function taoPhongMoi() {
     try {
-      const info = await goiApi(`/api/phong/${encodeURIComponent(maCode)}`);
-      renderPhong(info);
+      const phong = await goiApi('/api/phong/tao', {
+        method: 'POST',
+        body: {
+          maTaiKhoan: tk ? tk.maTaiKhoan : null,
+          tenHienThi: tk ? tk.hoTen : 'Bạn (Chủ phòng)',
+          tenPhong: tk ? `Phòng của ${tk.hoTen}` : 'Phòng đơn',
+          soNguoiToiDa: MAX_PLAYERS,
+          mucCuocXu: 0,
+          vonKhoiDiem: 15000,
+          thoiGianTranPhut: 20,
+          choPhepBot: true,
+          nhanVat: hostCharIndex
+        }
+      });
+      cheDoOffline = false;
+      renderPhong(phong);
+      moWebSocket(phong.maCode);
+    } catch (_) {
+      // shortcut: fallback cục bộ khi chưa bật máy chủ Java, giữ đầy đủ trải nghiệm giao diện
+      cheDoOffline = true;
+      const offline = taoPhongOffline();
+      renderPhong(offline);
+    }
+  }
+
+  async function thamGiaBangMa(code) {
+    try {
+      const joined = await goiApi(`/api/phong/${encodeURIComponent(code)}/tham-gia`, {
+        method: 'POST',
+        body: {
+          maTaiKhoan: tk ? tk.maTaiKhoan : null,
+          tenHienThi: tk ? tk.hoTen : 'Người chơi',
+          nhanVat: hostCharIndex
+        }
+      });
+      cheDoOffline = false;
+      renderPhong(joined);
+      moWebSocket(joined.maCode);
+      return true;
     } catch (err) {
-      hienThongBao('⚠️ LỖI PHÒNG CHỜ', err.message, 'error');
+      try {
+        const info = await goiApi(`/api/phong/${encodeURIComponent(code)}`);
+        cheDoOffline = false;
+        renderPhong(info);
+        moWebSocket(info.maCode);
+        return true;
+      } catch (err2) {
+        if (cheDoOffline && phongHienTai) {
+          const ds = phongHienTai.danhSachNguoiChoi;
+          const gheTrong = [0, 1, 2, 3].find((g) => !ds.some((x) => x.viTriGhe === g));
+          if (gheTrong === undefined) {
+            hienThongBao('⚠️ PHÒNG ĐẦY', 'Phòng đã đủ tối đa 4 người chơi!', 'error');
+            return false;
+          }
+          ds.push({
+            viTriGhe: gheTrong,
+            maTaiKhoan: null,
+            tenHienThi: `Người chơi (${code})`,
+            laBot: false,
+            nhanVat: chonNhanVatTrongOffline()
+          });
+          renderPhong(phongHienTai);
+          return true;
+        }
+        hienThongBao('⚠️ KHÔNG THỂ VÀO PHÒNG', err2.message || err.message, 'error');
+        return false;
+      }
+    }
+  }
+
+  async function doiNhanVatCuaToi(nc) {
+    const nextNv = ((nc.nhanVat || 0) + 1) % NHAN_VAT.length;
+    hostCharIndex = nextNv;
+    localStorage.setItem('selectedCharacterIndex', String(nextNv));
+
+    if (cheDoOffline && phongHienTai) {
+      nc.nhanVat = nextNv;
+      renderPhong(phongHienTai);
+      return;
+    }
+    try {
+      const pMoi = await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}/cap-nhat`, {
+        method: 'POST',
+        body: { viTriGhe: nc.viTriGhe, nhanVat: nextNv }
+      });
+      renderPhong(pMoi);
+    } catch (err) {
+      hienThongBao('⚠️ LỖI', err.message, 'error');
     }
   }
 
-  // Mở kết nối WebSocket phòng chờ
-  wsClient = ketNoiPhongWebSocket(maCode, {
-    khiKetNoi: () => {
-      themTinNhanChat('Hệ thống', `Đã kết nối trực tuyến phòng #${maCode}. Mở thêm tab trình duyệt khác và nhập mã ${maCode} để test nhiều người chơi!`);
-    },
-    khiNhanThongDiep: (msg) => {
-      if (msg.loai === 'CAP_NHAT_PHONG' && msg.phong) {
-        renderPhong(msg.phong);
-      } else if (msg.loai === 'CHAT_PHONG') {
-        themTinNhanChat(msg.nguoiGui, msg.noiDung, msg.thoiGian);
-      } else if (msg.loai === 'BAT_DAU_VAN') {
-        hienThongBao('🎲 BẮT ĐẦU TRẬN ĐẤU', 'Đang tiến vào bàn cờ Tỷ Phú Đất Việt 3D!', 'success');
-        setTimeout(() => {
-          window.location.href = `ban_co.html?phong=${encodeURIComponent(maCode)}`;
-        }, 300);
-      }
+  async function xoaKhoiGhe(nc) {
+    if (cheDoOffline && phongHienTai) {
+      phongHienTai.danhSachNguoiChoi = phongHienTai.danhSachNguoiChoi.filter(
+        (x) => x.viTriGhe !== nc.viTriGhe
+      );
+      renderPhong(phongHienTai);
+      return;
     }
-  });
-
-  if (elMaCode) {
-    elMaCode.addEventListener('click', () => {
-      navigator.clipboard?.writeText(maCode);
-      hienThongBao('📋 ĐÃ SAO CHÉP MÃ PHÒNG', `Mã phòng: ${maCode}`, 'success');
-    });
-  }
-
-  if (btnThemBot) {
-    btnThemBot.addEventListener('click', async () => {
-      try {
-        const capNhat = await goiApi(`/api/phong/${encodeURIComponent(maCode)}/them-bot`, { method: 'POST' });
-        renderPhong(capNhat);
-      } catch (err) {
-        hienThongBao('⚠️ KHÔNG THỂ THÊM MÁY', err.message, 'error');
-      }
-    });
-  }
-
-  if (btnXoaBot) {
-    btnXoaBot.addEventListener('click', async () => {
-      try {
-        const capNhat = await goiApi(`/api/phong/${encodeURIComponent(maCode)}/xoa-bot`, { method: 'POST' });
-        renderPhong(capNhat);
-      } catch (err) {
-        hienThongBao('⚠️ LỖI', err.message, 'error');
-      }
-    });
-  }
-
-  if (btnBatDau) {
-    btnBatDau.addEventListener('click', async () => {
-      btnBatDau.disabled = true;
-      try {
-        const canAutoBot = !phongHienTai || phongHienTai.soNguoiHienTai < 2;
-        await goiApi('/api/van-choi/bat-dau', {
-          method: 'POST',
-          body: { maCode, tuDongThemBot: canAutoBot }
+    try {
+      if (nc.laBot) {
+        const capNhat = await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}/xoa-bot`, {
+          method: 'POST'
         });
-        window.location.href = `ban_co.html?phong=${encodeURIComponent(maCode)}`;
-      } catch (err) {
-        btnBatDau.disabled = false;
-        hienThongBao('⚠️ CHƯA THỂ BẮT ĐẦU', err.message, 'error');
+        renderPhong(capNhat);
+      } else {
+        await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}/roi-phong`, {
+          method: 'POST',
+          body: { viTriGhe: nc.viTriGhe, maTaiKhoan: nc.maTaiKhoan || null }
+        });
+        const pMoi = await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}`);
+        renderPhong(pMoi);
       }
-    });
+    } catch (err) {
+      hienThongBao('⚠️ LỖI', err.message, 'error');
+    }
   }
 
-  if (btnRoiPhong) {
-    btnRoiPhong.addEventListener('click', async () => {
+  const params = new URLSearchParams(window.location.search);
+  const maTuUrl = (params.get('phong') || params.get('room') || '').trim().toUpperCase();
+
+  if (maTuUrl) {
+    const ok = await thamGiaBangMa(maTuUrl);
+    if (!ok && !phongHienTai) {
+      cheDoOffline = true;
+      renderPhong(taoPhongOffline(maTuUrl));
+    }
+  } else {
+    await taoPhongMoi();
+  }
+
+  btnNewCode?.addEventListener('click', async () => {
+    if (!cheDoOffline && maCodeHienTai) {
       try {
-        await goiApi(`/api/phong/${encodeURIComponent(maCode)}/roi-phong`, {
+        await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}/roi-phong`, {
           method: 'POST',
           body: { maTaiKhoan: tk ? tk.maTaiKhoan : null }
         });
       } catch (_) {}
-      if (wsClient) wsClient.dong();
-      window.location.href = 'danh_sach_phong.html';
-    });
-  }
+    }
+    if (cheDoOffline) {
+      phongHienTai.maCode = taoMaOffline();
+      renderPhong(phongHienTai);
+      return;
+    }
+    await taoPhongMoi();
+  });
 
-  if (chatForm) {
-    chatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = chatInput.value.trim();
-      if (!text || !wsClient) return;
-      wsClient.gui({
-        loai: 'CHAT_PHONG',
-        nguoiGui: tk ? tk.hoTen : 'Khách',
-        nhanVat: tk ? tk.nhanVatMacDinh : 0,
-        noiDung: text
+  btnCopyLink?.addEventListener('click', async () => {
+    if (!roomLinkInput) return;
+    roomLinkInput.select();
+    try {
+      await navigator.clipboard.writeText(roomLinkInput.value);
+    } catch {
+      document.execCommand('copy');
+    }
+    hienThongBao('📋 ĐÃ SAO CHÉP LINK', roomLinkInput.value, 'success');
+  });
+
+  btnJoinRoom?.addEventListener('click', async () => {
+    const code = (joinCodeInput?.value || '').trim().toUpperCase();
+    if (!code) {
+      hienThongBao('⚠️ THIẾU MÃ PHÒNG', 'Vui lòng nhập mã phòng trước khi tham gia!', 'error');
+      return;
+    }
+    await thamGiaBangMa(code);
+  });
+
+  btnAddBot?.addEventListener('click', async () => {
+    if (cheDoOffline && phongHienTai) {
+      const ds = phongHienTai.danhSachNguoiChoi;
+      const gheTrong = [0, 1, 2, 3].find((g) => !ds.some((x) => x.viTriGhe === g));
+      if (gheTrong === undefined) {
+        hienThongBao('⚠️ PHÒNG ĐẦY', 'Phòng đã đủ tối đa 4 người chơi!', 'error');
+        return;
+      }
+      ds.push({
+        viTriGhe: gheTrong,
+        maTaiKhoan: null,
+        tenHienThi: `Bot AI ${guestCounter++}`,
+        laBot: true,
+        nhanVat: chonNhanVatTrongOffline()
       });
-      chatInput.value = '';
-    });
-  }
+      renderPhong(phongHienTai);
+      return;
+    }
+    try {
+      const capNhat = await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}/them-bot`, {
+        method: 'POST'
+      });
+      renderPhong(capNhat);
+    } catch (err) {
+      hienThongBao('⚠️ KHÔNG THỂ THÊM BOT', err.message, 'error');
+    }
+  });
+
+  btnStartMatch?.addEventListener('click', async () => {
+    if (cheDoOffline) {
+      window.location.href = 'ban_co.html?cheDo=offline';
+      return;
+    }
+    btnStartMatch.disabled = true;
+    try {
+      const soNguoi = phongHienTai ? (phongHienTai.danhSachNguoiChoi || []).length : 1;
+      await goiApi('/api/van-choi/bat-dau', {
+        method: 'POST',
+        body: { maCode: maCodeHienTai, tuDongThemBot: soNguoi < 2 }
+      });
+      window.location.href = `ban_co.html?phong=${encodeURIComponent(maCodeHienTai)}`;
+    } catch (err) {
+      btnStartMatch.disabled = false;
+      hienThongBao('⚠️ CHƯA THỂ BẮT ĐẦU', err.message, 'error');
+    }
+  });
+
+  btnBackHome?.addEventListener('click', async () => {
+    if (!cheDoOffline && maCodeHienTai) {
+      try {
+        await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}/roi-phong`, {
+          method: 'POST',
+          body: { maTaiKhoan: tk ? tk.maTaiKhoan : null }
+        });
+      } catch (_) {}
+    }
+    if (wsClient) wsClient.dong();
+    window.location.href = 'trang_chu.html';
+  });
 });

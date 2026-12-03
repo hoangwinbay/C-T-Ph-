@@ -3,56 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Phòng Chờ Trực Tuyến - Tỷ Phú Đất Việt 3D</title>
+  <title>Phòng Đơn (Tối đa 4) - Cờ Tỷ Phú</title>
   <link rel="stylesheet" href="../giao_dien_trang_tri/phong_cho.css">
 </head>
 <body>
   <div class="ctp-app-shell">
     <div id="thanh-dieu-huong"></div>
 
-    <div class="waiting-layout">
-      <section class="ctp-panel">
-        <div class="ctp-panel-header">
-          <h1 class="ctp-panel-title" id="wait-ten-phong">Phòng Chờ Tỷ Phú</h1>
-          <button type="button" id="btn-roi-phong" class="ctp-btn ctp-btn-red ctp-btn-sm">🚪 RỜI PHÒNG</button>
+    <main class="room-stage">
+      <div class="wooden-board single-board">
+        <div class="ring-pair left-rings">
+          <span class="ring"></span>
+          <span class="ring"></span>
+        </div>
+        <div class="ring-pair right-rings">
+          <span class="ring"></span>
+          <span class="ring"></span>
         </div>
 
-        <div class="ctp-panel-body">
-          <div class="room-banner-bar">
-            <div>
-              <div style="font-size:12px;font-weight:800;color:#6e5f50">THÔNG SỐ VÁN ĐẤU</div>
-              <strong id="wait-thong-so" style="font-size:14px">Đang đồng bộ thông tin phòng...</strong>
-            </div>
-            <div id="wait-ma-code" class="room-code-big" title="Nhấn để sao chép mã phòng">#VN0000</div>
+        <div class="ribbon-header">Phòng đơn (tối đa 4)</div>
+
+        <div class="invite-panel">
+          <div class="invite-group">
+            <span class="invite-label">Mã phòng:</span>
+            <strong id="room-code-text" class="room-code">...</strong>
+            <button id="btn-new-code" class="mini-btn" type="button" title="Tạo mã phòng mới">Tạo mã mới</button>
           </div>
 
-          <div id="wait-seats-grid" class="seats-grid-4"></div>
-
-          <div class="waiting-controls">
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" id="btn-them-bot" class="ctp-btn ctp-btn-cream ctp-btn-sm">🤖 + THÊM MÁY</button>
-              <button type="button" id="btn-xoa-bot" class="ctp-btn ctp-btn-cream ctp-btn-sm">➖ BỚT MÁY</button>
-            </div>
-            <button type="button" id="btn-bat-dau-van" class="ctp-btn ctp-btn-green ctp-btn-lg">
-              🎲 BẮT ĐẦU VÁN ĐẤU
-            </button>
+          <div class="invite-group link-group">
+            <input id="room-link-input" class="link-input" type="text" readonly>
+            <button id="btn-copy-link" class="mini-btn btn-copy" type="button">Copy Link</button>
           </div>
         </div>
-      </section>
 
-      <section class="ctp-panel">
-        <div class="ctp-panel-header gold">
-          <h2 class="ctp-panel-title">💬 Trò Chuyện Phòng Chờ</h2>
+        <div class="join-panel">
+          <input id="join-code-input" class="join-input" type="text" maxlength="14" placeholder="Nhập mã phòng (vd: VN8492)...">
+          <button id="btn-join-room" class="mini-btn btn-join" type="button">Tham gia phòng</button>
+          <button id="btn-add-bot" class="mini-btn btn-bot" type="button">+ Thêm Bot</button>
         </div>
-        <div class="ctp-panel-body">
-          <div id="wait-chat-list" class="chat-box-messages"></div>
-          <form id="wait-chat-form" class="chat-input-row">
-            <input id="wait-chat-input" class="chat-input" type="text" placeholder="Nhập tin nhắn giao lưu..." maxlength="180">
-            <button type="submit" class="ctp-btn ctp-btn-blue ctp-btn-sm">GỬI</button>
-          </form>
-        </div>
-      </section>
-    </div>
+
+        <div id="players-grid" class="players-grid"></div>
+
+        <p id="room-status-note" class="room-note">Đang khởi tạo phòng...</p>
+      </div>
+
+      <div class="bottom-actions">
+        <button id="btn-start-match" class="pill-btn btn-gold" type="button">Bắt đầu</button>
+        <button id="btn-back-home" class="pill-btn btn-brown" type="button">Quay lại</button>
+      </div>
+    </main>
   </div>
 
   <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>

@@ -1474,9 +1474,10 @@ class CoTyPhu3D {
     }
   }
 
-  hopPlayerSteps(totalSteps) {
+  hopPlayerSteps(totalSteps, opts = {}) {
     this.isMoving = true;
-    const player = this.players[this.currentPlayerIndex];
+    const visualOnly = !!opts.visualOnly;
+    const player = opts.playerOverride || this.players[this.currentPlayerIndex];
     player.spriteFrameIndex = 0;
     let stepCount = 0;
     let passedGoThisTurn = false;
@@ -1485,6 +1486,10 @@ class CoTyPhu3D {
       if (stepCount >= totalSteps) {
         this.isMoving = false;
         player.spriteFrameIndex = 0;
+        if (visualOnly) {
+          if (opts.onDone) opts.onDone();
+          return;
+        }
         this.updateStatusDisplay();
         this.onPlayerLanded(player, player.currentTileIndex);
         return;
@@ -1554,7 +1559,7 @@ class CoTyPhu3D {
           // Logic vòng cờ (Pass GO): Kiểm tra đi qua hoặc dừng lại đúng tại Ô 0 (Bắt đầu)
           if (player.currentTileIndex === 0 && !passedGoThisTurn) {
             passedGoThisTurn = true;
-            this.handlePassGo(player);
+            if (!visualOnly) this.handlePassGo(player);
           }
 
           setTimeout(hopNext, 35);
@@ -4731,11 +4736,12 @@ class CoTyPhu3D {
 // TÍCH HỢP PHÒNG CHƠI TRỰC TUYẾN WEBSOCKET, MÁY AI (BOT) & KẾT QUẢ VÁN
 // =====================================================================
 window.addEventListener('DOMContentLoaded', async () => {
-  const game = new CoTyPhu3D();
-  window.game = game;
-
   const kn = window.KetNoiMayChu;
   if (!kn) return;
+  if (!kn.batBuocDangNhap()) return;
+
+  const game = new CoTyPhu3D();
+  window.game = game;
 
   const params = new URLSearchParams(window.location.search);
   const maCode = (params.get('phong') || '').trim().toUpperCase();
@@ -4767,13 +4773,21 @@ window.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  if (elRoomCode) elRoomCode.textContent = `🚪 Phòng #${maCode}`;
+  const cheDo = params.get('cheDo');
+  if (elRoomCode) {
+    elRoomCode.textContent = cheDo === 'dau_doi'
+      ? `⚔️ Đấu Đội 2v2 • Phòng #${maCode}`
+      : `🚪 Phòng #${maCode}`;
+  }
 
   let thongTinPhong = null;
   let wsClient = null;
   let gheCuaToi = null;
   let laNguoiDieuPhoiBot = true;
   let dangApDungDongBo = false;
+  let dangChayHoatAnhTuXa = false;
+  let pendingRemoteSnap = null;
+  let remoteAnimTimer = null;
   let daGuiKetQua = false;
 
   try {
@@ -4884,7 +4898,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   function phatDongBoTrangThai(nhanSuKien = 'CAP_NHAT') {
-    if (!wsClient || dangApDungDongBo) return;
+    if (!wsClient || dangApDungDongBo || dangChayHoatAnhTuXa) return;
     wsClient.gui({
       loai: 'SU_KIEN_BAN_CO',
       suKien: nhanSuKien,
@@ -4897,6 +4911,11 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (!snap || game.isGameOver) return;
     dangApDungDongBo = true;
     try {
+      const prevOwnership = Array.isArray(game.tileOwnership) ? game.tileOwnership.slice() : [];
+      const prevFestival = Array.isArray(game.tileFestivalMult) ? game.tileFestivalMult.slice() : [];
+      const prevShield = Array.isArray(game.tileShield) ? game.tileShield.slice() : [];
+      const prevBlackout = Array.isArray(game.tileBlackoutTurns) ? game.tileBlackoutTurns.slice() : [];
+
       if (typeof snap.currentPlayerIndex === 'number') game.currentPlayerIndex = snap.currentPlayerIndex;
       if (typeof snap.totalTurnsPlayed === 'number') game.totalTurnsPlayed = snap.totalTurnsPlayed;
       if (typeof snap.matchTimeLeftSec === 'number') game.matchTimeLeftSec = snap.matchTimeLeftSec;
@@ -4908,21 +4927,29 @@ window.addEventListener('DOMContentLoaded', async () => {
         snap.players.forEach(sp => {
           const p = game.players[sp.index];
           if (!p) return;
+          const prevTile = p.currentTileIndex;
+          const wasBankrupt = !!p.isBankrupt;
+          const nextTile = sp.currentTileIndex || 0;
+
           p.money = sp.money;
           p.properties = sp.properties || [];
           p.isBankrupt = !!sp.isBankrupt;
           p.inJail = !!sp.inJail;
           p.jailTurns = sp.jailTurns || 0;
           p.jailFreeCards = sp.jailFreeCards || 0;
-          p.currentTileIndex = sp.currentTileIndex || 0;
+          p.currentTileIndex = nextTile;
 
           if (p.isBankrupt) {
             if (p.group) p.group.visible = false;
             if (p.shadow) p.shadow.visible = false;
-          } else if (game.tileCenters[p.currentTileIndex] && p.group) {
-            const c = game.tileCenters[p.currentTileIndex];
-            p.group.position.set(c.x + p.offset.x, 0.75, c.z + p.offset.z);
-            p.shadow.position.set(c.x + p.offset.x, 0.76, c.z + p.offset.z);
+          } else if ((prevTile !== nextTile || wasBankrupt !== p.isBankrupt) && game.tileCenters[nextTile] && p.group) {
+            const c = game.tileCenters[nextTile];
+            const mesh = game.tileMeshes[nextTile];
+            const tileTop = mesh ? mesh.position.y + 0.375 : 0.75;
+            p.group.visible = true;
+            if (p.shadow) p.shadow.visible = true;
+            p.group.position.set(c.x + p.offset.x, tileTop, c.z + p.offset.z);
+            p.shadow.position.set(c.x + p.offset.x, tileTop + 0.01, c.z + p.offset.z);
           }
         });
       }
@@ -4930,16 +4957,29 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (Array.isArray(snap.tileOwnership)) {
         game.tileOwnership = snap.tileOwnership;
         for (let i = 0; i < 40; i++) {
-          const own = game.tileOwnership[i];
-          if (own && typeof own.owner === 'number') {
-            game.updateTileBuildingMesh(i, own.owner, own.level || 0);
-          } else {
-            game.removeBuildingGroup(game.tileMeshes[i]);
+          const prevOwn = prevOwnership[i] || null;
+          const own = game.tileOwnership[i] || null;
+          const ownerChanged = (prevOwn ? prevOwn.owner : null) !== (own ? own.owner : null)
+            || (prevOwn ? prevOwn.level || 0 : 0) !== (own ? own.level || 0 : 0);
+          const valueChanged = (prevOwn ? prevOwn.totalValue : null) !== (own ? own.totalValue : null);
+          const metaChanged = (prevFestival[i] || 1) !== (game.tileFestivalMult[i] || 1)
+            || !!prevShield[i] !== !!game.tileShield[i]
+            || (prevBlackout[i] || 0) !== (game.tileBlackoutTurns[i] || 0);
+
+          if (ownerChanged) {
+            if (own && typeof own.owner === 'number') {
+              game.updateTileBuildingMesh(i, own.owner, own.level || 0);
+            } else {
+              game.removeBuildingGroup(game.tileMeshes[i]);
+            }
           }
-          game.refreshTileTexture(i);
+          if (ownerChanged || valueChanged || metaChanged) {
+            game.refreshTileTexture(i);
+          }
         }
       }
 
+      game.updateStatusDisplay();
       game.updateFinanceUI();
       kiemTraKhoaNutVaKichHoatBot();
     } finally {
@@ -4972,6 +5012,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (game.btnRoll && !game.liquidationState && !game.tileSelectState && !game.isRolling && !game.isMoving && !p.inJail) {
       game.btnRoll.textContent = 'QUAY';
       game.btnRoll.disabled = false;
+      if (!p.isBot && !game.turnTimerInterval) {
+        game.resetTurnTimer();
+      }
     }
 
     // Trí tuệ nhân tạo tự động chơi cho nhân vật Máy (Bot)
@@ -5047,17 +5090,58 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Bọc các hàm chuyển trạng thái cốt lõi để đồng bộ WebSocket & kích hoạt Bot mượt mà
+  const gocAnimateDiceThrow = game.animateDiceThrow.bind(game);
+  game.animateDiceThrow = function (onComplete, presetDice = null) {
+    if (this.isGameOver || this.isRolling || this.isMoving) return;
+    const dice = presetDice || [
+      Math.floor(Math.random() * 6) + 1,
+      Math.floor(Math.random() * 6) + 1
+    ];
+    if (wsClient && !dangApDungDongBo && !dangChayHoatAnhTuXa && !denLuotMayKhachKhac()) {
+      const cur = this.players[this.currentPlayerIndex];
+      wsClient.gui({
+        loai: 'DONG_BO_DI_CHUYEN',
+        viTriGhe: this.currentPlayerIndex,
+        fromTile: cur ? cur.currentTileIndex : 0,
+        d1: dice[0],
+        d2: dice[1]
+      });
+    }
+    gocAnimateDiceThrow(onComplete, dice);
+  };
+
+  function ketThucHoatAnhTuXa() {
+    if (remoteAnimTimer) {
+      clearTimeout(remoteAnimTimer);
+      remoteAnimTimer = null;
+    }
+    dangChayHoatAnhTuXa = false;
+    game.isRolling = false;
+    game.isMoving = false;
+    if (pendingRemoteSnap) {
+      const snap = pendingRemoteSnap;
+      pendingRemoteSnap = null;
+      apDungTrangThaiTuMayChu(snap);
+    }
+  }
+
   const gocNextTurn = game.nextTurn.bind(game);
   game.nextTurn = function (...args) {
+    const laLuotCuaMayNay = !denLuotMayKhachKhac();
     gocNextTurn(...args);
-    phatDongBoTrangThai('CHUYEN_LUOT');
+    if (laLuotCuaMayNay) {
+      phatDongBoTrangThai('CHUYEN_LUOT');
+    }
     kiemTraKhoaNutVaKichHoatBot();
   };
 
   const gocOnPlayerLanded = game.onPlayerLanded.bind(game);
   game.onPlayerLanded = function (player, tileIndex) {
+    const laLuotCuaMayNay = !denLuotMayKhachKhac();
     gocOnPlayerLanded(player, tileIndex);
-    phatDongBoTrangThai('DUNG_CHAN');
+    if (laLuotCuaMayNay) {
+      phatDongBoTrangThai('DUNG_CHAN');
+    }
     if (player && player.isBot && laNguoiDieuPhoiBot) {
       setTimeout(() => xuLyLuotBotTuDong(player), 900);
     }
@@ -5108,8 +5192,46 @@ window.addEventListener('DOMContentLoaded', async () => {
         chatList.appendChild(item);
         chatList.scrollTop = chatList.scrollHeight;
         game.showToast(`💬 ${msg.nguoiGui}`, msg.noiDung);
+      } else if (msg.loai === 'DONG_BO_DI_CHUYEN') {
+        if (game.isGameOver || typeof msg.viTriGhe !== 'number') return;
+        const p = game.players[msg.viTriGhe];
+        if (!p || p.isBankrupt) return;
+        if (game.isRolling || game.isMoving) return;
+
+        dangChayHoatAnhTuXa = true;
+        if (remoteAnimTimer) clearTimeout(remoteAnimTimer);
+        remoteAnimTimer = setTimeout(ketThucHoatAnhTuXa, 5000);
+
+        if (typeof msg.fromTile === 'number' && p.currentTileIndex !== msg.fromTile) {
+          p.currentTileIndex = msg.fromTile;
+          const c = game.tileCenters[msg.fromTile];
+          const m = game.tileMeshes[msg.fromTile];
+          if (c && p.group) {
+            const tileTop = m ? m.position.y + 0.375 : 0.75;
+            p.group.position.set(c.x + p.offset.x, tileTop, c.z + p.offset.z);
+            if (p.shadow) p.shadow.position.set(c.x + p.offset.x, tileTop + 0.01, c.z + p.offset.z);
+          }
+        }
+
+        const d1 = Number(msg.d1) || 1;
+        const d2 = Number(msg.d2) || 1;
+        gocAnimateDiceThrow(() => {
+          if (p.inJail && d1 !== d2) {
+            ketThucHoatAnhTuXa();
+            return;
+          }
+          game.hopPlayerSteps(d1 + d2, {
+            playerOverride: p,
+            visualOnly: true,
+            onDone: ketThucHoatAnhTuXa
+          });
+        }, [d1, d2]);
       } else if ((msg.loai === 'SU_KIEN_BAN_CO' || msg.loai === 'DONG_BO_VAN_CHOI') && msg.trangThaiDongBo) {
-        apDungTrangThaiTuMayChu(msg.trangThaiDongBo);
+        if (dangChayHoatAnhTuXa) {
+          pendingRemoteSnap = msg.trangThaiDongBo;
+        } else {
+          apDungTrangThaiTuMayChu(msg.trangThaiDongBo);
+        }
       }
     }
   });

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Danh Sách Phòng Chơi - Tỷ Phú Đất Việt 3D</title>
+  <title>Phòng Chơi - Cờ Tỷ Phú</title>
   <link rel="stylesheet" href="../giao_dien_trang_tri/danh_sach_phong.css">
 </head>
 <body>
@@ -12,26 +12,23 @@
 
     <section class="ctp-panel">
       <div class="ctp-panel-header">
-        <h1 class="ctp-panel-title">🚪 Sảnh Phòng Chơi Trực Tuyến</h1>
+        <h1 class="ctp-panel-title">Phòng trực tuyến</h1>
         <div style="display:flex;gap:8px">
-          <button type="button" id="btn-lam-moi-phong" class="ctp-btn ctp-btn-cream ctp-btn-sm">🔄 LÀM MỚI</button>
-          <a href="tao_phong.html" class="ctp-btn ctp-btn-gold ctp-btn-sm">➕ TẠO PHÒNG MỚI</a>
+          <button type="button" id="btn-lam-moi-phong" class="ctp-btn ctp-btn-cream ctp-btn-sm">↻ Làm mới</button>
+          <a href="tao_phong.html" class="ctp-btn ctp-btn-gold ctp-btn-sm">+ Tạo</a>
         </div>
       </div>
 
       <div class="ctp-panel-body">
         <div class="lobby-toolbar">
-          <p style="font-size:14px;font-weight:700;color:#6e5f50">
-            Chọn phòng đang chờ bên dưới hoặc nhập mã phòng 6 ký tự từ bạn bè để vào ngay.
-          </p>
           <form id="form-vao-ma-phong" class="join-code-form">
-            <input id="inp-ma-code" class="join-code-input" type="text" maxlength="10" placeholder="MÃ PHÒNG (VD: VN88)">
-            <button type="submit" class="ctp-btn ctp-btn-green ctp-btn-sm">VÀO NGAY</button>
+            <input id="inp-ma-code" class="join-code-input" type="text" maxlength="10" placeholder="Mã phòng">
+            <button type="submit" class="ctp-btn ctp-btn-green ctp-btn-sm">Vào</button>
           </form>
         </div>
 
         <div id="rooms-grid" class="rooms-grid">
-          <div class="empty-box" style="grid-column:1/-1">Đang tải danh sách phòng...</div>
+          <div class="empty-box" style="grid-column:1/-1">Đang tải...</div>
         </div>
       </div>
     </section>

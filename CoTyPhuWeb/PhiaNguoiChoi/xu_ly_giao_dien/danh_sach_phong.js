@@ -5,6 +5,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const {
     NHAN_VAT,
+    batBuocDangNhap,
     layTaiKhoanHienTai,
     dungThanhDieuHuong,
     goiApi,
@@ -12,6 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
     dinhDangTienBanCo,
     hienThongBao
   } = window.KetNoiMayChu;
+
+  if (!batBuocDangNhap()) return;
 
   dungThanhDieuHuong('danh_sach_phong');
 
@@ -26,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!ds.length) {
         gridEl.innerHTML = `
           <div class="empty-box" style="grid-column:1/-1">
-            Hiện chưa có phòng nào đang mở. Hãy nhấn <strong>➕ Tạo phòng mới</strong> để khai cuộc!
+            Chưa có phòng nào.
           </div>`;
         return;
       }
@@ -45,20 +48,20 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="room-card-top">
               <span class="room-code-tag">#${p.maCode}</span>
               <span class="room-status-tag ${dangCho ? 'cho' : 'dang-choi'}">
-                ${dangCho ? '🟢 Đang chờ' : '🎲 Đang đấu'}
+                ${dangCho ? 'Chờ' : 'Đang đấu'}
               </span>
             </div>
             <div class="room-title">${p.coMatKhau ? '🔒 ' : ''}${p.tenPhong}</div>
             <div class="room-meta-grid">
-              <div class="room-meta-item"><span>Mức cược</span><strong>${dinhDangXu(p.mucCuocXu)}</strong></div>
-              <div class="room-meta-item"><span>Vốn đầu</span><strong>${dinhDangTienBanCo(p.vonKhoiDiem)}</strong></div>
-              <div class="room-meta-item"><span>Thời gian</span><strong>${p.thoiGianTranPhut} phút</strong></div>
+              <div class="room-meta-item"><span>Cược</span><strong>${dinhDangXu(p.mucCuocXu)}</strong></div>
+              <div class="room-meta-item"><span>Vốn</span><strong>${dinhDangTienBanCo(p.vonKhoiDiem)}</strong></div>
+              <div class="room-meta-item"><span>Thời gian</span><strong>${p.thoiGianTranPhut}p</strong></div>
             </div>
             <div class="room-avatars-row">
               <div class="room-seats">${seatsHtml}</div>
               <button type="button" class="ctp-btn ${dangCho ? 'ctp-btn-blue' : 'ctp-btn-gold'} ctp-btn-sm"
                 data-tham-gia="${p.maCode}" data-co-mk="${p.coMatKhau}" data-trang-thai="${p.trangThai}">
-                ${dangCho ? 'THAM GIA' : 'THEO DÕI'}
+                ${dangCho ? 'Vào' : 'Xem'}
               </button>
             </div>
           </div>

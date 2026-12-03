@@ -857,10 +857,7 @@ body.airport-selecting::before {
 }
 
 .modal-tile-desc {
-  font-size: 12px;
-  line-height: 1.5;
-  color: #c9b49f;
-  margin-top: 2px;
+  display: none;
 }
 
 /* Modal Body */

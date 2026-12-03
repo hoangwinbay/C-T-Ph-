@@ -37,6 +37,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  function layDichSauDangNhap() {
+    const next = new URLSearchParams(window.location.search).get('next') || '';
+    if (/^[a-z0-9_]+\.html(\?[^#]*)?$/i.test(next)
+        && !next.startsWith('dang_nhap.html')
+        && !next.startsWith('dang_ky.html')) {
+      return next;
+    }
+    return 'trang_chu.html';
+  }
+
   async function thucHienDangNhap(tenDangNhap, matKhau) {
     try {
       const tk = await goiApi('/api/tai-khoan/dang-nhap', {
@@ -46,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
       luuTaiKhoanHienTai(tk);
       hienThongBao('🎉 ĐĂNG NHẬP THÀNH CÔNG', `Chào mừng ${tk.hoTen}!`, 'success');
       setTimeout(() => {
-        window.location.href = 'trang_chu.html';
+        window.location.href = layDichSauDangNhap();
       }, 450);
     } catch (err) {
       hienThongBao('⚠️ ĐĂNG NHẬP THẤT BẠI', err.message, 'error');
@@ -88,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
         luuTaiKhoanHienTai(tk);
         hienThongBao('🎁 ĐĂNG KÝ THÀNH CÔNG', 'Bạn nhận được +25,000 Xu quà tân thủ!', 'success');
         setTimeout(() => {
-          window.location.href = 'trang_chu.html';
+          window.location.href = layDichSauDangNhap();
         }, 650);
       } catch (err) {
         hienThongBao('⚠️ KHÔNG THỂ ĐĂNG KÝ', err.message, 'error');

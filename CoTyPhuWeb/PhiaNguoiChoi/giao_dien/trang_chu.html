@@ -3,74 +3,114 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tỷ Phú Đất Việt 3D - Sảnh Trang Chủ</title>
+  <title>Cờ Tỷ Phú</title>
   <link rel="stylesheet" href="../giao_dien_trang_tri/trang_chu.css">
 </head>
-<body>
-  <div class="ctp-app-shell">
-    <div id="thanh-dieu-huong"></div>
+<body class="home-page">
+  <div id="thanh-dieu-huong" class="home-topbar-wrap"></div>
 
-    <section class="hero-banner">
-      <div>
-        <span class="hero-badge">🇻🇳 PHIÊN BẢN 3D TRỰC TUYẾN</span>
-        <h1 class="hero-heading">Chinh Phục 40 Di Sản Đất Việt Cùng Bạn Bè!</h1>
-        <p class="hero-desc">
-          Trải nghiệm bàn cờ 3D Isometric sống động từ Văn Miếu, Vịnh Hạ Long, Hang Sơn Đoòng tới Chợ Bến Thành và Mũi Cà Mau.
-          Tạo phòng thi đấu trực tuyến thời gian thực qua WebSocket hoặc khai cuộc ngay cùng Máy AI thông minh!
-        </p>
-        <div class="hero-actions">
-          <button type="button" id="btn-choi-nhanh-bot" class="ctp-btn ctp-btn-green ctp-btn-lg">
-            🎲 CHƠI NGAY VỚI MÁY
-          </button>
-          <a href="danh_sach_phong.html" class="ctp-btn ctp-btn-blue ctp-btn-lg">
-            🚪 SẢNH PHÒNG TRỰC TUYẾN
-          </a>
-          <a href="ban_co.html?cheDo=offline" class="ctp-btn ctp-btn-gold ctp-btn-lg">
-            👥 BÀN CỜ 4 NGƯỜI TRÊN 1 MÁY
-          </a>
-          <a href="dau_doi.html" class="ctp-btn ctp-btn-gold ctp-btn-lg">
-            ⚔️ ĐẤU ĐỘI 2v2
-          </a>
-          <button type="button" id="btn-mo-cai-dat" class="ctp-btn ctp-btn-cream ctp-btn-lg">
-            🔊 CÀI ĐẶT ÂM THANH
-          </button>
-        </div>
+  <!-- MÀN HÌNH 1: TRANG CHỦ -->
+  <div id="home-screen" class="screen active">
+    <div class="city-skyline">
+      <div class="building b1"></div>
+      <div class="building b2"></div>
+      <div class="building b3"></div>
+      <div class="building b4"></div>
+      <div class="building b5"></div>
+    </div>
+    <div class="grass-ground"></div>
+
+    <div class="center-ui">
+      <div class="logo-wrapper">
+        <div class="dice dice-red">5</div>
+        <div class="dice dice-white">3</div>
+        <h1 class="game-title">
+          <span class="title-top">CỜ</span>
+          <span class="title-bottom">TỈ PHÚ</span>
+        </h1>
       </div>
 
-      <div>
-        <div style="font-size:12.5px;font-weight:900;color:#6e5f50;text-transform:uppercase;margin-bottom:8px">
-          🎭 Chọn linh vật đại diện của bạn
-        </div>
-        <div id="hero-mascot-deck" class="hero-mascot-deck"></div>
+      <div class="menu-buttons">
+        <button id="btn-individual" class="pill-btn btn-gold" type="button">Chơi Đơn</button>
+        <button id="btn-team" class="pill-btn btn-gold" type="button">Đấu Đội</button>
+        <button id="btn-open-select" class="pill-btn btn-gold" type="button">Chọn Nhân Vật</button>
+        <button id="btn-settings" class="pill-btn btn-gold" type="button">Cài Đặt</button>
       </div>
-    </section>
+    </div>
 
-    <div class="home-two-cols">
-      <section class="ctp-panel">
-        <div class="ctp-panel-header">
-          <h2 class="ctp-panel-title">🚪 Phòng Chơi Đang Hoạt Động</h2>
-          <a href="tao_phong.html" class="ctp-btn ctp-btn-gold ctp-btn-sm">➕ TẠO PHÒNG</a>
-        </div>
-        <div class="ctp-panel-body" id="home-rooms-list">
-          <div class="empty-box">Đang tải danh sách phòng...</div>
-        </div>
-      </section>
+    <div class="stage-characters">
+      <div class="char-spot left-1" data-index="0">
+        <span class="selected-badge">★ ĐÃ CHỌN</span>
+        <img src="../hinh_anh/nhan_vat/char4.png" alt="Sói Xám">
+        <div class="char-shadow"></div>
+      </div>
+      <div class="char-spot left-2" data-index="1">
+        <span class="selected-badge">★ ĐÃ CHỌN</span>
+        <img src="../hinh_anh/nhan_vat/char3.png" alt="Mèo Lái Tàu">
+        <div class="char-shadow"></div>
+      </div>
+      <div class="char-spot right-1" data-index="2">
+        <span class="selected-badge">★ ĐÃ CHỌN</span>
+        <img src="../hinh_anh/nhan_vat/char2.png" alt="Cún Váy Xanh">
+        <div class="char-shadow"></div>
+      </div>
+      <div class="char-spot right-2" data-index="3">
+        <span class="selected-badge">★ ĐÃ CHỌN</span>
+        <img src="../hinh_anh/nhan_vat/char1.png" alt="Chó Becgie">
+        <div class="char-shadow"></div>
+      </div>
+    </div>
 
-      <section class="ctp-panel">
-        <div class="ctp-panel-header gold">
-          <h2 class="ctp-panel-title">🏆 Bảng Xếp Hạng Đại Gia Xu</h2>
-          <a href="vi_xu.html" class="ctp-btn ctp-btn-cream ctp-btn-sm">VÍ XU</a>
+    <footer class="copyright">Cờ Tỷ Phú</footer>
+  </div>
+
+  <!-- MÀN HÌNH 2: CHỌN NHÂN VẬT -->
+  <div id="select-screen" class="screen overlay-bg">
+    <div class="wooden-board">
+      <div class="ribbon-header">Chọn Nhân Vật</div>
+      <p id="selected-status" class="sub-status">Nhân vật đã chọn: <strong>Sói Xám</strong></p>
+
+      <div class="character-grid">
+        <div class="char-card active" data-index="0">
+          <div class="card-img-box">
+            <img src="../hinh_anh/nhan_vat/char4.png" alt="Sói Xám">
+          </div>
+          <span class="char-name">Sói Xám</span>
         </div>
-        <div class="ctp-panel-body" id="home-leaderboard-list">
-          <div class="empty-box">Đang tải bảng xếp hạng...</div>
+
+        <div class="char-card" data-index="1">
+          <div class="card-img-box">
+            <img src="../hinh_anh/nhan_vat/char3.png" alt="Mèo Lái Tàu">
+          </div>
+          <span class="char-name">Mèo Lái Tàu</span>
         </div>
-      </section>
+
+        <div class="char-card" data-index="2">
+          <div class="card-img-box">
+            <img src="../hinh_anh/nhan_vat/char2.png" alt="Cún Váy Xanh">
+          </div>
+          <span class="char-name">Cún Váy Xanh</span>
+        </div>
+
+        <div class="char-card" data-index="3">
+          <div class="card-img-box">
+            <img src="../hinh_anh/nhan_vat/char1.png" alt="Chó Becgie">
+          </div>
+          <span class="char-name">Chó Becgie</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-actions">
+      <button id="btn-confirm-char" class="pill-btn btn-gold" type="button">Xác nhận</button>
+      <button id="btn-exit-select" class="pill-btn btn-brown" type="button">Quay lại</button>
     </div>
   </div>
 
-  <div id="modal-cai-dat-am-thanh" class="ctp-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cai-dat-tieu-de">
+  <!-- MÀN HÌNH 3: CÀI ĐẶT ÂM THANH -->
+  <div id="settings-screen" class="screen overlay-bg">
     <div class="wooden-board settings-board">
-      <div id="cai-dat-tieu-de" class="ribbon-header">Cài Đặt</div>
+      <div class="ribbon-header">Cài Đặt</div>
       <p class="sub-status">Tùy chỉnh âm thanh trò chơi</p>
 
       <div class="settings-list">
@@ -90,10 +130,10 @@
           <button id="btn-toggle-sfx" class="toggle-pill is-on" type="button">BẬT</button>
         </div>
       </div>
+    </div>
 
-      <div class="ctp-modal-actions">
-        <button id="btn-dong-cai-dat" class="ctp-btn ctp-btn-cream ctp-btn-lg" type="button">Quay Lại</button>
-      </div>
+    <div class="bottom-actions">
+      <button id="btn-close-settings" class="pill-btn btn-brown" type="button">Đóng</button>
     </div>
   </div>
 

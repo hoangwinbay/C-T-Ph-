@@ -32,7 +32,7 @@ public class TrangChuController {
 
     @GetMapping({"/", "/index.html"})
     public String chuyenHuongTrangChu() {
-        return "redirect:/giao_dien/trang_chu.html";
+        return "redirect:/giao_dien/dang_nhap.html";
     }
 
     @GetMapping("/api/trang-chu/tong-quan")

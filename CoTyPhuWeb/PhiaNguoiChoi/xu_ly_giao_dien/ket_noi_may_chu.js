@@ -86,7 +86,11 @@
   function batBuocDangNhap() {
     const tk = layTaiKhoanHienTai();
     if (!tk) {
-      window.location.href = 'dang_nhap.html';
+      const page = (window.location.pathname.split('/').pop() || '') + window.location.search;
+      const target = (page && !page.startsWith('dang_nhap.html') && !page.startsWith('dang_ky.html'))
+        ? `dang_nhap.html?next=${encodeURIComponent(page)}`
+        : 'dang_nhap.html';
+      window.location.href = target;
       return null;
     }
     return tk;
@@ -181,8 +185,9 @@
 
     const links = [
       { id: 'trang_chu', nhan: '🏠 Trang chủ', href: 'trang_chu.html' },
+      { id: 'phong_cho', nhan: '🎮 Phòng đơn', href: 'phong_cho.html' },
       { id: 'dau_doi', nhan: '⚔️ Đấu đội', href: 'dau_doi.html' },
-      { id: 'danh_sach_phong', nhan: '🚪 Phòng chơi', href: 'danh_sach_phong.html' },
+      { id: 'danh_sach_phong', nhan: '🚪 Phòng', href: 'danh_sach_phong.html' },
       { id: 'tao_phong', nhan: '➕ Tạo phòng', href: 'tao_phong.html' },
       { id: 'vi_xu', nhan: '🪙 Ví Xu', href: 'vi_xu.html' },
       { id: 'lich_su_choi', nhan: '📜 Lịch sử', href: 'lich_su_choi.html' }
@@ -193,8 +198,7 @@
         <a href="trang_chu.html" class="ctp-brand">
           <img src="../hinh_anh/giao_dien/logo_ty_phu.svg" alt="Logo" class="ctp-brand-logo">
           <div class="ctp-brand-text">
-            <span class="ctp-brand-title">TỶ PHÚ ĐẤT VIỆT 3D</span>
-            <span class="ctp-brand-sub">Hành Trình Di Sản</span>
+            <span class="ctp-brand-title">CỜ TỶ PHÚ</span>
           </div>
         </a>
 
@@ -217,7 +221,7 @@
               <button type="button" id="btn-nav-logout" class="ctp-logout-btn" title="Đổi tài khoản / Đăng xuất">⎋</button>
             </div>
           ` : `
-            <a href="dang_nhap.html" class="ctp-btn ctp-btn-blue ctp-btn-sm">🔑 ĐĂNG NHẬP</a>
+            <a href="dang_nhap.html" class="ctp-btn ctp-btn-blue ctp-btn-sm">Đăng nhập</a>
           `}
         </div>
       </header>

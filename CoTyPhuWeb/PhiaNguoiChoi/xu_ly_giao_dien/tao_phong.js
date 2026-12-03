@@ -3,7 +3,9 @@
 // =====================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-  const { layTaiKhoanHienTai, dungThanhDieuHuong, goiApi, hienThongBao } = window.KetNoiMayChu;
+  const { batBuocDangNhap, layTaiKhoanHienTai, dungThanhDieuHuong, goiApi, hienThongBao } = window.KetNoiMayChu;
+
+  if (!batBuocDangNhap()) return;
 
   dungThanhDieuHuong('tao_phong');
   const tk = layTaiKhoanHienTai();

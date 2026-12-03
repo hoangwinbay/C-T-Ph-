@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Tỷ Phú Đất Việt 3D - Hành Trình Di Sản</title>
+  <title>Cờ Tỷ Phú</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
         <div class="hud-divider-bar"></div>
       </div>
       <div class="hud-assets-tab">
-        <span class="hud-assets-label">Tài sản:</span>
+        <span class="hud-assets-label">TS:</span>
         <span class="hud-networth" id="hud-networth-0">15 Tỷ</span>
       </div>
       <div class="hud-avatar-box">
@@ -55,7 +55,7 @@
         <div class="hud-divider-bar"></div>
       </div>
       <div class="hud-assets-tab">
-        <span class="hud-assets-label">Tài sản:</span>
+        <span class="hud-assets-label">TS:</span>
         <span class="hud-networth" id="hud-networth-1">15 Tỷ</span>
       </div>
       <div class="hud-avatar-box">
@@ -80,7 +80,7 @@
         <div class="hud-divider-bar"></div>
       </div>
       <div class="hud-assets-tab">
-        <span class="hud-assets-label">Tài sản:</span>
+        <span class="hud-assets-label">TS:</span>
         <span class="hud-networth" id="hud-networth-2">15 Tỷ</span>
       </div>
       <div class="hud-avatar-box">
@@ -105,7 +105,7 @@
         <div class="hud-divider-bar"></div>
       </div>
       <div class="hud-assets-tab">
-        <span class="hud-assets-label">Tài sản:</span>
+        <span class="hud-assets-label">TS:</span>
         <span class="hud-networth" id="hud-networth-3">15 Tỷ</span>
       </div>
       <div class="hud-avatar-box">
@@ -126,19 +126,19 @@
 
     <!-- Thanh điều khiển phòng & Trò chuyện nhanh phía dưới giữa màn hình -->
     <div id="ban-co-room-bar" class="ban-co-room-bar">
-      <span id="ban-co-room-label" class="ban-co-room-code">🎲 Bàn Cờ 3D</span>
+      <span id="ban-co-room-label" class="ban-co-room-code">🎲 Bàn cờ</span>
       <button type="button" id="btn-ban-co-chat" class="ban-co-mini-btn">💬 Chat</button>
-      <a href="trang_chu.html" class="ban-co-mini-btn exit">🏠 Về sảnh</a>
+      <a href="trang_chu.html" class="ban-co-mini-btn exit">🏠 Sảnh</a>
     </div>
 
     <div id="ban-co-chat-drawer" class="ban-co-chat-drawer hidden">
       <div class="ban-co-chat-head">
-        <span>💬 Trò Chuyện Trong Trận</span>
+        <span>Chat</span>
         <button type="button" id="btn-close-ban-co-chat" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer">✕</button>
       </div>
       <div id="ban-co-chat-list" class="ban-co-chat-list"></div>
       <form id="ban-co-chat-form" class="ban-co-chat-form">
-        <input id="ban-co-chat-input" type="text" placeholder="Nhắn tin nhanh..." maxlength="140">
+        <input id="ban-co-chat-input" type="text" placeholder="Nhắn tin..." maxlength="140">
         <button type="submit" class="ban-co-mini-btn">Gửi</button>
       </form>
     </div>
@@ -205,7 +205,7 @@
 
           <div class="victory-actions">
             <button id="btn-restart-game" class="btn-build-buy gold">
-              <span>🔄 CHƠI VÁN MỚI</span>
+              <span>Chơi lại</span>
             </button>
           </div>
         </div>
@@ -228,11 +228,10 @@
       <div class="airport-modal" id="airport-modal">
         <div class="airport-header">
           <div class="airport-badge-row">
-            <span class="airport-badge">✈️ CHUYẾN BAY DI SẢN</span>
+            <span class="airport-badge">✈️ Sân bay</span>
             <span class="airport-player-pill" id="airport-player-pill">🐺 Sói Xám</span>
           </div>
-          <h2 class="airport-title">Sân Bay Di Sản</h2>
-          <p class="airport-desc">Chọn bất kỳ ô đích nào trên bàn cờ để bay thẳng tới ngay lập tức!</p>
+          <h2 class="airport-title">Chọn điểm đến</h2>
         </div>
         <div class="airport-tiles-grid" id="airport-tiles-grid"></div>
       </div>
