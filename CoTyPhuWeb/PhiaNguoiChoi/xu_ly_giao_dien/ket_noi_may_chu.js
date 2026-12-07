@@ -531,23 +531,37 @@
       } else {
         listEl.innerHTML = banBe.map((f) => {
           const nv = NHAN_VAT[f.nhanVatMacDinh] || NHAN_VAT[0];
+          const online = !!f.dangHoatDong;
           const inviteBtn = currentInviteCtx.maCode
             ? `<button type="button" class="ctp-btn ctp-btn-green ctp-btn-sm btn-invite-room" data-uid="${f.maTaiKhoan}">📨 Mời</button>`
             : '';
           return `
             <div class="friend-row">
-              <img src="${nv.anh}" alt="${escapeHtml(f.hoTen)}" class="friend-ava">
+              <div class="friend-ava-wrap">
+                <img src="${nv.anh}" alt="${escapeHtml(f.hoTen)}" class="friend-ava">
+                <span class="friend-status-dot ${online ? 'is-online' : 'is-offline'}" title="${online ? 'Đang hoạt động' : 'Ngoại tuyến'}"></span>
+              </div>
               <div class="friend-meta">
                 <div class="friend-name">${escapeHtml(f.hoTen)}</div>
-                <div class="friend-sub">@${escapeHtml(f.tenDangNhap)}</div>
+                <div class="friend-sub">@${escapeHtml(f.tenDangNhap)} • <span class="friend-online-text ${online ? 'is-online' : 'is-offline'}">${online ? 'Đang hoạt động' : 'Ngoại tuyến'}</span></div>
               </div>
               <div class="friend-actions">
                 ${inviteBtn}
+                <button type="button" class="ctp-btn ctp-btn-blue ctp-btn-sm btn-chat-friend" data-uid="${f.maTaiKhoan}" data-name="${escapeHtml(f.hoTen)}" data-online="${online ? '1' : '0'}">💬 Chat</button>
                 <button type="button" class="friend-remove-btn" data-remove-id="${f.maTaiKhoan}" title="Xóa bạn">✕</button>
               </div>
             </div>
           `;
         }).join('');
+
+        listEl.querySelectorAll('.btn-chat-friend').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const uid = parseInt(btn.getAttribute('data-uid'), 10);
+            const name = btn.getAttribute('data-name') || 'Bạn bè';
+            const isOnline = btn.getAttribute('data-online') === '1';
+            moChatBanBe(uid, name, isOnline);
+          });
+        });
 
         listEl.querySelectorAll('.btn-invite-room').forEach((btn) => {
           btn.addEventListener('click', async () => {
@@ -662,6 +676,117 @@
 
     modal.hidden = false;
     await taiDanhSachBanBe();
+  }
+
+  let friendChatTarget = null;
+  let friendChatTimer = null;
+
+  function ensureFriendChatBox() {
+    let box = document.getElementById('ctp-friend-chat-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ctp-friend-chat-box';
+      box.className = 'friend-chat-box';
+      box.hidden = true;
+      box.innerHTML = `
+        <div class="friend-chat-head">
+          <span id="ctp-fc-title" class="friend-chat-title">💬 Chat</span>
+          <button type="button" id="ctp-fc-close" class="friend-chat-close" title="Đóng">✕</button>
+        </div>
+        <div id="ctp-fc-msgs" class="friend-chat-msgs"></div>
+        <form id="ctp-fc-form" class="friend-chat-form">
+          <input id="ctp-fc-input" class="friend-chat-input" type="text" maxlength="300" placeholder="Nhắn tin với bạn..." autocomplete="off">
+          <button type="submit" class="ctp-btn ctp-btn-blue ctp-btn-sm">Gửi</button>
+        </form>
+      `;
+      document.body.appendChild(box);
+
+      document.getElementById('ctp-fc-close')?.addEventListener('click', () => {
+        box.hidden = true;
+        friendChatTarget = null;
+        if (friendChatTimer) {
+          clearInterval(friendChatTimer);
+          friendChatTimer = null;
+        }
+      });
+
+      document.getElementById('ctp-fc-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const tk = layTaiKhoanHienTai();
+        const inp = document.getElementById('ctp-fc-input');
+        const text = (inp?.value || '').trim();
+        if (!text || !tk || !tk.maTaiKhoan || !friendChatTarget) return;
+        inp.value = '';
+        try {
+          await goiApi('/api/ban-be/tin-nhan', {
+            method: 'POST',
+            body: {
+              maNguoiGui: tk.maTaiKhoan,
+              maNguoiNhan: friendChatTarget.id,
+              noiDung: text
+            }
+          });
+          await taiTinNhanBanBe();
+        } catch (err) {
+          hienThongBao('⚠️ KHÔNG THỂ GỬI TIN', err.message, 'error');
+        }
+      });
+    }
+    return box;
+  }
+
+  async function taiTinNhanBanBe() {
+    const tk = layTaiKhoanHienTai();
+    const msgsEl = document.getElementById('ctp-fc-msgs');
+    if (!tk || !tk.maTaiKhoan || !friendChatTarget || !msgsEl) return;
+    try {
+      const ds = await goiApi(`/api/ban-be/tin-nhan/${tk.maTaiKhoan}/${friendChatTarget.id}`);
+      if (!ds || !ds.length) {
+        msgsEl.innerHTML = `<div class="friends-empty">Chưa có tin nhắn nào. Hãy gửi lời chào nhé!</div>`;
+        return;
+      }
+      const ganCuoi = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 40;
+      msgsEl.innerHTML = ds.map((m) => {
+        const laToi = m.maNguoiGui === tk.maTaiKhoan;
+        return `
+          <div class="fc-msg ${laToi ? 'is-mine' : 'is-theirs'}">
+            <span>${escapeHtml(m.noiDung)}</span>
+            <span class="fc-time">${escapeHtml(m.thoiGian || '')}</span>
+          </div>
+        `;
+      }).join('');
+      if (ganCuoi || msgsEl.dataset.initScroll !== '1') {
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+        msgsEl.dataset.initScroll = '1';
+      }
+    } catch (err) {
+      msgsEl.innerHTML = `<div class="friends-empty">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function moChatBanBe(friendId, friendName, isOnline) {
+    if (!friendId) return;
+    const box = ensureFriendChatBox();
+    friendChatTarget = { id: friendId, name: friendName, online: isOnline };
+    const titleEl = document.getElementById('ctp-fc-title');
+    if (titleEl) {
+      titleEl.textContent = `💬 ${friendName} • ${isOnline ? 'Đang hoạt động' : 'Ngoại tuyến'}`;
+    }
+    const msgsEl = document.getElementById('ctp-fc-msgs');
+    if (msgsEl) {
+      msgsEl.dataset.initScroll = '0';
+      msgsEl.innerHTML = `<div class="friends-empty">Đang tải tin nhắn...</div>`;
+    }
+    box.hidden = false;
+    await taiTinNhanBanBe();
+    document.getElementById('ctp-fc-input')?.focus();
+
+    if (friendChatTimer) clearInterval(friendChatTimer);
+    friendChatTimer = setInterval(() => {
+      if (!box.hidden && friendChatTarget) {
+        taiTinNhanBanBe();
+      }
+    }, 2500);
   }
 
   let invitePollStarted = false;
