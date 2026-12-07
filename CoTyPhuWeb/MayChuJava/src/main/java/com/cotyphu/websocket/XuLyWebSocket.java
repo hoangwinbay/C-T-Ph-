@@ -70,6 +70,7 @@ public class XuLyWebSocket extends TextWebSocketHandler {
                 payload.put("maCode", maCode);
                 payload.put("nguoiGui", String.valueOf(msg.getOrDefault("nguoiGui", "Người chơi")));
                 payload.put("nhanVat", msg.getOrDefault("nhanVat", 0));
+                if (msg.get("viTriGhe") != null) payload.put("viTriGhe", msg.get("viTriGhe"));
                 payload.put("noiDung", noiDung);
                 payload.put("thoiGian", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
                 phatThongDiepPhong(maCode, payload, null);

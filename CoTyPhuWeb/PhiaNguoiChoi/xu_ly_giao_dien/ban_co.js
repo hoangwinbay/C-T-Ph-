@@ -78,6 +78,8 @@ class CoTyPhu3D {
     this.turnDurationSec = 15;
     this.turnTimeLeftSec = 15;
     this.turnTimerInterval = null;
+    this.chatBubbles = new Map();
+    this._bubbleProjVec = new THREE.Vector3();
 
     this.initAudio();
     this.initThree();
@@ -778,6 +780,7 @@ class CoTyPhu3D {
         name: cfg.name,
         icon: cfg.icon,
         color: cfg.color,
+        themeIndex: idx,
         offset: cfg.offset,
         scale: cfg.scale,
         bobOffset: cfg.bobOffset,
@@ -2346,7 +2349,8 @@ class CoTyPhu3D {
       { light: '#4cd137', dark: '#1e8449', headerBg: 'linear-gradient(180deg, #34d399 0%, #059669 100%)' }, // Xanh lá
       { light: '#b366ff', dark: '#7e22ce', headerBg: 'linear-gradient(180deg, #a855f7 0%, #7e22ce 100%)' }  // Tím
     ];
-    return themes[player?.index ?? 0] || themes[0];
+    const themeIdx = typeof player?.themeIndex === 'number' ? player.themeIndex : (player?.index ?? 0);
+    return themes[themeIdx] || themes[0];
   }
 
   getIsometricBuildingShapes(tier, theme) {
@@ -3001,7 +3005,8 @@ class CoTyPhu3D {
 
   getBuildingSpriteMaterial(player, level) {
     const assets = this.getBuildingAssets();
-    const key = `${player.index}_${level}`;
+    const themeIdx = typeof player?.themeIndex === 'number' ? player.themeIndex : (player?.index ?? 0);
+    const key = `${themeIdx}_${level}`;
     if (assets.spriteMats[key]) return assets.spriteMats[key];
 
     const theme = this.getPlayerTheme(player);
@@ -4729,6 +4734,73 @@ class CoTyPhu3D {
     }
 
     this.renderer.render(this.scene, this.camera);
+    this.updateChatBubbles();
+  }
+
+  showChatBubble(playerIndex, text, durationMs = 4200) {
+    const layer = document.getElementById('comic-chat-layer');
+    const idx = Number(playerIndex);
+    if (!layer || Number.isNaN(idx) || !this.players || !this.players[idx]) return;
+    const msgText = String(text || '').trim();
+    if (!msgText) return;
+
+    const old = this.chatBubbles.get(idx);
+    if (old) {
+      if (old.fadeTimer) clearTimeout(old.fadeTimer);
+      if (old.removeTimer) clearTimeout(old.removeTimer);
+      old.el.remove();
+    }
+
+    const el = document.createElement('div');
+    el.className = 'comic-chat-bubble';
+    el.textContent = msgText;
+    layer.appendChild(el);
+
+    const entry = {
+      el,
+      fadeTimer: setTimeout(() => el.classList.add('is-fading'), Math.max(400, durationMs - 260)),
+      removeTimer: setTimeout(() => {
+        el.remove();
+        if (this.chatBubbles.get(idx) === entry) {
+          this.chatBubbles.delete(idx);
+        }
+      }, durationMs)
+    };
+    this.chatBubbles.set(idx, entry);
+    this.updateChatBubbles();
+  }
+
+  updateChatBubbles() {
+    if (!this.chatBubbles || this.chatBubbles.size === 0 || !this.camera || !this.renderer) return;
+    const w = this.renderer.domElement.clientWidth || window.innerWidth;
+    const h = this.renderer.domElement.clientHeight || window.innerHeight;
+    const vec = this._bubbleProjVec;
+
+    this.chatBubbles.forEach((entry, idx) => {
+      const p = this.players[idx];
+      if (!p || !p.group || !p.group.visible) {
+        entry.el.style.display = 'none';
+        return;
+      }
+      const spriteChild = p.group.children && p.group.children[0];
+      const headY = (spriteChild && spriteChild.scale ? spriteChild.scale.y : 2.2) + 0.35;
+      vec.set(p.group.position.x, p.group.position.y + headY, p.group.position.z);
+      vec.project(this.camera);
+
+      if (vec.z > 1) {
+        entry.el.style.display = 'none';
+        return;
+      }
+
+      const rawX = (vec.x * 0.5 + 0.5) * w;
+      const rawY = (-vec.y * 0.5 + 0.5) * h;
+      const x = Math.max(115, Math.min(w - 115, rawX));
+      const y = Math.max(76, Math.min(h - 90, rawY));
+
+      entry.el.style.display = 'block';
+      entry.el.style.left = `${x.toFixed(1)}px`;
+      entry.el.style.top = `${y.toFixed(1)}px`;
+    });
   }
 }
 
@@ -4749,17 +4821,42 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   const elRoomCode = document.getElementById('ban-co-room-label');
   const btnChatToggle = document.getElementById('btn-ban-co-chat');
-  const chatDrawer = document.getElementById('ban-co-chat-drawer');
-  const btnCloseChat = document.getElementById('btn-close-ban-co-chat');
-  const chatList = document.getElementById('ban-co-chat-list');
   const chatForm = document.getElementById('ban-co-chat-form');
   const chatInput = document.getElementById('ban-co-chat-input');
+  let wsClient = null;
+  let gheCuaToi = null;
 
-  if (btnChatToggle && chatDrawer) {
-    btnChatToggle.addEventListener('click', () => chatDrawer.classList.toggle('hidden'));
+  if (btnChatToggle && chatForm) {
+    btnChatToggle.addEventListener('click', () => {
+      const dangAn = chatForm.classList.toggle('hidden');
+      if (!dangAn && chatInput) chatInput.focus();
+    });
   }
-  if (btnCloseChat && chatDrawer) {
-    btnCloseChat.addEventListener('click', () => chatDrawer.classList.add('hidden'));
+
+  chatInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && chatForm) {
+      chatForm.classList.add('hidden');
+    }
+  });
+
+  if (chatForm && chatInput) {
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      if (wsClient) {
+        wsClient.gui({
+          loai: 'CHAT_PHONG',
+          viTriGhe: gheCuaToi,
+          nguoiGui: tkHienTai ? tkHienTai.hoTen : 'Người chơi',
+          noiDung: text
+        });
+      } else {
+        game.showChatBubble(game.currentPlayerIndex, text);
+      }
+      chatInput.value = '';
+      chatForm.classList.add('hidden');
+    });
   }
 
   if (!maCode) {
@@ -4781,8 +4878,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   let thongTinPhong = null;
-  let wsClient = null;
-  let gheCuaToi = null;
   let laNguoiDieuPhoiBot = true;
   let dangApDungDongBo = false;
   let dangChayHoatAnhTuXa = false;
@@ -4829,6 +4924,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     game.startMatchTimer();
     game.resetTurnTimer(game.turnDurationSec);
 
+    const daDungMau = new Set();
     for (let idx = 0; idx < 4; idx++) {
       const nc = dsNguoi.find(x => x.viTriGhe === idx);
       const p = game.players[idx];
@@ -4846,9 +4942,17 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
 
       const nvMeta = kn.NHAN_VAT[nc.nhanVat] || kn.NHAN_VAT[idx] || kn.NHAN_VAT[0];
+      let colorSlot = (typeof nc.nhanVat === 'number' && nc.nhanVat >= 0 && nc.nhanVat < kn.NHAN_VAT.length && !daDungMau.has(nc.nhanVat))
+        ? nc.nhanVat
+        : [0, 1, 2, 3].find(s => !daDungMau.has(s));
+      if (typeof colorSlot !== 'number') colorSlot = idx;
+      daDungMau.add(colorSlot);
+      const colorMeta = kn.NHAN_VAT[colorSlot] || nvMeta;
+
       p.name = nc.tenHienThi;
       p.icon = nvMeta.bieuTuong;
-      p.color = nvMeta.mau;
+      p.themeIndex = colorSlot;
+      p.color = colorMeta.mau;
       p.isBot = !!nc.laBot;
       p.maTaiKhoan = nc.maTaiKhoan || null;
       p.money = vonKhoiDiemApDung;
@@ -4868,8 +4972,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
       if (hudCard) {
         hudCard.classList.remove('hidden');
-        hudCard.style.setProperty('--p-color', nvMeta.mau);
-        hudCard.style.setProperty('--p-dark', nvMeta.mauDam);
+        hudCard.style.setProperty('--p-color', colorMeta.mau);
+        hudCard.style.setProperty('--p-dark', colorMeta.mauDam);
         const nameSpan = hudCard.querySelector('.hud-player-name');
         if (nameSpan) {
           nameSpan.innerHTML = `${nc.tenHienThi}${nc.laBot ? '<span class="hud-bot-tag">BOT</span>' : ''}`;
@@ -4877,6 +4981,13 @@ window.addEventListener('DOMContentLoaded', async () => {
         const imgEl = document.getElementById(`hud-avatar-img-${idx}`);
         const spriteSrc = (window.PLAYER_SPRITES && window.PLAYER_SPRITES[nc.nhanVat]?.[0]) || nvMeta.anh;
         if (imgEl && spriteSrc) imgEl.src = spriteSrc;
+      }
+    }
+
+    for (let i = 0; i < 40; i++) {
+      const own = game.tileOwnership[i];
+      if (own && typeof own.owner === 'number') {
+        game.updateTileBuildingMesh(i, own.owner, own.level || 0);
       }
     }
 
@@ -5200,12 +5311,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Kết nối WebSocket cho bàn cờ
   wsClient = kn.ketNoiPhongWebSocket(maCode, {
     khiNhanThongDiep: (msg) => {
-      if (msg.loai === 'CHAT_PHONG' && chatList) {
-        const item = document.createElement('div');
-        item.innerHTML = `<strong>${msg.nguoiGui}:</strong> ${msg.noiDung}`;
-        chatList.appendChild(item);
-        chatList.scrollTop = chatList.scrollHeight;
-        game.showToast(`💬 ${msg.nguoiGui}`, msg.noiDung);
+      if (msg.loai === 'CHAT_PHONG') {
+        let seatIdx = typeof msg.viTriGhe === 'number'
+          ? msg.viTriGhe
+          : game.players.findIndex((p) => p.name === msg.nguoiGui);
+        if (seatIdx < 0) seatIdx = 0;
+        game.showChatBubble(seatIdx, msg.noiDung);
       } else if (msg.loai === 'DONG_BO_DI_CHUYEN') {
         if (game.isGameOver || typeof msg.viTriGhe !== 'number') return;
         const p = game.players[msg.viTriGhe];
@@ -5249,18 +5360,4 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
     }
   });
-
-  if (chatForm && chatInput) {
-    chatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = chatInput.value.trim();
-      if (!text || !wsClient) return;
-      wsClient.gui({
-        loai: 'CHAT_PHONG',
-        nguoiGui: tkHienTai ? tkHienTai.hoTen : 'Người chơi',
-        noiDung: text
-      });
-      chatInput.value = '';
-    });
-  }
 });

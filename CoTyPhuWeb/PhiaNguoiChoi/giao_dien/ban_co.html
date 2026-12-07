@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../giao_dien_trang_tri/ban_co.css">
+  <link rel="stylesheet" href="../giao_dien_trang_tri/ban_co.css?v=3">
 </head>
 <body>
   <!-- 3D WebGL Canvas Layer -->
@@ -131,17 +131,12 @@
       <a href="trang_chu.html" class="ban-co-mini-btn exit">🏠 Sảnh</a>
     </div>
 
-    <div id="ban-co-chat-drawer" class="ban-co-chat-drawer hidden">
-      <div class="ban-co-chat-head">
-        <span>Chat</span>
-        <button type="button" id="btn-close-ban-co-chat" style="background:none;border:none;color:#fff;font-weight:900;cursor:pointer">✕</button>
-      </div>
-      <div id="ban-co-chat-list" class="ban-co-chat-list"></div>
-      <form id="ban-co-chat-form" class="ban-co-chat-form">
-        <input id="ban-co-chat-input" type="text" placeholder="Nhắn tin..." maxlength="140">
-        <button type="submit" class="ban-co-mini-btn">Gửi</button>
-      </form>
-    </div>
+    <div id="comic-chat-layer" class="comic-chat-layer" aria-live="polite"></div>
+
+    <form id="ban-co-chat-form" class="ban-co-chat-bar hidden">
+      <input id="ban-co-chat-input" type="text" placeholder="Nhắn nhanh..." maxlength="100" autocomplete="off">
+      <button type="submit" class="ban-co-mini-btn">Gửi</button>
+    </form>
 
     <!-- Toast container for notifications / Pass GO -->
     <div id="game-toast-container" class="game-toast-container"></div>
@@ -271,6 +266,6 @@
     })();
   </script>
   <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
-  <script src="../xu_ly_giao_dien/ban_co.js?v=2"></script>
+  <script src="../xu_ly_giao_dien/ban_co.js?v=3"></script>
 </body>
 </html>
