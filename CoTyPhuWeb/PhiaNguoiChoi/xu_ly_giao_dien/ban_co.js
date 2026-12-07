@@ -78,6 +78,13 @@ class CoTyPhu3D {
     this.turnDurationSec = 15;
     this.turnTimeLeftSec = 15;
     this.turnTimerInterval = null;
+    this.turnEpoch = 0;
+    this._nextTurnTimer = null;
+    this._turnTaskTimer = null;
+    this._botActionTimer = null;
+    this._animToken = 0;
+    this._hopTimer = null;
+    this.movingPlayer = null;
     this.chatBubbles = new Map();
     this._bubbleProjVec = new THREE.Vector3();
 
@@ -654,10 +661,15 @@ class CoTyPhu3D {
     const tile = this.tiles[idx];
     const mesh = this.tileMeshes[idx];
     if (!tile || !mesh) return;
-    const oldTex = mesh.material[2].map;
+    const topMat = mesh.material[2];
+    const oldTex = topMat.map;
     const newTex = this.createTileTopTexture(tile, TILE_DISPLAY[idx], this.groupColors);
-    mesh.material[2].map = newTex;
-    mesh.material[2].needsUpdate = true;
+    topMat.map = newTex;
+    if (topMat.emissiveMap === oldTex) {
+      topMat.emissiveMap = newTex;
+    }
+    topMat.needsUpdate = true;
+    this._lastRenderTime = 0;
     if (oldTex) oldTex.dispose();
   }
 
@@ -1312,6 +1324,7 @@ class CoTyPhu3D {
   // ==========================================
   animateDiceThrow(onComplete, presetDice = null) {
     if (this.isGameOver || this.isRolling || this.isMoving) return;
+    const token = ++this._animToken;
     this.isRolling = true;
     this.btnRoll.disabled = true;
 
@@ -1342,6 +1355,10 @@ class CoTyPhu3D {
     let clatter2 = false;
 
     const animateRoll = (now) => {
+      if (token !== this._animToken || this.isGameOver) {
+        this.isRolling = false;
+        return;
+      }
       const progress = Math.min((now - startTime) / duration, 1);
       const easeXZ = 1 - Math.pow(1 - progress, 2.8);
 
@@ -1437,9 +1454,13 @@ class CoTyPhu3D {
     return [outcomes[outcomes.length - 1].d1, outcomes[outcomes.length - 1].d2];
   }
 
-  rollDice() {
-    this.stopTurnTimer();
+  rollDice(opts = {}) {
     const currentPlayer = this.players[this.currentPlayerIndex];
+    if (!currentPlayer || currentPlayer.isBankrupt || !this.shouldHandleTurnLocally(currentPlayer)) return;
+    if (currentPlayer.isBot && !opts.byBot) return;
+    if (!currentPlayer.isBot && !this.canLocalHumanControl(currentPlayer)) return;
+
+    this.stopTurnTimer();
     // Chỉ ưu tiên xúc xắc tìm đất trống trong 3 vòng đầu cho mở màn nhanh hơn
     const useWeighted = this.totalTurnsPlayed < (this.players.length * 3);
     const presetDice = useWeighted ? this.rollWeightedDice(currentPlayer) : null;
@@ -1478,16 +1499,28 @@ class CoTyPhu3D {
   }
 
   hopPlayerSteps(totalSteps, opts = {}) {
+    const token = ++this._animToken;
+    if (this._hopTimer) {
+      clearTimeout(this._hopTimer);
+      this._hopTimer = null;
+    }
     this.isMoving = true;
     const visualOnly = !!opts.visualOnly;
     const player = opts.playerOverride || this.players[this.currentPlayerIndex];
+    this.movingPlayer = player;
     player.spriteFrameIndex = 0;
     let stepCount = 0;
     let passedGoThisTurn = false;
 
     const hopNext = () => {
+      if (token !== this._animToken || this.isGameOver) {
+        this.isMoving = false;
+        this.movingPlayer = null;
+        return;
+      }
       if (stepCount >= totalSteps) {
         this.isMoving = false;
+        this.movingPlayer = null;
         player.spriteFrameIndex = 0;
         if (visualOnly) {
           if (opts.onDone) opts.onDone();
@@ -1518,6 +1551,12 @@ class CoTyPhu3D {
       let sinkTriggered = false;
 
       const animateHop = (now) => {
+        if (token !== this._animToken || this.isGameOver) {
+          player.group.scale.set(1, 1, 1);
+          this.isMoving = false;
+          this.movingPlayer = null;
+          return;
+        }
         const elapsed = now - startTime;
         const t = Math.min(elapsed / duration, 1);
 
@@ -1565,7 +1604,10 @@ class CoTyPhu3D {
             if (!visualOnly) this.handlePassGo(player);
           }
 
-          setTimeout(hopNext, 35);
+          this._hopTimer = setTimeout(() => {
+            this._hopTimer = null;
+            hopNext();
+          }, 35);
         }
       };
 
@@ -1755,9 +1797,13 @@ class CoTyPhu3D {
 
     // Nhấn nút trung tâm ("QUAY", "BÁN" khi trả nợ, hoặc "BỎ QUA" khi chọn ô trên bàn cờ)
     this.btnRoll.addEventListener('click', () => {
+      const cur = this.players[this.currentPlayerIndex];
+      if (!this.canLocalHumanControl(cur)) return;
       if (this.liquidationState) {
+        if (!this.canLocalHumanControl(this.liquidationState.player)) return;
         this.confirmLiquidationSale();
       } else if (this.tileSelectState) {
+        if (!this.canLocalHumanControl(this.tileSelectState.player)) return;
         const cb = this.tileSelectState.onCancel;
         this.exitTileSelectMode();
         if (cb) cb();
@@ -1865,10 +1911,18 @@ class CoTyPhu3D {
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        this._lastRenderTime = 0;
+        this.updateRollButtonPosition();
+      }
+    });
+
     // Đóng Modal khi bấm phím Escape
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (this.tileSelectState) {
+          if (!this.canLocalHumanControl(this.tileSelectState.player)) return;
           const cb = this.tileSelectState.onCancel;
           this.exitTileSelectMode();
           if (cb) cb();
@@ -1881,6 +1935,8 @@ class CoTyPhu3D {
         }
         const overlay = document.getElementById('property-modal-overlay');
         if (overlay && !overlay.classList.contains('hidden')) {
+          const cur = this.players[this.currentPlayerIndex];
+          if (!this.canLocalHumanControl(cur)) return;
           this.closeModal();
           this.nextTurn();
         }
@@ -1891,19 +1947,30 @@ class CoTyPhu3D {
     const canvasEl = this.renderer.domElement;
     canvasEl.addEventListener('pointermove', (e) => {
       if (this.liquidationState) {
+        if (!this.canLocalHumanControl(this.liquidationState.player)) {
+          canvasEl.style.cursor = '';
+          return;
+        }
         const hitIdx = this.getHitLandTileIndex(e.clientX, e.clientY);
         const isOwned = hitIdx !== null && this.liquidationState.ownedTiles.includes(hitIdx);
         canvasEl.style.cursor = isOwned ? 'pointer' : '';
         return;
       }
       if (this.tileSelectState) {
+        if (!this.canLocalHumanControl(this.tileSelectState.player)) {
+          canvasEl.style.cursor = '';
+          return;
+        }
         const hitIdx = this.getHitLandTileIndex(e.clientX, e.clientY);
         const validIdx = (hitIdx !== null && this.tileSelectState.allowedSet.has(hitIdx)) ? hitIdx : null;
         this.setBoardSelectHoverTile(validIdx);
         canvasEl.style.cursor = validIdx !== null ? 'pointer' : '';
         return;
       }
-      if (!this.airportSelectState) return;
+      if (!this.airportSelectState || !this.canLocalHumanControl(this.airportSelectState.player)) {
+        canvasEl.style.cursor = '';
+        return;
+      }
       const hitIdx = this.getHitLandTileIndex(e.clientX, e.clientY);
       this.setAirportHoverTile(hitIdx);
       canvasEl.style.cursor = hitIdx !== null ? 'pointer' : '';
@@ -1911,6 +1978,7 @@ class CoTyPhu3D {
 
     canvasEl.addEventListener('click', (e) => {
       if (this.liquidationState) {
+        if (!this.canLocalHumanControl(this.liquidationState.player)) return;
         const hitIdx = this.getHitLandTileIndex(e.clientX, e.clientY);
         if (hitIdx !== null && this.liquidationState.ownedTiles.includes(hitIdx)) {
           this.toggleLiquidationTile(hitIdx);
@@ -1918,13 +1986,14 @@ class CoTyPhu3D {
         return;
       }
       if (this.tileSelectState) {
+        if (!this.canLocalHumanControl(this.tileSelectState.player)) return;
         const hitIdx = this.getHitLandTileIndex(e.clientX, e.clientY);
         if (hitIdx !== null && this.tileSelectState.allowedSet.has(hitIdx)) {
           this.selectBoardTargetTile(hitIdx);
         }
         return;
       }
-      if (!this.airportSelectState) return;
+      if (!this.airportSelectState || !this.canLocalHumanControl(this.airportSelectState.player)) return;
       const hitIdx = this.getHitLandTileIndex(e.clientX, e.clientY);
       if (hitIdx !== null) {
         this.selectAirportDestination(hitIdx);
@@ -1941,7 +2010,7 @@ class CoTyPhu3D {
     if (this.isGameOver) return;
     const tile = this.tiles[tileIndex];
     if (!tile) {
-      setTimeout(() => this.nextTurn(), 600);
+      this.scheduleNextTurn(600);
       return;
     }
 
@@ -1968,7 +2037,7 @@ class CoTyPhu3D {
               this.playRentSound();
               this.updateFinanceUI();
               this.showToast(`👮 PHÍ THĂM TÙ`, `${player.name} nộp ${this.formatMoney(fee)}`);
-              setTimeout(() => this.nextTurn(), 1400);
+              this.scheduleNextTurn(1400);
             }
           });
           return;
@@ -1976,7 +2045,7 @@ class CoTyPhu3D {
           this.showToast(`🏰 THĂM CÔN ĐẢO`, `Miễn phí`);
         }
       }
-      setTimeout(() => this.nextTurn(), 1400);
+      this.scheduleNextTurn(1400);
       return;
     }
 
@@ -2019,7 +2088,7 @@ class CoTyPhu3D {
         return;
       } else if (ownership.owner === player.index) {
         // Sau khi mua, không hiện modal nâng cấp ở các lần sau (tuyệt đối không nâng cấp)
-        setTimeout(() => this.nextTurn(), 600);
+        this.scheduleNextTurn(600);
         return;
       } else {
         // Đất của người khác: Nộp tiền thuê danh thắng
@@ -2044,7 +2113,7 @@ class CoTyPhu3D {
           return;
         } else {
           // Cấp 4 (Biệt thự): không hiện gì lên
-          setTimeout(() => this.nextTurn(), 600);
+          this.scheduleNextTurn(600);
           return;
         }
       } else {
@@ -2055,7 +2124,7 @@ class CoTyPhu3D {
     }
 
     // Các ô khác: chuyển lượt sau 600ms
-    setTimeout(() => this.nextTurn(), 600);
+    this.scheduleNextTurn(600);
   }
 
   // Kiểm tra chủ đất có sở hữu trọn bộ 3 ô cùng màu trong nhóm không
@@ -2140,7 +2209,7 @@ class CoTyPhu3D {
   handlePayRent(player, tileIndex) {
     const ownership = this.tileOwnership[tileIndex];
     if (!ownership) {
-      setTimeout(() => this.nextTurn(), 600);
+      this.scheduleNextTurn(600);
       return;
     }
 
@@ -2150,7 +2219,7 @@ class CoTyPhu3D {
 
     if (rentCalc.isBlackout) {
       this.showToast(`⚡ CÚP ĐIỆN`, `${tile.name} miễn tiền thuê`);
-      setTimeout(() => this.nextTurn(), 1100);
+      this.scheduleNextTurn(1100);
       return;
     }
 
@@ -2194,13 +2263,13 @@ class CoTyPhu3D {
             this.showToast(`🛡️ KHIÊN DI SẢN`, `${tile.name} được bảo vệ`);
           }
 
-          setTimeout(() => {
+          this.scheduleTurnTask(canBuyout ? 350 : 900, () => {
             if (canBuyout) {
               this.showBuyoutPropertyModal(player, tileIndex, owner, buyoutPrice);
             } else {
               this.nextTurn();
             }
-          }, canBuyout ? 350 : 900);
+          });
         };
 
         if (owner && owner !== player && rent > 0) {
@@ -2212,8 +2281,134 @@ class CoTyPhu3D {
     });
   }
 
+  canLocalHumanControl(player) {
+    return !!player && !player.isBot && !player.isBankrupt && this.shouldHandleTurnLocally(player);
+  }
+
+  clearPendingTurnTimers() {
+    if (this._nextTurnTimer) {
+      clearTimeout(this._nextTurnTimer);
+      this._nextTurnTimer = null;
+    }
+    if (this._turnTaskTimer) {
+      clearTimeout(this._turnTaskTimer);
+      this._turnTaskTimer = null;
+    }
+    if (this._botActionTimer) {
+      clearTimeout(this._botActionTimer);
+      this._botActionTimer = null;
+    }
+  }
+
+  scheduleNextTurn(delayMs = 600) {
+    if (this._nextTurnTimer) clearTimeout(this._nextTurnTimer);
+    const epoch = this.turnEpoch;
+    this._nextTurnTimer = setTimeout(() => {
+      this._nextTurnTimer = null;
+      if (this.turnEpoch !== epoch || this.isGameOver) return;
+      this.nextTurn();
+    }, delayMs);
+  }
+
+  scheduleTurnTask(delayMs, fn) {
+    if (this._turnTaskTimer) clearTimeout(this._turnTaskTimer);
+    const epoch = this.turnEpoch;
+    this._turnTaskTimer = setTimeout(() => {
+      this._turnTaskTimer = null;
+      if (this.turnEpoch !== epoch || this.isGameOver) return;
+      fn();
+    }, delayMs);
+  }
+
+  scheduleBotAction(player, delayMs, fn) {
+    if (this._botActionTimer) clearTimeout(this._botActionTimer);
+    const epoch = this.turnEpoch;
+    this._botActionTimer = setTimeout(() => {
+      this._botActionTimer = null;
+      if (this.turnEpoch !== epoch || this.isGameOver) return;
+      if (!player || !player.isBot || player.isBankrupt) return;
+      if (this.players[this.currentPlayerIndex] !== player) return;
+      if (!this.shouldHandleTurnLocally(player)) return;
+      fn();
+    }, delayMs);
+  }
+
+  syncAllTileSunkenStates() {
+    if (!this.tileMeshes) return;
+    for (let i = 0; i < 40; i++) {
+      this.setTileSunken(i, this.isAnyPlayerOnTile(i));
+    }
+    this._lastRenderTime = 0;
+  }
+
+  snapAllPlayersToTiles() {
+    if (!this.players) return;
+    this.players.forEach(p => {
+      if (!p) return;
+      if (p.isBankrupt) {
+        if (p.group) p.group.visible = false;
+        if (p.shadow) p.shadow.visible = false;
+        return;
+      }
+      if (this.isMoving && this.movingPlayer === p) return;
+      const c = this.tileCenters[p.currentTileIndex];
+      const m = this.tileMeshes[p.currentTileIndex];
+      const tileTop = m ? m.position.y + 0.375 : 0.75;
+      if (p.group && c) {
+        p.group.visible = true;
+        p.group.scale.set(1, 1, 1);
+        p.group.rotation.y = 0;
+        p.group.position.set(c.x + p.offset.x, tileTop, c.z + p.offset.z);
+      }
+      if (p.shadow && c) {
+        p.shadow.visible = true;
+        p.shadow.scale.set(1, 1, 1);
+        p.shadow.position.set(c.x + p.offset.x, tileTop + 0.01, c.z + p.offset.z);
+      }
+    });
+    this._lastRenderTime = 0;
+  }
+
+  cancelActiveAnimations() {
+    this._animToken++;
+    if (this._hopTimer) {
+      clearTimeout(this._hopTimer);
+      this._hopTimer = null;
+    }
+    this.isRolling = false;
+    this.isMoving = false;
+    this.movingPlayer = null;
+    this.snapAllPlayersToTiles();
+    this.syncAllTileSunkenStates();
+  }
+
+  resetTransientUIState() {
+    this.stopTurnTimer();
+    this.pendingLiquidation = null;
+    this._jailTurnPendingFor = null;
+    const propOverlay = document.getElementById('property-modal-overlay');
+    if (propOverlay) propOverlay.classList.add('hidden');
+    const jailOverlay = document.getElementById('jail-modal-overlay');
+    if (jailOverlay) jailOverlay.classList.add('hidden');
+    const assetsOverlay = document.getElementById('assets-modal-overlay');
+    if (assetsOverlay) assetsOverlay.classList.add('hidden');
+
+    this.exitAirportSelectMode();
+    this.exitTileSelectMode();
+    this.exitLiquidationBoardMode();
+
+    document.querySelectorAll('.board-select-banner, .liquidation-tile-badge, .liquidation-debt-banner')
+      .forEach(el => el.remove());
+
+    if (document.body.classList.contains('airport-selecting')) {
+      this.restoreBoardDimAndHighlight();
+    }
+  }
+
   nextTurn() {
     if (this.isGameOver) return;
+    this.turnEpoch++;
+    this.clearPendingTurnTimers();
 
     const alivePlayers = this.players.filter(p => !p.isBankrupt);
     if (alivePlayers.length <= 1) {
@@ -2233,9 +2428,14 @@ class CoTyPhu3D {
     if (this.lastRollDoubles && currentPlayer && !currentPlayer.isBankrupt && !currentPlayer.inJail && currentPlayer.consecutiveDoubles < 3 && currentPlayer.consecutiveDoubles > 0) {
       this.lastRollDoubles = false;
       this.showToast(`🎲 ĐỔ ĐÔI (${currentPlayer.consecutiveDoubles}/3)`, `${currentPlayer.name} thêm 1 lượt`);
-      this.btnRoll.disabled = false;
       this.updateStatusDisplay();
-      this.resetTurnTimer();
+      if (this.canLocalHumanControl(currentPlayer)) {
+        this.btnRoll.disabled = false;
+        this.resetTurnTimer();
+      } else {
+        this.btnRoll.disabled = true;
+        this.stopTurnTimer();
+      }
       return;
     }
 
@@ -2269,14 +2469,17 @@ class CoTyPhu3D {
     // Nếu người chơi tiếp theo đang thụ án trong tù: Gọi xử lý lượt trong tù
     if (nextPlayer.inJail) {
       this.btnRoll.disabled = true;
-      setTimeout(() => {
-        this.handleJailTurn(nextPlayer);
-      }, 500);
+      this.scheduleJailTurn(nextPlayer);
       return;
     }
 
-    this.btnRoll.disabled = false;
-    this.resetTurnTimer();
+    if (this.canLocalHumanControl(nextPlayer)) {
+      this.btnRoll.disabled = false;
+      this.resetTurnTimer();
+    } else {
+      this.btnRoll.disabled = true;
+      this.stopTurnTimer();
+    }
   }
 
   // Tính toán bảng giá & chi phí nâng cấp theo quy tắc chuẩn:
@@ -2350,7 +2553,7 @@ class CoTyPhu3D {
       { light: '#b366ff', dark: '#7e22ce', headerBg: 'linear-gradient(180deg, #a855f7 0%, #7e22ce 100%)' }  // Tím
     ];
     const themeIdx = typeof player?.themeIndex === 'number' ? player.themeIndex : (player?.index ?? 0);
-    return themes[themeIdx] || themes[0];
+    return themes[((themeIdx % 4) + 4) % 4] || themes[0];
   }
 
   getIsometricBuildingShapes(tier, theme) {
@@ -2551,7 +2754,10 @@ class CoTyPhu3D {
 
     syncState();
 
+    let handled = false;
     btnAction.onclick = () => {
+      if (handled || !this.canLocalHumanControl(player)) return;
+      handled = true;
       this.closeModal();
       if (isUpgrade) {
         this.upgradeProperty(player, tileIndex);
@@ -2562,6 +2768,8 @@ class CoTyPhu3D {
 
     if (closeX) {
       closeX.onclick = () => {
+        if (handled || !this.canLocalHumanControl(player)) return;
+        handled = true;
         this.closeModal();
         this.nextTurn();
       };
@@ -2573,9 +2781,24 @@ class CoTyPhu3D {
 
   // Hiển thị Modal Mua Đất Trống (Hỗ trợ Đất trống, Nhà 1, Nhà 2, Nhà 3)
   showBuyPropertyModal(player, tileIndex) {
+    if (!this.shouldHandleTurnLocally(player)) return;
     const info = this.getUpgradeInfo(tileIndex);
     if (!info || player.money < info.P0) {
-      setTimeout(() => this.nextTurn(), 600);
+      this.scheduleNextTurn(600);
+      return;
+    }
+    if (player.isBot) {
+      this.scheduleBotAction(player, 650, () => {
+        const tier = [3, 2, 1, 0].find(lvl =>
+          player.money >= info.totalValues[lvl]
+          && (lvl === 0 ? player.money >= 1400 : (player.money - info.totalValues[lvl]) >= 1200)
+        );
+        if (tier !== undefined) {
+          this.buyProperty(player, tileIndex, tier);
+        } else {
+          this.nextTurn();
+        }
+      });
       return;
     }
     this.renderBuildPropertyModal(player, tileIndex, false);
@@ -2583,10 +2806,21 @@ class CoTyPhu3D {
 
   // Hiển thị Modal Nâng Cấp Bất Động Sản (Tối đa 1 cấp khi vào đất của mình)
   showUpgradePropertyModal(player, tileIndex) {
+    if (!this.shouldHandleTurnLocally(player)) return;
     const info = this.getUpgradeInfo(tileIndex);
     const nextCost = info ? info.stepCost[info.currentLevel + 1] : Infinity;
     if (!info || info.currentLevel >= 4 || player.money < nextCost) {
-      setTimeout(() => this.nextTurn(), 600);
+      this.scheduleNextTurn(600);
+      return;
+    }
+    if (player.isBot) {
+      this.scheduleBotAction(player, 650, () => {
+        if (player.money >= nextCost && player.money >= 1400) {
+          this.upgradeProperty(player, tileIndex);
+        } else {
+          this.nextTurn();
+        }
+      });
       return;
     }
     this.renderBuildPropertyModal(player, tileIndex, true);
@@ -2594,10 +2828,21 @@ class CoTyPhu3D {
 
   // Hiển thị Modal Mua Lại Nhà Của Người Khác (bố cục đơn giản giống bảng mua nhà)
   showBuyoutPropertyModal(player, tileIndex, owner, buyoutPrice) {
+    if (!this.shouldHandleTurnLocally(player)) return;
     const tile = this.tiles[tileIndex];
     const ownership = this.tileOwnership[tileIndex];
     if (!tile || !ownership || !owner || player.money < buyoutPrice) {
       this.nextTurn();
+      return;
+    }
+    if (player.isBot) {
+      this.scheduleBotAction(player, 650, () => {
+        if (player.money >= buyoutPrice && player.money >= 1400) {
+          this.buyoutProperty(player, tileIndex, buyoutPrice);
+        } else {
+          this.nextTurn();
+        }
+      });
       return;
     }
 
@@ -2639,13 +2884,18 @@ class CoTyPhu3D {
       </button>
     `;
 
+    let handled = false;
     document.getElementById('btn-modal-action').onclick = () => {
+      if (handled || !this.canLocalHumanControl(player)) return;
+      handled = true;
       this.closeModal();
       this.buyoutProperty(player, tileIndex, buyoutPrice);
     };
 
     if (closeX) {
       closeX.onclick = () => {
+        if (handled || !this.canLocalHumanControl(player)) return;
+        handled = true;
         this.closeModal();
         this.nextTurn();
       };
@@ -2693,7 +2943,7 @@ class CoTyPhu3D {
     this.showToast(`🤝 MUA LẠI`, `${player.name} • ${tile.name} (-${this.formatMoney(buyoutPrice)})`);
 
     if (this.checkMonopolyVictory(player)) return;
-    setTimeout(() => this.nextTurn(), 700);
+    this.scheduleNextTurn(700);
   }
 
   closeModal() {
@@ -2706,10 +2956,21 @@ class CoTyPhu3D {
 
   // Hiển thị Modal Mua Ô Đặc Biệt (Tam Đảo, Thác Pongour, Mũi Cà Mau, Bà Nà Hills)
   showBuySpecialPropertyModal(player, tileIndex) {
+    if (!this.shouldHandleTurnLocally(player)) return;
     const tile = this.tiles[tileIndex];
     const price = tile ? (tile.price || 500) : Infinity;
     if (!tile || player.money < price) {
-      setTimeout(() => this.nextTurn(), 600);
+      this.scheduleNextTurn(600);
+      return;
+    }
+    if (player.isBot) {
+      this.scheduleBotAction(player, 650, () => {
+        if (player.money >= price && player.money >= 1400) {
+          this.buySpecialProperty(player, tileIndex);
+        } else {
+          this.nextTurn();
+        }
+      });
       return;
     }
 
@@ -2761,13 +3022,18 @@ class CoTyPhu3D {
       </button>
     `;
 
+    let handled = false;
     document.getElementById('btn-modal-action').onclick = () => {
+      if (handled || !this.canLocalHumanControl(player)) return;
+      handled = true;
       this.closeModal();
       this.buySpecialProperty(player, tileIndex);
     };
 
     if (closeX) {
       closeX.onclick = () => {
+        if (handled || !this.canLocalHumanControl(player)) return;
+        handled = true;
         this.closeModal();
         this.nextTurn();
       };
@@ -2805,9 +3071,7 @@ class CoTyPhu3D {
 
     if (this.checkMonopolyVictory(player)) return;
 
-    setTimeout(() => {
-      this.nextTurn();
-    }, 700);
+    this.scheduleNextTurn(700);
   }
 
   // Kích hoạt Chiến Thắng (dùng chung cho Thắng Đột Tử 4 Danh Thắng & Quán Quân Tỷ Phú cuối cùng)
@@ -2818,7 +3082,10 @@ class CoTyPhu3D {
     showLandmarks = true
   } = {}) {
     this.isGameOver = true;
-    this.stopTurnTimer();
+    this.turnEpoch++;
+    this.clearPendingTurnTimers();
+    this.resetTransientUIState();
+    this.cancelActiveAnimations();
     if (this.matchTimerInterval) {
       clearInterval(this.matchTimerInterval);
       this.matchTimerInterval = null;
@@ -2940,9 +3207,7 @@ class CoTyPhu3D {
 
     if (this.checkMonopolyVictory(player)) return;
 
-    setTimeout(() => {
-      this.nextTurn();
-    }, 700);
+    this.scheduleNextTurn(700);
   }
 
   // Thực hiện nâng cấp 1 cấp
@@ -2985,9 +3250,7 @@ class CoTyPhu3D {
     this.refreshGroupTileTextures(tileIndex);
     this.updateFinanceUI();
 
-    setTimeout(() => {
-      this.nextTurn();
-    }, 800);
+    this.scheduleNextTurn(800);
   }
 
   // ==========================================
@@ -3143,6 +3406,10 @@ class CoTyPhu3D {
     this.activePopAnimations++;
     const startTime = performance.now();
     const animPop = (now) => {
+      if (tileMesh.userData.buildingGroup !== buildingGroup || this.isGameOver) {
+        this.activePopAnimations = Math.max(0, this.activePopAnimations - 1);
+        return;
+      }
       const p = Math.min((now - startTime) / 360, 1);
       const s = 1.6;
       const p1 = p - 1;
@@ -3169,6 +3436,12 @@ class CoTyPhu3D {
       return;
     }
 
+    const token = ++this._animToken;
+    if (this._hopTimer) {
+      clearTimeout(this._hopTimer);
+      this._hopTimer = null;
+    }
+
     const oldIndex = player.currentTileIndex;
     if (!this.isAnyPlayerOnTile(oldIndex, player)) {
       this.setTileSunken(oldIndex, false);
@@ -3189,12 +3462,20 @@ class CoTyPhu3D {
 
     // Giữ isMoving = true để vòng animate() không ghi đè vị trí khi nhân vật đang bay
     this.isMoving = true;
+    this.movingPlayer = player;
     player.currentTileIndex = targetIndex;
 
     const duration = mode === 'teleport' ? 700 : 780;
     const startTime = performance.now();
 
     const step = (now) => {
+      if (token !== this._animToken || this.isGameOver) {
+        player.group.scale.set(1, 1, 1);
+        player.group.rotation.y = 0;
+        this.isMoving = false;
+        this.movingPlayer = null;
+        return;
+      }
       const t = Math.min((now - startTime) / duration, 1);
 
       if (mode === 'teleport') {
@@ -3235,6 +3516,7 @@ class CoTyPhu3D {
         player.shadow.position.set(pEnd.x, pEnd.y + 0.01, pEnd.z);
         player.shadow.scale.set(1, 1, 1);
         this.isMoving = false;
+        this.movingPlayer = null;
         this.setTileSunken(targetIndex, true);
         this.updateStatusDisplay();
         this.updateFinanceUI();
@@ -3302,6 +3584,8 @@ class CoTyPhu3D {
   resetTurnTimer(seconds = this.turnDurationSec) {
     this.stopTurnTimer();
     if (this.isGameOver) return;
+    const cur = this.players[this.currentPlayerIndex];
+    if (!cur || cur.isBot || !this.canLocalHumanControl(cur)) return;
     this.turnTimeLeftSec = seconds;
 
     const textEl = document.getElementById('turn-timer-text');
@@ -3332,7 +3616,10 @@ class CoTyPhu3D {
   handleTurnTimeout() {
     if (this.isGameOver || this.isRolling || this.isMoving) return;
     const player = this.players[this.currentPlayerIndex];
-    if (!player || player.isBankrupt) return;
+    if (!player || player.isBankrupt || player.isBot || !this.canLocalHumanControl(player)) {
+      this.stopTurnTimer();
+      return;
+    }
 
     if (this.liquidationState) {
       this.showToast(`⏱️ HẾT GIỜ`, `${player.name} tự bán trả nợ`);
@@ -3552,10 +3839,20 @@ class CoTyPhu3D {
 
   // Làm tối bàn cờ và chỉ làm sáng các ô hợp lệ để bấm chọn trực tiếp trên bàn cờ 3D
   openTileChoiceModal(player, { badge, title, desc, icon, tileIndices, onSelect, onCancel }) {
+    if (!this.shouldHandleTurnLocally(player)) return;
     if (!tileIndices || tileIndices.length === 0) {
       if (onCancel) onCancel();
       return;
     }
+    if (player.isBot) {
+      this.scheduleBotAction(player, 650, () => {
+        if (onSelect) onSelect(tileIndices[0]);
+      });
+      return;
+    }
+
+    this.exitAirportSelectMode();
+    this.exitTileSelectMode();
 
     const allowedSet = new Set(tileIndices);
     const uiLayer = document.getElementById('ui-layer') || document.body;
@@ -3635,7 +3932,7 @@ class CoTyPhu3D {
     });
     if (eligible.length === 0) {
       this.showToast(`🎆 LỄ HỘI`, `Chưa có ô hợp lệ`);
-      setTimeout(() => this.nextTurn(), 1100);
+      this.scheduleNextTurn(1100);
       return;
     }
     this.openTileChoiceModal(player, {
@@ -3649,9 +3946,9 @@ class CoTyPhu3D {
         this.refreshTileTexture(idx);
         this.playCheerSound();
         this.showToast(`🎆 LỄ HỘI ×${this.tileFestivalMult[idx]}`, `${this.tiles[idx].name}`);
-        setTimeout(() => this.nextTurn(), 900);
+        this.scheduleNextTurn(900);
       },
-      onCancel: () => setTimeout(() => this.nextTurn(), 400)
+      onCancel: () => this.scheduleNextTurn(400)
     });
   }
 
@@ -3696,13 +3993,13 @@ class CoTyPhu3D {
       case 'jail_free':
         player.jailFreeCards = (player.jailFreeCards || 0) + 1;
         this.playCheerSound();
-        setTimeout(() => this.nextTurn(), 1300);
+        this.scheduleNextTurn(1300);
         return;
 
       case 'black_mark':
         player.doubleRentNext = true;
         this.playRentSound();
-        setTimeout(() => this.nextTurn(), 1300);
+        this.scheduleNextTurn(1300);
         return;
 
       case 'bonus':
@@ -3710,7 +4007,7 @@ class CoTyPhu3D {
         this.playCheerSound();
         this.showFloatMoney(player.index, `+${this.formatMoney(800)}`);
         this.updateFinanceUI();
-        setTimeout(() => this.nextTurn(), 1200);
+        this.scheduleNextTurn(1200);
         return;
 
       case 'birthday': {
@@ -3727,24 +4024,24 @@ class CoTyPhu3D {
           this.playCheerSound();
           this.updateFinanceUI();
         }
-        setTimeout(() => this.nextTurn(), 1300);
+        this.scheduleNextTurn(1300);
         return;
       }
 
       case 'flight':
-        setTimeout(() => this.enterAirportSelectMode(player), 650);
+        this.scheduleTurnTask(650, () => this.enterAirportSelectMode(player));
         return;
 
       case 'pass_go':
-        setTimeout(() => {
+        this.scheduleTurnTask(650, () => {
           this.flyPlayerToTile(player, 0, {
             mode: 'flight',
             onArrive: () => {
               this.handlePassGo(player);
-              setTimeout(() => this.nextTurn(), 900);
+              this.scheduleNextTurn(900);
             }
           });
-        }, 650);
+        });
         return;
 
       case 'teleport':
@@ -3752,23 +4049,23 @@ class CoTyPhu3D {
         return;
 
       case 'go_jail':
-        setTimeout(() => this.sendPlayerToJail(player, 'Thẻ Vận Rủi'), 650);
+        this.scheduleTurnTask(650, () => this.sendPlayerToJail(player, 'Thẻ Vận Rủi'));
         return;
 
       case 'go_tax':
-        setTimeout(() => {
+        this.scheduleTurnTask(650, () => {
           this.flyPlayerToTile(player, 9, {
             mode: 'flight',
             onArrive: () => this.handlePropertyTax(player)
           });
-        }, 650);
+        });
         return;
 
       case 'fine':
       case 'repair': {
         const fee = card.id === 'fine' ? 400 : (ownProps.length * 150);
         if (fee <= 0) {
-          setTimeout(() => this.nextTurn(), 1100);
+          this.scheduleNextTurn(1100);
           return;
         }
         this.requirePaymentOrLiquidate(player, fee, {
@@ -3779,7 +4076,7 @@ class CoTyPhu3D {
             this.showFloatMoney(player.index, `-${this.formatMoney(fee)}`);
             this.playRentSound();
             this.updateFinanceUI();
-            setTimeout(() => this.nextTurn(), 1100);
+            this.scheduleNextTurn(1100);
           }
         });
         return;
@@ -3788,7 +4085,7 @@ class CoTyPhu3D {
       case 'shield': {
         const targets = ownProps.filter(id => !this.tileShield[id]);
         if (targets.length === 0) {
-          setTimeout(() => this.nextTurn(), 1100);
+          this.scheduleNextTurn(1100);
           return;
         }
         this.openTileChoiceModal(player, {
@@ -3801,9 +4098,9 @@ class CoTyPhu3D {
             this.tileShield[idx] = true;
             this.refreshTileTexture(idx);
             this.playBuySound();
-            setTimeout(() => this.nextTurn(), 800);
+            this.scheduleNextTurn(800);
           },
-          onCancel: () => setTimeout(() => this.nextTurn(), 400)
+          onCancel: () => this.scheduleNextTurn(400)
         });
         return;
       }
@@ -3815,7 +4112,7 @@ class CoTyPhu3D {
       case 'blackout': {
         const targets = enemyProps.filter(id => !this.tileShield[id]);
         if (targets.length === 0) {
-          setTimeout(() => this.nextTurn(), 1100);
+          this.scheduleNextTurn(1100);
           return;
         }
         this.openTileChoiceModal(player, {
@@ -3828,9 +4125,9 @@ class CoTyPhu3D {
             this.tileBlackoutTurns[idx] = 2;
             this.refreshTileTexture(idx);
             this.playRentSound();
-            setTimeout(() => this.nextTurn(), 800);
+            this.scheduleNextTurn(800);
           },
-          onCancel: () => setTimeout(() => this.nextTurn(), 400)
+          onCancel: () => this.scheduleNextTurn(400)
         });
         return;
       }
@@ -3841,7 +4138,7 @@ class CoTyPhu3D {
           return ow && ow.level > 0 && ow.level < 4 && !this.tileShield[id];
         });
         if (targets.length === 0) {
-          setTimeout(() => this.nextTurn(), 1100);
+          this.scheduleNextTurn(1100);
           return;
         }
         this.openTileChoiceModal(player, {
@@ -3861,9 +4158,9 @@ class CoTyPhu3D {
               this.updateFinanceUI();
             }
             this.playRentSound();
-            setTimeout(() => this.nextTurn(), 800);
+            this.scheduleNextTurn(800);
           },
-          onCancel: () => setTimeout(() => this.nextTurn(), 400)
+          onCancel: () => this.scheduleNextTurn(400)
         });
         return;
       }
@@ -3874,7 +4171,7 @@ class CoTyPhu3D {
           return ow && ow.level < 4 && !this.tileShield[id];
         });
         if (targets.length === 0) {
-          setTimeout(() => this.nextTurn(), 1100);
+          this.scheduleNextTurn(1100);
           return;
         }
         this.openTileChoiceModal(player, {
@@ -3887,9 +4184,9 @@ class CoTyPhu3D {
             const ow = this.tileOwnership[idx];
             const owner = ow ? this.players[ow.owner] : null;
             if (owner) this.sellProperty(owner, idx);
-            setTimeout(() => this.nextTurn(), 800);
+            this.scheduleNextTurn(800);
           },
-          onCancel: () => setTimeout(() => this.nextTurn(), 400)
+          onCancel: () => this.scheduleNextTurn(400)
         });
         return;
       }
@@ -3907,7 +4204,7 @@ class CoTyPhu3D {
 
     if (tax <= 0) {
       this.showToast(`💸 THUẾ ${taxPct}%`, `${player.name} -0 Triệu`);
-      setTimeout(() => this.nextTurn(), 1600);
+      this.scheduleNextTurn(1600);
       return;
     }
 
@@ -3920,13 +4217,35 @@ class CoTyPhu3D {
         this.playRentSound();
         this.updateFinanceUI();
         this.showToast(`💸 THUẾ ${taxPct}%`, `${player.name} -${this.formatMoney(tax)}`);
-        setTimeout(() => this.nextTurn(), 1600);
+        this.scheduleNextTurn(1600);
       }
     });
   }
 
   // Ô 30: Làm tối bàn cờ & chỉ làm sáng các ô đất để người chơi bấm chọn trực tiếp trên bàn cờ 3D
   enterAirportSelectMode(player) {
+    if (!this.shouldHandleTurnLocally(player)) return;
+    if (player.isBot) {
+      this.scheduleBotAction(player, 650, () => {
+        const lands = this.tiles.filter(t => t.type === 'property' || t.group === 'specialPurple');
+        const target = lands.find(t => !this.tileOwnership[t.index]) || lands[0];
+        if (!target) {
+          this.nextTurn();
+          return;
+        }
+        this.playUpgradeSound();
+        this.showToast(`✈️ SÂN BAY`, `${player.name} → ${target.name}`);
+        this.flyPlayerToTile(player, target.index, {
+          mode: 'flight',
+          onArrive: () => this.onPlayerLanded(player, target.index)
+        });
+      });
+      return;
+    }
+
+    this.exitAirportSelectMode();
+    this.exitTileSelectMode();
+
     const uiLayer = document.getElementById('ui-layer') || document.body;
     const bannerEl = document.createElement('div');
     bannerEl.className = 'board-select-banner';
@@ -4007,7 +4326,7 @@ class CoTyPhu3D {
     this.playUpgradeSound();
     this.showToast(`🌀 DỊCH CHUYỂN`, `${player.name} → ${targetTile.name}`);
 
-    setTimeout(() => {
+    this.scheduleTurnTask(450, () => {
       this.flyPlayerToTile(player, targetIndex, {
         mode: 'teleport',
         onArrive: () => {
@@ -4015,7 +4334,7 @@ class CoTyPhu3D {
           this.onPlayerLanded(player, targetIndex);
         }
       });
-    }, 450);
+    });
   }
 
   // Áp giải người chơi vào Nhà tù Côn Đảo (Ô 10)
@@ -4031,16 +4350,80 @@ class CoTyPhu3D {
     this.flyPlayerToTile(player, 10, {
       mode: 'flight',
       onArrive: () => {
-        setTimeout(() => this.nextTurn(), 1200);
+        this.scheduleNextTurn(1200);
       }
+    });
+  }
+
+  shouldHandleTurnLocally(player) {
+    return true;
+  }
+
+  scheduleJailTurn(player, delayMs = 500) {
+    if (this.isGameOver || !player || !player.inJail) return;
+    if (!this.shouldHandleTurnLocally(player)) {
+      this.closeJailModal();
+      return;
+    }
+    const overlay = document.getElementById('jail-modal-overlay');
+    if (!player.isBot && overlay && !overlay.classList.contains('hidden')) return;
+    if (this._jailTurnPendingFor === player.index) return;
+    this._jailTurnPendingFor = player.index;
+    this.btnRoll.disabled = true;
+    this.scheduleTurnTask(delayMs, () => {
+      if (this._jailTurnPendingFor === player.index) this._jailTurnPendingFor = null;
+      if (this.isGameOver || this.players[this.currentPlayerIndex] !== player || !player.inJail) return;
+      if (!this.shouldHandleTurnLocally(player)) {
+        this.closeJailModal();
+        return;
+      }
+      this.handleJailTurn(player);
     });
   }
 
   // Xử lý lượt đi của người đang ở trong tù
   handleJailTurn(player) {
+    if (this.isGameOver || !player || !player.inJail || this.players[this.currentPlayerIndex] !== player) return;
+    if (!this.shouldHandleTurnLocally(player)) {
+      this.closeJailModal();
+      return;
+    }
+
     player.jailTurns = (player.jailTurns || 0) + 1;
     this.updateFinanceUI();
     this.updateStatusDisplay();
+
+    // Bot tự xử lý lượt trong tù, không bao giờ bật modal để người chơi chọn hộ
+    if (player.isBot) {
+      this.closeJailModal();
+      const rollAfterFree = () => {
+        this.scheduleBotAction(player, 550, () => {
+          if (!player.inJail && !this.isRolling && !this.isMoving) {
+            this.rollDice({ byBot: true });
+          }
+        });
+      };
+
+      if ((player.jailFreeCards || 0) > 0) {
+        player.jailFreeCards -= 1;
+        player.inJail = false;
+        player.jailTurns = 0;
+        player.consecutiveDoubles = 0;
+        this.playCheerSound();
+        this.showToast(`🔑 THẺ ĐẶC XÁ`, `${player.name} thoát tù miễn phí`);
+        this.updateFinanceUI();
+        this.updateStatusDisplay();
+        rollAfterFree();
+      } else if (player.jailTurns >= 3) {
+        this.forcePayJailBail(player, rollAfterFree);
+      } else if ((player.money || 0) >= 2200) {
+        this.payJailBail(player);
+        rollAfterFree();
+      } else {
+        this.rollDiceForJail(player);
+      }
+      return;
+    }
 
     const overlay = document.getElementById('jail-modal-overlay');
     const badge = document.getElementById('jail-badge');
@@ -4059,6 +4442,7 @@ class CoTyPhu3D {
 
     const canAffordBail = (player.money >= 300);
     const hasJailCard = (player.jailFreeCards || 0) > 0;
+    let handled = false;
 
     if (player.jailTurns < 3) {
       optionsContainer.classList.remove('single');
@@ -4090,6 +4474,8 @@ class CoTyPhu3D {
 
       if (btnBail && canAffordBail) {
         btnBail.onclick = () => {
+          if (handled || !this.canLocalHumanControl(player)) return;
+          handled = true;
           this.closeJailModal();
           this.payJailBail(player);
         };
@@ -4097,6 +4483,8 @@ class CoTyPhu3D {
 
       if (btnRoll) {
         btnRoll.onclick = () => {
+          if (handled || !this.canLocalHumanControl(player)) return;
+          handled = true;
           this.closeJailModal();
           this.rollDiceForJail(player);
         };
@@ -4104,6 +4492,8 @@ class CoTyPhu3D {
 
       if (btnCard && hasJailCard) {
         btnCard.onclick = () => {
+          if (handled || !this.canLocalHumanControl(player)) return;
+          handled = true;
           this.closeJailModal();
           player.jailFreeCards -= 1;
           player.inJail = false;
@@ -4134,6 +4524,8 @@ class CoTyPhu3D {
       const btnCard = document.getElementById('btn-jail-card');
       if (btnCard && hasJailCard) {
         btnCard.onclick = () => {
+          if (handled || !this.canLocalHumanControl(player)) return;
+          handled = true;
           this.closeJailModal();
           player.jailFreeCards -= 1;
           player.inJail = false;
@@ -4151,6 +4543,8 @@ class CoTyPhu3D {
       const btnForce = document.getElementById('btn-jail-force');
       if (btnForce) {
         btnForce.onclick = () => {
+          if (handled || !this.canLocalHumanControl(player)) return;
+          handled = true;
           this.closeJailModal();
           this.forcePayJailBail(player);
         };
@@ -4183,12 +4577,16 @@ class CoTyPhu3D {
 
     this.updateFinanceUI();
     this.updateStatusDisplay();
-    this.btnRoll.disabled = false;
-    this.resetTurnTimer();
+    if (this.canLocalHumanControl(player)) {
+      this.btnRoll.disabled = false;
+      this.resetTurnTimer();
+    } else {
+      this.btnRoll.disabled = true;
+    }
   }
 
   // Bắt buộc nộp 300 Triệu sau khi hết 3 lượt giam
-  forcePayJailBail(player) {
+  forcePayJailBail(player, onFreed = null) {
     const bail = 300;
     this.requirePaymentOrLiquidate(player, bail, {
       reason: 'Phí bảo lãnh bắt buộc sau 3 lượt trong tù',
@@ -4205,8 +4603,13 @@ class CoTyPhu3D {
 
         this.updateFinanceUI();
         this.updateStatusDisplay();
-        this.btnRoll.disabled = false;
-        this.resetTurnTimer();
+        if (this.canLocalHumanControl(player)) {
+          this.btnRoll.disabled = false;
+          this.resetTurnTimer();
+        } else {
+          this.btnRoll.disabled = true;
+        }
+        if (onFreed) onFreed();
       }
     });
   }
@@ -4265,16 +4668,42 @@ class CoTyPhu3D {
   }
 
   enterLiquidationBoardMode(player, amount, { reason = 'Thanh toán bắt buộc', creditor = null, onPaid = null } = {}) {
+    if (!this.shouldHandleTurnLocally(player)) return;
     const ownedTiles = (player.properties || []).filter(id => this.tileOwnership[id]?.owner === player.index);
     if (ownedTiles.length === 0) {
       this.btnRoll.disabled = true;
       this.showToast(`💀 HẾT TÀI SẢN`, `${player.name} thiếu ${this.formatMoney(amount)}`);
-      setTimeout(() => this.declareBankruptcy(player, { reason, creditor }), 700);
+      this.scheduleTurnTask(700, () => this.declareBankruptcy(player, { reason, creditor }));
       return;
     }
 
     // Ưu tiên tự động tích chọn các ô có giá trị bán lại thấp hơn trước cho tới khi đủ nợ
     const sortedOwned = ownedTiles.slice().sort((a, b) => this.getPropertySellValue(a) - this.getPropertySellValue(b));
+
+    if (player.isBot) {
+      this.scheduleBotAction(player, 650, () => {
+        const maxRefund = sortedOwned.reduce((sum, idx) => sum + this.getPropertySellValue(idx), 0);
+        if ((player.money || 0) + maxRefund < amount) {
+          this.declareBankruptcy(player, { reason, creditor });
+          return;
+        }
+        for (const idx of sortedOwned) {
+          if ((player.money || 0) >= amount) break;
+          this.sellProperty(player, idx);
+        }
+        if ((player.money || 0) >= amount) {
+          if (onPaid) onPaid();
+        } else {
+          this.declareBankruptcy(player, { reason, creditor });
+        }
+      });
+      return;
+    }
+
+    this.exitAirportSelectMode();
+    this.exitTileSelectMode();
+    this.exitLiquidationBoardMode();
+
     const selectedSet = new Set();
     let acc = 0;
     for (const idx of sortedOwned) {
@@ -4492,9 +4921,10 @@ class CoTyPhu3D {
     if (!player || !overlay || !modal || !listEl || !footerEl) return;
 
     const isForced = !!liquidation;
+    const isLocalOwner = this.canLocalHumanControl(player);
     const canSell = isForced
-      ? true
-      : (!this.isGameOver && !player.isBankrupt && playerIndex === this.currentPlayerIndex && !this.isRolling && !this.isMoving);
+      ? isLocalOwner
+      : (isLocalOwner && !this.isGameOver && playerIndex === this.currentPlayerIndex && !this.isRolling && !this.isMoving);
 
     const theme = this.getPlayerTheme(player);
     modal.classList.toggle('danger', isForced);
@@ -4632,22 +5062,22 @@ class CoTyPhu3D {
     // Nếu chỉ còn 1 người chơi duy nhất chưa phá sản -> Quán quân Tỷ Phú!
     const alivePlayers = this.players.filter(p => !p.isBankrupt);
     if (alivePlayers.length === 1) {
-      setTimeout(() => {
+      this.scheduleTurnTask(900, () => {
         this.triggerVictory(alivePlayers[0], {
           tag: 'QUÁN QUÂN TỶ PHÚ',
           title: 'QUÁN QUÂN TỶ PHÚ!',
           subtitle: `${alivePlayers[0].name} là tỷ phú duy nhất còn trụ vững trên bàn cờ!`,
           showLandmarks: false
         });
-      }, 900);
+      });
       return;
     }
 
-    setTimeout(() => this.nextTurn(), 1400);
+    this.scheduleNextTurn(1400);
   }
 
   // Xử lý người chơi tự thoát giữa trận: mất tiền cọc, xóa sạch tiền và nhà đất đang sở hữu
-  forfeitPlayer(playerIndex, { reason = '', silent = false } = {}) {
+  forfeitPlayer(playerIndex, { reason = '', silent = false, skipTurnAdvance = false } = {}) {
     const idx = Number(playerIndex);
     const player = Number.isNaN(idx) ? null : this.players[idx];
     if (!player || player.isBankrupt) return false;
@@ -4696,7 +5126,7 @@ class CoTyPhu3D {
       return true;
     }
 
-    if (player.index === this.currentPlayerIndex) {
+    if (!skipTurnAdvance && player.index === this.currentPlayerIndex) {
       this.nextTurn();
     }
     return true;
@@ -4719,7 +5149,7 @@ class CoTyPhu3D {
         this.showToast(`⛓️ Ở LẠI TÙ (${player.jailTurns}/3)`, `${player.name} [${d1}-${d2}]`);
         this.updateFinanceUI();
         this.updateStatusDisplay();
-        setTimeout(() => this.nextTurn(), 1800);
+        this.scheduleNextTurn(1800);
       }
     });
   }
@@ -4761,7 +5191,7 @@ class CoTyPhu3D {
     this._hasActiveSpring = springActive;
 
     // Nhảy idle bob nhẹ nhàng trên mặt ô cho các nhân vật không di chuyển
-    const activePlayer = this.isMoving ? this.players[this.currentPlayerIndex] : null;
+    const activePlayer = this.isMoving ? (this.movingPlayer || this.players[this.currentPlayerIndex]) : null;
     if (this.players && this.players.length > 0) {
       this.players.forEach(p => {
         if (p.isBankrupt) return;
@@ -4877,6 +5307,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   const elRoomCode = document.getElementById('ban-co-room-label');
   const btnChatToggle = document.getElementById('btn-ban-co-chat');
+  const btnMicToggle = document.getElementById('btn-ban-co-mic');
+  const btnSpeakerToggle = document.getElementById('btn-ban-co-speaker');
   const chatForm = document.getElementById('ban-co-chat-form');
   const chatInput = document.getElementById('ban-co-chat-input');
   const btnExitMatch = document.getElementById('btn-ban-co-exit');
@@ -4885,9 +5317,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   const btnCancelExit = document.getElementById('btn-cancel-exit');
   const btnConfirmExit = document.getElementById('btn-confirm-exit');
   let wsClient = null;
+  let micPhong = null;
   let gheCuaToi = null;
   let thongTinPhong = null;
-  let guiDongBoThoatTran = null;
 
   if (btnExitMatch && exitMatchModal) {
     btnExitMatch.addEventListener('click', () => {
@@ -4921,17 +5353,15 @@ window.addEventListener('DOMContentLoaded', async () => {
   btnConfirmExit?.addEventListener('click', () => {
     btnConfirmExit.disabled = true;
     const seatIdx = (typeof gheCuaToi === 'number') ? gheCuaToi : game.currentPlayerIndex;
-    game.forfeitPlayer(seatIdx, { silent: true });
+    game.forfeitPlayer(seatIdx, { silent: true, skipTurnAdvance: true });
 
     if (wsClient) {
       wsClient.gui({
         loai: 'NGUOI_CHOI_THOAT_TRAN',
+        maTaiKhoan: tkHienTai ? tkHienTai.maTaiKhoan : null,
         viTriGhe: seatIdx,
         tenHienThi: tkHienTai ? tkHienTai.hoTen : 'Người chơi'
       });
-      if (typeof guiDongBoThoatTran === 'function') {
-        guiDongBoThoatTran();
-      }
       setTimeout(() => {
         wsClient.dong();
         window.location.href = 'trang_chu.html';
@@ -4974,7 +5404,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  kn.khoiTaoLoaPhong({
+    nutLoa: btnSpeakerToggle,
+    onThayDoi: (loaBat) => {
+      game.soundEnabled = loaBat;
+      if (micPhong) micPhong.datTatLoa(!loaBat);
+    }
+  });
+
   if (!maCode) {
+    if (btnMicToggle) btnMicToggle.hidden = true;
     // shortcut: chế độ 2v2 dùng chung bàn cờ 4 người offline, cần bổ sung luật cộng điểm đội khi làm backend 2v2
     const cheDo = params.get('cheDo');
     if (elRoomCode) {
@@ -4992,12 +5431,44 @@ window.addEventListener('DOMContentLoaded', async () => {
       : `🚪 Phòng #${maCode}`;
   }
 
-  let laNguoiDieuPhoiBot = true;
+  // Khóa ngay nút quay và bộ đếm giờ cho tới khi nhận đủ cấu hình phòng + trạng thái từ máy chủ
+  game.stopTurnTimer();
+  if (game.btnRoll) {
+    game.btnRoll.disabled = true;
+    game.btnRoll.textContent = 'ĐANG TẢI...';
+  }
+
+  let laNguoiDieuPhoiBot = false;
   let dangApDungDongBo = false;
   let dangChayHoatAnhTuXa = false;
   let pendingRemoteSnap = null;
   let remoteAnimTimer = null;
   let daGuiKetQua = false;
+  let lastAppliedSeq = 0;
+  let pendingOutgoingSync = null;
+  let daApDungCauHinhPhong = false;
+
+  function capNhatQuyenDieuPhoiBot() {
+    const coord = game.players.find(pl => !pl.isBankrupt && !pl.isBot && pl.maTaiKhoan != null)
+      || game.players.find(pl => !pl.isBot && pl.maTaiKhoan != null);
+    laNguoiDieuPhoiBot = !!(coord && tkHienTai && Number(coord.maTaiKhoan) === Number(tkHienTai.maTaiKhoan));
+  }
+
+  function denLuotMayKhachKhac() {
+    if (!thongTinPhong || gheCuaToi === null) return true;
+    return !game.shouldHandleTurnLocally(game.players[game.currentPlayerIndex]);
+  }
+
+  game.shouldHandleTurnLocally = (player) => {
+    if (!thongTinPhong || gheCuaToi === null || !player || player.isBankrupt) return false;
+    if (player.isBot) return laNguoiDieuPhoiBot;
+    return player.index === gheCuaToi
+      && (!player.maTaiKhoan || !tkHienTai || Number(player.maTaiKhoan) === Number(tkHienTai.maTaiKhoan));
+  };
+
+  game.canLocalHumanControl = (player) => {
+    return !!player && !player.isBot && !player.isBankrupt && game.shouldHandleTurnLocally(player);
+  };
 
   try {
     const res = await kn.goiApi(`/api/van-choi/phong/${encodeURIComponent(maCode)}`);
@@ -5013,14 +5484,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   function apDungCauHinhPhongVaoBanCo(phong) {
     const dsNguoi = phong.danhSachNguoiChoi || [];
     if (!dsNguoi.length) return;
+    thongTinPhong = phong;
 
-    const gheChu = dsNguoi.find(n => !n.laBot);
     if (tkHienTai) {
-      const cuaToi = dsNguoi.find(n => !n.laBot && n.maTaiKhoan === tkHienTai.maTaiKhoan);
+      const cuaToi = dsNguoi.find(n => !n.laBot && Number(n.maTaiKhoan) === Number(tkHienTai.maTaiKhoan));
       if (cuaToi) gheCuaToi = cuaToi.viTriGhe;
-      if (gheChu && gheChu.maTaiKhoan && gheChu.maTaiKhoan !== tkHienTai.maTaiKhoan) {
-        laNguoiDieuPhoiBot = false;
-      }
     }
 
     let localCfg = null;
@@ -5033,10 +5501,11 @@ window.addEventListener('DOMContentLoaded', async () => {
     const thoiGianTranPhutApDung = (localCfg && Number(localCfg.thoiGianTranPhut)) || phong.thoiGianTranPhut || 20;
     const thoiGianLuotGiayApDung = (localCfg && Number(localCfg.thoiGianLuotGiay)) || 15;
 
-    game.matchTimeLeftSec = thoiGianTranPhutApDung * 60;
-    game.turnDurationSec = thoiGianLuotGiayApDung;
-    game.startMatchTimer();
-    game.resetTurnTimer(game.turnDurationSec);
+    if (!daApDungCauHinhPhong) {
+      game.matchTimeLeftSec = thoiGianTranPhutApDung * 60;
+      game.turnDurationSec = thoiGianLuotGiayApDung;
+      game.startMatchTimer();
+    }
 
     const daDungMau = new Set();
     for (let idx = 0; idx < 4; idx++) {
@@ -5056,12 +5525,12 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
 
       const nvMeta = kn.NHAN_VAT[nc.nhanVat] || kn.NHAN_VAT[idx] || kn.NHAN_VAT[0];
-      let colorSlot = (typeof nc.nhanVat === 'number' && nc.nhanVat >= 0 && nc.nhanVat < kn.NHAN_VAT.length && !daDungMau.has(nc.nhanVat))
+      let colorSlot = (typeof nc.nhanVat === 'number' && nc.nhanVat >= 0 && nc.nhanVat < 4 && !daDungMau.has(nc.nhanVat))
         ? nc.nhanVat
         : [0, 1, 2, 3].find(s => !daDungMau.has(s));
-      if (typeof colorSlot !== 'number') colorSlot = idx;
+      if (typeof colorSlot !== 'number') colorSlot = idx % 4;
       daDungMau.add(colorSlot);
-      const colorMeta = kn.NHAN_VAT[colorSlot] || nvMeta;
+      const colorMeta = kn.NHAN_VAT[colorSlot] || kn.NHAN_VAT[0];
 
       p.name = nc.tenHienThi;
       p.icon = nvMeta.bieuTuong;
@@ -5069,19 +5538,27 @@ window.addEventListener('DOMContentLoaded', async () => {
       p.color = colorMeta.mau;
       p.isBot = !!nc.laBot;
       p.maTaiKhoan = nc.maTaiKhoan || null;
-      p.money = vonKhoiDiemApDung;
-      p.netWorth = p.money;
+      if (!daApDungCauHinhPhong) {
+        p.money = vonKhoiDiemApDung;
+        p.netWorth = p.money;
 
-      // Đồng bộ hình ảnh nhân vật đã chọn lên quân cờ 3D và thẻ HUD
-      if (window.PLAYER_SPRITES && window.PLAYER_SPRITES[nc.nhanVat] && p.spriteMat) {
-        const frames = window.PLAYER_SPRITES[nc.nhanVat].map(uri => {
-          const tex = new THREE.TextureLoader().load(uri);
-          tex.encoding = THREE.sRGBEncoding;
-          return tex;
-        });
-        p.spriteFrames = frames;
-        p.spriteMat.map = frames[0];
-        p.spriteMat.needsUpdate = true;
+        // Đồng bộ hình ảnh nhân vật đã chọn lên quân cờ 3D và thẻ HUD (chỉ nạp 1 lần đầu)
+        const spriteUris = (window.PLAYER_SPRITES && window.PLAYER_SPRITES[nc.nhanVat])
+          || (nvMeta.anh ? [nvMeta.anh] : (nvMeta.chanDung ? [nvMeta.chanDung] : null));
+        if (spriteUris && p.spriteMat) {
+          const oldFrames = Array.isArray(p.spriteFrames) ? p.spriteFrames : [];
+          const frames = spriteUris.map(uri => {
+            const tex = new THREE.TextureLoader().load(uri);
+            tex.encoding = THREE.sRGBEncoding;
+            return tex;
+          });
+          p.spriteFrames = frames;
+          p.spriteMat.map = frames[0];
+          p.spriteMat.needsUpdate = true;
+          oldFrames.forEach(t => {
+            if (t && typeof t.dispose === 'function' && !frames.includes(t)) t.dispose();
+          });
+        }
       }
 
       if (hudCard) {
@@ -5093,21 +5570,26 @@ window.addEventListener('DOMContentLoaded', async () => {
           nameSpan.innerHTML = `${nc.tenHienThi}${nc.laBot ? '<span class="hud-bot-tag">BOT</span>' : ''}`;
         }
         const imgEl = document.getElementById(`hud-avatar-img-${idx}`);
-        const spriteSrc = (window.PLAYER_SPRITES && window.PLAYER_SPRITES[nc.nhanVat]?.[0]) || nvMeta.anh;
+        const spriteSrc = nc.anhDaiDien || (window.PLAYER_SPRITES && window.PLAYER_SPRITES[nc.nhanVat]?.[0]) || nvMeta.anh;
         if (imgEl && spriteSrc) imgEl.src = spriteSrc;
       }
     }
 
-    for (let i = 0; i < 40; i++) {
-      const own = game.tileOwnership[i];
-      if (own && typeof own.owner === 'number') {
-        game.updateTileBuildingMesh(i, own.owner, own.level || 0);
+    if (!daApDungCauHinhPhong) {
+      for (let i = 0; i < 40; i++) {
+        const own = game.tileOwnership[i];
+        if (own && typeof own.owner === 'number') {
+          game.updateTileBuildingMesh(i, own.owner, own.level || 0);
+        }
       }
+
+      // Đảm bảo lượt đầu tiên thuộc về ghế đang hoạt động
+      const firstAlive = game.players.findIndex(pl => !pl.isBankrupt);
+      if (firstAlive >= 0) game.currentPlayerIndex = firstAlive;
+      daApDungCauHinhPhong = true;
     }
 
-    // Đảm bảo lượt đầu tiên thuộc về ghế đang hoạt động
-    const firstAlive = game.players.findIndex(pl => !pl.isBankrupt);
-    if (firstAlive >= 0) game.currentPlayerIndex = firstAlive;
+    capNhatQuyenDieuPhoiBot();
     game.updateFinanceUI();
     kiemTraKhoaNutVaKichHoatBot();
   }
@@ -5130,27 +5612,45 @@ window.addEventListener('DOMContentLoaded', async () => {
         isBankrupt: p.isBankrupt,
         inJail: p.inJail,
         jailTurns: p.jailTurns,
-        jailFreeCards: p.jailFreeCards
+        jailFreeCards: p.jailFreeCards,
+        consecutiveDoubles: p.consecutiveDoubles || 0,
+        doubleRentNext: !!p.doubleRentNext
       }))
     };
   }
 
-  function phatDongBoTrangThai(nhanSuKien = 'CAP_NHAT') {
-    if (!wsClient || dangApDungDongBo || dangChayHoatAnhTuXa) return;
-    wsClient.gui({
+  function phatDongBoTrangThai(nhanSuKien = 'CAP_NHAT', expectedSeat = game.currentPlayerIndex) {
+    if (dangApDungDongBo || dangChayHoatAnhTuXa) return;
+    const payload = {
       loai: 'SU_KIEN_BAN_CO',
       suKien: nhanSuKien,
+      expectedSeat,
+      maTaiKhoan: tkHienTai ? tkHienTai.maTaiKhoan : null,
       nguoiGuiGhe: gheCuaToi,
       trangThaiDongBo: taoBanSaoTrangThai()
-    });
+    };
+    if (!wsClient || !wsClient.gui(payload)) {
+      pendingOutgoingSync = payload;
+    }
   }
-
-  guiDongBoThoatTran = () => phatDongBoTrangThai('THOAT_TRAN');
 
   function apDungTrangThaiTuMayChu(snap) {
     if (!snap || game.isGameOver) return;
+    if (typeof snap.seq === 'number' && snap.seq > 0 && snap.seq <= lastAppliedSeq) {
+      return;
+    }
+    if (typeof snap.seq === 'number' && snap.seq > lastAppliedSeq) {
+      lastAppliedSeq = snap.seq;
+    }
+
     dangApDungDongBo = true;
     try {
+      game.turnEpoch++;
+      game.clearPendingTurnTimers();
+      game.resetTransientUIState();
+      game.cancelActiveAnimations();
+      pendingOutgoingSync = null;
+
       const prevOwnership = Array.isArray(game.tileOwnership) ? game.tileOwnership.slice() : [];
       const prevFestival = Array.isArray(game.tileFestivalMult) ? game.tileFestivalMult.slice() : [];
       const prevShield = Array.isArray(game.tileShield) ? game.tileShield.slice() : [];
@@ -5168,8 +5668,6 @@ window.addEventListener('DOMContentLoaded', async () => {
         snap.players.forEach(sp => {
           const p = game.players[sp.index];
           if (!p) return;
-          const prevTile = p.currentTileIndex;
-          const wasBankrupt = !!p.isBankrupt;
           const nextTile = sp.currentTileIndex || 0;
 
           p.money = sp.money;
@@ -5178,20 +5676,9 @@ window.addEventListener('DOMContentLoaded', async () => {
           p.inJail = !!sp.inJail;
           p.jailTurns = sp.jailTurns || 0;
           p.jailFreeCards = sp.jailFreeCards || 0;
+          p.consecutiveDoubles = sp.consecutiveDoubles || 0;
+          p.doubleRentNext = !!sp.doubleRentNext;
           p.currentTileIndex = nextTile;
-
-          if (p.isBankrupt) {
-            if (p.group) p.group.visible = false;
-            if (p.shadow) p.shadow.visible = false;
-          } else if ((prevTile !== nextTile || wasBankrupt !== p.isBankrupt) && game.tileCenters[nextTile] && p.group) {
-            const c = game.tileCenters[nextTile];
-            const mesh = game.tileMeshes[nextTile];
-            const tileTop = mesh ? mesh.position.y + 0.375 : 0.75;
-            p.group.visible = true;
-            if (p.shadow) p.shadow.visible = true;
-            p.group.position.set(c.x + p.offset.x, tileTop, c.z + p.offset.z);
-            p.shadow.position.set(c.x + p.offset.x, tileTop + 0.01, c.z + p.offset.z);
-          }
         });
       }
 
@@ -5213,31 +5700,28 @@ window.addEventListener('DOMContentLoaded', async () => {
             } else {
               game.removeBuildingGroup(game.tileMeshes[i]);
             }
-          }
-          if (ownerChanged || valueChanged || metaChanged) {
+            game.refreshGroupTileTextures(i);
+          } else if (valueChanged || metaChanged) {
             game.refreshTileTexture(i);
           }
         }
       }
 
+      game.snapAllPlayersToTiles();
+      game.syncAllTileSunkenStates();
+      capNhatQuyenDieuPhoiBot();
       game.updateStatusDisplay();
       game.updateFinanceUI();
       kiemTraKhoaNutVaKichHoatBot();
+      game._lastRenderTime = 0;
     } finally {
       dangApDungDongBo = false;
     }
   }
 
-  function denLuotMayKhachKhac() {
-    if (!thongTinPhong || gheCuaToi === null) return false;
-    const p = game.players[game.currentPlayerIndex];
-    if (!p) return false;
-    if (p.isBot) return !laNguoiDieuPhoiBot;
-    return p.maTaiKhoan && tkHienTai && p.maTaiKhoan !== tkHienTai.maTaiKhoan;
-  }
-
   function kiemTraKhoaNutVaKichHoatBot() {
     if (game.isGameOver) return;
+    capNhatQuyenDieuPhoiBot();
     const p = game.players[game.currentPlayerIndex];
     if (!p || p.isBankrupt) return;
 
@@ -5246,87 +5730,37 @@ window.addEventListener('DOMContentLoaded', async () => {
         game.btnRoll.disabled = true;
         game.btnRoll.textContent = `LƯỢT: ${p.name}`;
       }
-      game.stopTurnTimer();
+      game.resetTransientUIState();
       return;
     }
 
-    if (game.btnRoll && !game.liquidationState && !game.tileSelectState && !game.isRolling && !game.isMoving && !p.inJail) {
+    if (p.isBot) {
+      if (game.btnRoll) {
+        game.btnRoll.disabled = true;
+        game.btnRoll.textContent = `🤖 LƯỢT: ${p.name}`;
+      }
+      game.stopTurnTimer();
+      if (p.inJail && !game.isRolling && !game.isMoving) {
+        game.scheduleJailTurn(p);
+        return;
+      }
+      if (laNguoiDieuPhoiBot && !game.isRolling && !game.isMoving) {
+        game.scheduleBotAction(p, 750, () => game.rollDice({ byBot: true }));
+      }
+      return;
+    }
+
+    if (p.inJail && !game.isRolling && !game.isMoving && !game.liquidationState) {
+      game.scheduleJailTurn(p);
+      return;
+    }
+
+    if (game.btnRoll && !game.liquidationState && !game.tileSelectState && !game.airportSelectState && !game.isRolling && !game.isMoving && !p.inJail) {
       game.btnRoll.textContent = 'QUAY';
       game.btnRoll.disabled = false;
-      if (!p.isBot && !game.turnTimerInterval) {
+      if (!game.turnTimerInterval) {
         game.resetTurnTimer();
       }
-    }
-
-    // Trí tuệ nhân tạo tự động chơi cho nhân vật Máy (Bot)
-    if (p.isBot && laNguoiDieuPhoiBot && !game.isRolling && !game.isMoving) {
-      setTimeout(() => xuLyLuotBotTuDong(p), 850);
-    }
-  }
-
-  function xuLyLuotBotTuDong(bot) {
-    if (game.isGameOver || game.players[game.currentPlayerIndex] !== bot) return;
-
-    const jailOverlay = document.getElementById('jail-modal-overlay');
-    if (jailOverlay && !jailOverlay.classList.contains('hidden')) {
-      game.closeJailModal();
-      if (bot.jailFreeCards > 0) {
-        bot.jailFreeCards--;
-        bot.inJail = false;
-        bot.jailTurns = 0;
-        game.rollDice();
-      } else if (bot.money >= 2200 || bot.jailTurns >= 3) {
-        if (bot.jailTurns >= 3) game.forcePayJailBail(bot);
-        else {
-          game.payJailBail(bot);
-          setTimeout(() => game.rollDice(), 500);
-        }
-      } else {
-        game.rollDiceForJail(bot);
-      }
-      return;
-    }
-
-    if (game.liquidationState) {
-      game.confirmLiquidationSale(true);
-      return;
-    }
-
-    if (game.airportSelectState) {
-      const lands = game.tiles.filter(t => t.type === 'property' || t.group === 'specialPurple');
-      const target = lands.find(t => !game.tileOwnership[t.index]) || lands[0];
-      if (target) game.selectAirportDestination(target.index);
-      return;
-    }
-
-    if (game.tileSelectState) {
-      const firstAllowed = Array.from(game.tileSelectState.allowedSet || [])[0];
-      if (firstAllowed !== undefined) game.selectBoardTargetTile(firstAllowed);
-      else {
-        const cb = game.tileSelectState.onCancel;
-        game.exitTileSelectMode();
-        if (cb) cb();
-      }
-      return;
-    }
-
-    const propOverlay = document.getElementById('property-modal-overlay');
-    if (propOverlay && !propOverlay.classList.contains('hidden')) {
-      const btnBuy = document.getElementById('btn-modal-action');
-      const btnSkip = document.getElementById('btn-modal-cancel') || document.getElementById('btn-modal-close-x');
-      if (btnBuy && !btnBuy.disabled && bot.money >= 1400) {
-        btnBuy.click();
-      } else if (btnSkip) {
-        btnSkip.click();
-      } else {
-        game.closeModal();
-        game.nextTurn();
-      }
-      return;
-    }
-
-    if (game.btnRoll && !game.btnRoll.disabled) {
-      game.rollDice();
     }
   }
 
@@ -5342,8 +5776,10 @@ window.addEventListener('DOMContentLoaded', async () => {
       const cur = this.players[this.currentPlayerIndex];
       wsClient.gui({
         loai: 'DONG_BO_DI_CHUYEN',
+        maTaiKhoan: tkHienTai ? tkHienTai.maTaiKhoan : null,
         viTriGhe: this.currentPlayerIndex,
         fromTile: cur ? cur.currentTileIndex : 0,
+        inJail: !!cur?.inJail,
         d1: dice[0],
         d2: dice[1]
       });
@@ -5351,14 +5787,18 @@ window.addEventListener('DOMContentLoaded', async () => {
     gocAnimateDiceThrow(onComplete, dice);
   };
 
-  function ketThucHoatAnhTuXa() {
+  function ketThucHoatAnhTuXa(forceCancel = false) {
     if (remoteAnimTimer) {
       clearTimeout(remoteAnimTimer);
       remoteAnimTimer = null;
     }
+    if (forceCancel) {
+      game.cancelActiveAnimations();
+    }
     dangChayHoatAnhTuXa = false;
     game.isRolling = false;
     game.isMoving = false;
+    game.movingPlayer = null;
     if (pendingRemoteSnap) {
       const snap = pendingRemoteSnap;
       pendingRemoteSnap = null;
@@ -5368,24 +5808,23 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   const gocNextTurn = game.nextTurn.bind(game);
   game.nextTurn = function (...args) {
+    const seatTruoc = game.currentPlayerIndex;
     const laLuotCuaMayNay = !denLuotMayKhachKhac();
+    if (!laLuotCuaMayNay && !dangApDungDongBo) return;
     gocNextTurn(...args);
     if (laLuotCuaMayNay) {
-      phatDongBoTrangThai('CHUYEN_LUOT');
+      phatDongBoTrangThai('CHUYEN_LUOT', seatTruoc);
     }
     kiemTraKhoaNutVaKichHoatBot();
   };
 
   const gocOnPlayerLanded = game.onPlayerLanded.bind(game);
   game.onPlayerLanded = function (player, tileIndex) {
+    const seatTruoc = game.currentPlayerIndex;
     const laLuotCuaMayNay = !denLuotMayKhachKhac();
+    if (!laLuotCuaMayNay) return;
     gocOnPlayerLanded(player, tileIndex);
-    if (laLuotCuaMayNay) {
-      phatDongBoTrangThai('DUNG_CHAN');
-    }
-    if (player && player.isBot && laNguoiDieuPhoiBot) {
-      setTimeout(() => xuLyLuotBotTuDong(player), 900);
-    }
+    phatDongBoTrangThai('DUNG_CHAN', seatTruoc);
   };
 
   const gocTriggerVictory = game.triggerVictory.bind(game);
@@ -5424,8 +5863,22 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
+  micPhong = kn.khoiTaoMicPhong({
+    nutMic: btnMicToggle,
+    guiTinHieu: (payload) => (wsClient ? wsClient.gui(payload) : false)
+  });
+  micPhong.datTatLoa(!game.soundEnabled);
+
   // Kết nối WebSocket cho bàn cờ
   wsClient = kn.ketNoiPhongWebSocket(maCode, {
+    khiKetNoi: () => {
+      micPhong.khiKetNoi();
+      if (pendingOutgoingSync) {
+        const p = pendingOutgoingSync;
+        pendingOutgoingSync = null;
+        wsClient.gui(p);
+      }
+    },
     khiNhanThongDiep: (msg) => {
       if (msg.loai === 'CHAT_PHONG') {
         let seatIdx = typeof msg.viTriGhe === 'number'
@@ -5433,24 +5886,52 @@ window.addEventListener('DOMContentLoaded', async () => {
           : game.players.findIndex((p) => p.name === msg.nguoiGui);
         if (seatIdx < 0) seatIdx = 0;
         game.showChatBubble(seatIdx, msg.noiDung);
+      } else if (msg.loai === 'VOICE_SIGNAL') {
+        micPhong.xuLyTinHieu(msg);
+      } else if (msg.loai === 'CAP_NHAT_PHONG' && msg.phong) {
+        if (!thongTinPhong) {
+          apDungCauHinhPhongVaoBanCo(msg.phong);
+        }
+      } else if (msg.loai === 'XAC_NHAN_DONG_BO') {
+        if (typeof msg.seq === 'number' && msg.seq > lastAppliedSeq) {
+          lastAppliedSeq = msg.seq;
+          pendingOutgoingSync = null;
+        }
       } else if (msg.loai === 'NGUOI_CHOI_THOAT_TRAN') {
-        if (typeof msg.viTriGhe === 'number') {
-          game.forfeitPlayer(msg.viTriGhe, { reason: 'Mất tiền cọc và toàn bộ tài sản' });
-          const firstHuman = game.players.find(pl => !pl.isBankrupt && !pl.isBot && pl.maTaiKhoan);
-          if (firstHuman && tkHienTai && firstHuman.maTaiKhoan === tkHienTai.maTaiKhoan) {
-            laNguoiDieuPhoiBot = true;
+        const seatIdx = typeof msg.viTriGhe === 'number' ? msg.viTriGhe : null;
+        const exitedPlayer = seatIdx !== null ? game.players[seatIdx] : null;
+        if (exitedPlayer && !exitedPlayer.isBankrupt) {
+          game.showToast(`🚪 ${exitedPlayer.name} ĐÃ THOÁT TRẬN`, 'Mất tiền cọc và toàn bộ tiền, nhà đất');
+        }
+        if (msg.trangThaiDongBo) {
+          apDungTrangThaiTuMayChu(msg.trangThaiDongBo);
+          const alivePlayers = game.players.filter(pl => !pl.isBankrupt);
+          if (alivePlayers.length === 1 && !game.isGameOver) {
+            setTimeout(() => {
+              game.triggerVictory(alivePlayers[0], {
+                tag: 'QUÁN QUÂN TỶ PHÚ',
+                title: 'QUÁN QUÂN TỶ PHÚ!',
+                subtitle: `${alivePlayers[0].name} là tỷ phú duy nhất còn trụ vững trên bàn cờ!`,
+                showLandmarks: false
+              });
+            }, 700);
           }
+        } else if (seatIdx !== null) {
+          game.forfeitPlayer(seatIdx, { reason: 'Mất tiền cọc và toàn bộ tài sản', silent: true, skipTurnAdvance: true });
+          capNhatQuyenDieuPhoiBot();
           kiemTraKhoaNutVaKichHoatBot();
         }
       } else if (msg.loai === 'DONG_BO_DI_CHUYEN') {
         if (game.isGameOver || typeof msg.viTriGhe !== 'number') return;
         const p = game.players[msg.viTriGhe];
         if (!p || p.isBankrupt) return;
-        if (game.isRolling || game.isMoving) return;
+        if (dangChayHoatAnhTuXa || game.isRolling || game.isMoving) {
+          ketThucHoatAnhTuXa(true);
+        }
 
         dangChayHoatAnhTuXa = true;
         if (remoteAnimTimer) clearTimeout(remoteAnimTimer);
-        remoteAnimTimer = setTimeout(ketThucHoatAnhTuXa, 5000);
+        remoteAnimTimer = setTimeout(() => ketThucHoatAnhTuXa(true), 7500);
 
         if (typeof msg.fromTile === 'number' && p.currentTileIndex !== msg.fromTile) {
           p.currentTileIndex = msg.fromTile;
@@ -5458,11 +5939,16 @@ window.addEventListener('DOMContentLoaded', async () => {
           const m = game.tileMeshes[msg.fromTile];
           if (c && p.group) {
             const tileTop = m ? m.position.y + 0.375 : 0.75;
+            p.group.scale.set(1, 1, 1);
             p.group.position.set(c.x + p.offset.x, tileTop, c.z + p.offset.z);
-            if (p.shadow) p.shadow.position.set(c.x + p.offset.x, tileTop + 0.01, c.z + p.offset.z);
+            if (p.shadow) {
+              p.shadow.scale.set(1, 1, 1);
+              p.shadow.position.set(c.x + p.offset.x, tileTop + 0.01, c.z + p.offset.z);
+            }
           }
         }
 
+        if (typeof msg.inJail === 'boolean') p.inJail = msg.inJail;
         const d1 = Number(msg.d1) || 1;
         const d2 = Number(msg.d2) || 1;
         gocAnimateDiceThrow(() => {
@@ -5473,7 +5959,7 @@ window.addEventListener('DOMContentLoaded', async () => {
           game.hopPlayerSteps(d1 + d2, {
             playerOverride: p,
             visualOnly: true,
-            onDone: ketThucHoatAnhTuXa
+            onDone: () => ketThucHoatAnhTuXa(false)
           });
         }, [d1, d2]);
       } else if ((msg.loai === 'SU_KIEN_BAN_CO' || msg.loai === 'DONG_BO_VAN_CHOI') && msg.trangThaiDongBo) {

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../giao_dien_trang_tri/ban_co.css?v=4">
+  <link rel="stylesheet" href="../giao_dien_trang_tri/ban_co.css?v=6">
 </head>
 <body>
   <!-- 3D WebGL Canvas Layer -->
@@ -127,7 +127,15 @@
     <!-- Thanh điều khiển phòng & Trò chuyện nhanh phía dưới giữa màn hình -->
     <div id="ban-co-room-bar" class="ban-co-room-bar">
       <span id="ban-co-room-label" class="ban-co-room-code">🎲 Bàn cờ</span>
-      <button type="button" id="btn-ban-co-chat" class="ban-co-mini-btn">💬 Chat</button>
+      <button type="button" id="btn-ban-co-chat" class="ban-co-mini-btn icon-only" title="Chat" aria-label="Chat">
+        <svg class="ctp-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.3 16A8.5 8.5 0 1 1 7.2 18.2L3.5 20.5Z"/></svg>
+      </button>
+      <button type="button" id="btn-ban-co-mic" class="ban-co-mini-btn icon-only mic" title="Bật Mic" aria-label="Bật Mic" aria-pressed="false">
+        <svg class="ctp-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5V6a3 3 0 0 1 6 0v5.5M9 10.5V11a3 3 0 0 0 4.5 2.6M5.5 11a6.5 6.5 0 0 0 10.6 5M18.4 12.2c.1-.4.1-.8.1-1.2M12 17.5V21M8.5 21h7M3.5 3.5l17 17"/></svg>
+      </button>
+      <button type="button" id="btn-ban-co-speaker" class="ban-co-mini-btn icon-only speaker" title="Tắt loa" aria-label="Tắt loa" aria-pressed="true">
+        <svg class="ctp-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
       <button type="button" id="btn-ban-co-exit" class="ban-co-mini-btn exit">🏠 Sảnh</button>
     </div>
 
@@ -281,7 +289,7 @@
       });
     })();
   </script>
-  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
-  <script src="../xu_ly_giao_dien/ban_co.js?v=4"></script>
+  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js?v=7"></script>
+  <script src="../xu_ly_giao_dien/ban_co.js?v=9"></script>
 </body>
 </html>
