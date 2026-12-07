@@ -1246,8 +1246,7 @@ body.home-page::before {
 
 .tab-right {
   background: var(--ctp-cream-2);
-  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
-  padding-left: 16px;
+  border-left: 1.5px solid #dfd1bd;
 }
 
 .tab-right:hover {
@@ -1256,14 +1255,10 @@ body.home-page::before {
 
 #private-room-card.is-panel-open[data-mode="join"] .tab-right {
   background: var(--ar-paper);
-  clip-path: none;
-  padding-left: 10px;
 }
 
 #private-room-card.is-panel-open[data-mode="join"] .tab-left {
   background: var(--ctp-cream-2);
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
-  padding-right: 16px;
 }
 
 #private-room-card.is-panel-open[data-mode="join"] .tab-left:hover {
@@ -1276,8 +1271,6 @@ body.home-page::before {
 
 #private-room-card.is-panel-open[data-mode="create"] .tab-right {
   background: var(--ctp-cream-2);
-  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
-  padding-left: 16px;
 }
 
 #private-room-card.is-panel-open[data-mode="create"] .tab-right:hover {
