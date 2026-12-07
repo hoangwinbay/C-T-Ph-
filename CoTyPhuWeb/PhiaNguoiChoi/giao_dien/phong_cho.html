@@ -3,58 +3,121 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Phòng Đơn (Tối đa 4) - Cờ Tỷ Phú</title>
-  <link rel="stylesheet" href="../giao_dien_trang_tri/phong_cho.css">
+  <title>Phòng Riêng - Cờ Tỷ Phú</title>
+  <link rel="stylesheet" href="../giao_dien_trang_tri/phong_cho.css?v=7">
 </head>
-<body>
-  <div class="ctp-app-shell">
-    <div id="thanh-dieu-huong"></div>
+<body class="room-lobby-page">
+  <div class="lobby-shell">
+    <header class="lobby-topbar">
+      <div class="lobby-top-left">
+        <button id="btn-back-home" class="circle-icon-btn btn-home-circle" type="button" title="Về trang chủ">🏠</button>
 
-    <main class="room-stage">
-      <div class="wooden-board single-board">
-        <div class="ring-pair left-rings">
-          <span class="ring"></span>
-          <span class="ring"></span>
-        </div>
-        <div class="ring-pair right-rings">
-          <span class="ring"></span>
-          <span class="ring"></span>
-        </div>
-
-        <div class="ribbon-header">Phòng đơn (tối đa 4)</div>
-
-        <div class="invite-panel">
-          <div class="invite-group">
-            <span class="invite-label">Mã phòng:</span>
-            <strong id="room-code-text" class="room-code">...</strong>
-            <button id="btn-new-code" class="mini-btn" type="button" title="Tạo mã phòng mới">Tạo mã mới</button>
-          </div>
-
-          <div class="invite-group link-group">
-            <input id="room-link-input" class="link-input" type="text" readonly>
-            <button id="btn-copy-link" class="mini-btn btn-copy" type="button">Copy Link</button>
+        <div class="lobby-profile-card">
+          <img id="nav-avatar-img" src="../hinh_anh/quan_co/p1_soi_xam_frame1.png" alt="Avatar" class="lobby-profile-ava">
+          <div class="lobby-profile-meta">
+            <div class="lobby-profile-head">
+              <span id="nav-ho-ten" class="lobby-profile-name">Người chơi</span>
+            </div>
+            <a href="vi_xu.html" class="lobby-profile-xu" title="Mở Ví Xu">
+              <span id="nav-so-du-xu">0</span>
+              <img src="../hinh_anh/giao_dien/dong_xu.svg" alt="Xu" class="lobby-xu-icon">
+            </a>
           </div>
         </div>
-
-        <div class="join-panel">
-          <input id="join-code-input" class="join-input" type="text" maxlength="14" placeholder="Nhập mã phòng (vd: VN8492)...">
-          <button id="btn-join-room" class="mini-btn btn-join" type="button">Tham gia phòng</button>
-          <button id="btn-add-bot" class="mini-btn btn-bot" type="button">+ Thêm Bot</button>
-        </div>
-
-        <div id="players-grid" class="players-grid"></div>
-
-        <p id="room-status-note" class="room-note">Đang khởi tạo phòng...</p>
       </div>
 
-      <div class="bottom-actions">
-        <button id="btn-start-match" class="pill-btn btn-gold" type="button">Bắt đầu</button>
-        <button id="btn-back-home" class="pill-btn btn-brown" type="button">Quay lại</button>
+      <div id="lobby-title-ribbon" class="lobby-title-ribbon">PHÒNG RIÊNG</div>
+
+      <div class="lobby-top-right">
+        <button id="btn-leave-room" class="circle-icon-btn btn-close-circle" type="button" title="Rời phòng">✕</button>
       </div>
+    </header>
+
+    <section class="room-bar" aria-label="Thông tin phòng">
+      <div id="room-code-bar" class="room-code-bar">
+        <span class="room-code-label">MÃ PHÒNG</span>
+        <button id="btn-toggle-code" class="room-bar-icon-btn" type="button" title="Ẩn / Hiện mã phòng">👁</button>
+        <strong id="room-code-text" class="room-code-value">...</strong>
+        <button id="btn-copy-code" class="room-bar-icon-btn" type="button" title="Sao chép mã phòng">📋</button>
+      </div>
+
+      <div id="matchmaking-bar" class="matchmaking-bar" hidden>
+        <span class="matchmaking-dot" aria-hidden="true"></span>
+        <span id="matchmaking-text" class="matchmaking-text">Đang chiêu mộ người chơi...</span>
+      </div>
+
+      <div class="room-bar-actions">
+        <button id="btn-quick-settings" class="room-action-pill" type="button" hidden>⚙️ Thiết lập nhanh</button>
+        <button id="btn-add-bot" class="room-action-pill" type="button" hidden>+ Thêm Bot</button>
+      </div>
+    </section>
+
+    <main class="lobby-main">
+      <section id="players-grid" class="players-grid" aria-label="Danh sách người chơi"></section>
     </main>
+
+    <footer class="lobby-footer">
+      <div class="lobby-footer-actions">
+        <button id="btn-ready-toggle" class="lobby-ready-btn" type="button">SẴN SÀNG</button>
+        <button id="btn-start-match" class="lobby-play-btn" type="button" disabled hidden>BẮT ĐẦU</button>
+      </div>
+      <p id="room-status-note" class="room-note">Đang khởi tạo phòng...</p>
+    </footer>
   </div>
 
+  <div id="quick-settings-modal" class="qs-overlay" hidden>
+    <div class="qs-card" role="dialog" aria-modal="true" aria-label="Thiết lập nhanh phòng">
+      <div class="qs-head">
+        <span>⚙️ THIẾT LẬP NHANH</span>
+        <button id="btn-qs-close" class="qs-close-btn" type="button" title="Đóng">✕</button>
+      </div>
+      <div class="qs-body">
+        <div class="qs-group">
+          <span class="qs-label">Vốn khởi điểm</span>
+          <div class="qs-chips">
+            <button type="button" class="qs-chip" data-qs-von="10000">10 Tỷ</button>
+            <button type="button" class="qs-chip active" data-qs-von="15000">15 Tỷ</button>
+            <button type="button" class="qs-chip" data-qs-von="20000">20 Tỷ</button>
+            <button type="button" class="qs-chip" data-qs-von="30000">30 Tỷ</button>
+          </div>
+        </div>
+        <div class="qs-group">
+          <span class="qs-label">Mức cược Xu</span>
+          <div class="qs-chips">
+            <button type="button" class="qs-chip active" data-qs-cuoc="0">0 Xu</button>
+            <button type="button" class="qs-chip" data-qs-cuoc="1000">1K Xu</button>
+            <button type="button" class="qs-chip" data-qs-cuoc="5000">5K Xu</button>
+            <button type="button" class="qs-chip" data-qs-cuoc="10000">10K Xu</button>
+          </div>
+        </div>
+        <div class="qs-group">
+          <span class="qs-label">Thời gian chơi</span>
+          <div class="qs-chips">
+            <button type="button" class="qs-chip" data-qs-match="10">10 phút</button>
+            <button type="button" class="qs-chip" data-qs-match="15">15 phút</button>
+            <button type="button" class="qs-chip active" data-qs-match="20">20 phút</button>
+            <button type="button" class="qs-chip" data-qs-match="30">30 phút</button>
+          </div>
+        </div>
+        <div class="qs-group">
+          <span class="qs-label">Thời gian mỗi lượt</span>
+          <div class="qs-chips">
+            <button type="button" class="qs-chip" data-qs-turn="10">10 giây</button>
+            <button type="button" class="qs-chip active" data-qs-turn="15">15 giây</button>
+            <button type="button" class="qs-chip" data-qs-turn="20">20 giây</button>
+            <button type="button" class="qs-chip" data-qs-turn="30">30 giây</button>
+          </div>
+        </div>
+        <div class="qs-actions">
+          <button id="btn-qs-save" class="lobby-play-btn" type="button">LƯU THIẾT LẬP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="btn-invite-friend" class="room-invite-fab" type="button" title="Mời bạn bè vào phòng">👥 Thêm bạn</button>
+
   <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
-  <script src="../xu_ly_giao_dien/phong_cho.js"></script>
+  <script src="../xu_ly_giao_dien/phong_cho.js?v=7"></script>
 </body>
 </html>

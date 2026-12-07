@@ -3,39 +3,7 @@
 // =====================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-  const { NHAN_VAT, goiApi, luuTaiKhoanHienTai, hienThongBao } = window.KetNoiMayChu;
-
-  // Khởi tạo bộ chọn nhân vật trên trang Đăng Ký (nếu có)
-  let nhanVatChon = 0;
-  const charGrid = document.getElementById('char-picker-grid');
-  if (charGrid) {
-    charGrid.innerHTML = NHAN_VAT.map((nv, idx) => `
-      <div class="char-pick-item ${idx === 0 ? 'selected' : ''}" data-nv="${idx}">
-        <img src="${nv.anh}" alt="${nv.ten}">
-        <span>${nv.ten}</span>
-      </div>
-    `).join('');
-
-    charGrid.querySelectorAll('.char-pick-item').forEach(el => {
-      el.addEventListener('click', () => {
-        nhanVatChon = parseInt(el.getAttribute('data-nv'), 10) || 0;
-        charGrid.querySelectorAll('.char-pick-item').forEach(x => x.classList.remove('selected'));
-        el.classList.add('selected');
-      });
-    });
-  }
-
-  // Nút đăng nhập nhanh tài khoản mẫu để test nhiều tab
-  document.querySelectorAll('[data-demo-user]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const u = btn.getAttribute('data-demo-user');
-      const inpUser = document.getElementById('ten-dang-nhap');
-      const inpPass = document.getElementById('mat-khau');
-      if (inpUser) inpUser.value = u;
-      if (inpPass) inpPass.value = '123456';
-      await thucHienDangNhap(u, '123456');
-    });
-  });
+  const { goiApi, luuTaiKhoanHienTai, hienThongBao } = window.KetNoiMayChu;
 
   function layDichSauDangNhap() {
     const next = new URLSearchParams(window.location.search).get('next') || '';
@@ -93,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const tk = await goiApi('/api/tai-khoan/dang-ky', {
           method: 'POST',
-          body: { tenDangNhap, matKhau, hoTen, email, nhanVat: nhanVatChon }
+          body: { tenDangNhap, matKhau, hoTen, email, nhanVat: 0 }
         });
         luuTaiKhoanHienTai(tk);
         hienThongBao('🎁 ĐĂNG KÝ THÀNH CÔNG', 'Bạn nhận được +25,000 Xu quà tân thủ!', 'success');

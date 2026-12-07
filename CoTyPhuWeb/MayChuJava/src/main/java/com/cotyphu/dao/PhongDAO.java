@@ -191,7 +191,7 @@ public class PhongDAO {
             ps.setBoolean(4, laBot);
             ps.setInt(5, gheChon);
             ps.setInt(6, nvChon);
-            ps.setBoolean(7, true);
+            ps.setBoolean(7, laBot);
             ps.setInt(8, vonKhoiDiem);
             return ps;
         });
@@ -243,5 +243,14 @@ public class PhongDAO {
 
     public void capNhatTrangThaiPhong(int maPhong, String trangThai) {
         jdbc.update("UPDATE PhongChoi SET trang_thai = ? WHERE ma_phong = ?", trangThai, maPhong);
+    }
+
+    public void capNhatCauHinhPhong(int maPhong, long mucCuocXu, int vonKhoiDiem, int thoiGianPhut) {
+        long cuoc = Math.max(0L, mucCuocXu);
+        int von = Math.max(5000, Math.min(50000, vonKhoiDiem));
+        int phut = Math.max(5, Math.min(60, thoiGianPhut));
+        jdbc.update("UPDATE PhongChoi SET muc_cuoc_xu = ?, von_khoi_diem = ?, thoi_gian_tran_phut = ? WHERE ma_phong = ?",
+                cuoc, von, phut, maPhong);
+        jdbc.update("UPDATE NguoiChoi SET tien_mat = ? WHERE ma_phong = ?", von, maPhong);
     }
 }

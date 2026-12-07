@@ -4814,8 +4814,20 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    game.matchTimeLeftSec = (phong.thoiGianTranPhut || 20) * 60;
+    let localCfg = null;
+    try {
+      const rawCfg = phong.maCode ? localStorage.getItem(`cotyphu_cfg_${phong.maCode}`) : null;
+      if (rawCfg) localCfg = JSON.parse(rawCfg);
+    } catch (_) {}
+
+    const vonKhoiDiemApDung = (localCfg && Number(localCfg.vonKhoiDiem)) || phong.vonKhoiDiem || 15000;
+    const thoiGianTranPhutApDung = (localCfg && Number(localCfg.thoiGianTranPhut)) || phong.thoiGianTranPhut || 20;
+    const thoiGianLuotGiayApDung = (localCfg && Number(localCfg.thoiGianLuotGiay)) || 15;
+
+    game.matchTimeLeftSec = thoiGianTranPhutApDung * 60;
+    game.turnDurationSec = thoiGianLuotGiayApDung;
     game.startMatchTimer();
+    game.resetTurnTimer(game.turnDurationSec);
 
     for (let idx = 0; idx < 4; idx++) {
       const nc = dsNguoi.find(x => x.viTriGhe === idx);
@@ -4839,7 +4851,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       p.color = nvMeta.mau;
       p.isBot = !!nc.laBot;
       p.maTaiKhoan = nc.maTaiKhoan || null;
-      p.money = phong.vonKhoiDiem || 15000;
+      p.money = vonKhoiDiemApDung;
       p.netWorth = p.money;
 
       // Đồng bộ hình ảnh nhân vật đã chọn lên quân cờ 3D và thẻ HUD
@@ -4880,6 +4892,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       currentPlayerIndex: game.currentPlayerIndex,
       totalTurnsPlayed: game.totalTurnsPlayed,
       matchTimeLeftSec: game.matchTimeLeftSec,
+      turnDurationSec: game.turnDurationSec,
       tileOwnership: game.tileOwnership,
       tileFestivalMult: game.tileFestivalMult,
       tileShield: game.tileShield,
@@ -4919,6 +4932,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (typeof snap.currentPlayerIndex === 'number') game.currentPlayerIndex = snap.currentPlayerIndex;
       if (typeof snap.totalTurnsPlayed === 'number') game.totalTurnsPlayed = snap.totalTurnsPlayed;
       if (typeof snap.matchTimeLeftSec === 'number') game.matchTimeLeftSec = snap.matchTimeLeftSec;
+      if (typeof snap.turnDurationSec === 'number') game.turnDurationSec = snap.turnDurationSec;
       if (Array.isArray(snap.tileFestivalMult)) game.tileFestivalMult = snap.tileFestivalMult;
       if (Array.isArray(snap.tileShield)) game.tileShield = snap.tileShield;
       if (Array.isArray(snap.tileBlackoutTurns)) game.tileBlackoutTurns = snap.tileBlackoutTurns;

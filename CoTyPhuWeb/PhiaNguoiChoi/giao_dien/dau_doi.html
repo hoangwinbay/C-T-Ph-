@@ -4,110 +4,118 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Đấu Đội 2v2 - Cờ Tỷ Phú</title>
-  <link rel="stylesheet" href="../giao_dien_trang_tri/phong_cho.css">
-  <link rel="stylesheet" href="../giao_dien_trang_tri/dau_doi.css">
+  <link rel="stylesheet" href="../giao_dien_trang_tri/phong_cho.css?v=7">
+  <link rel="stylesheet" href="../giao_dien_trang_tri/dau_doi.css?v=7">
 </head>
-<body>
-  <div class="ctp-app-shell">
-    <div id="thanh-dieu-huong"></div>
+<body class="room-lobby-page">
+  <div class="lobby-shell">
+    <header class="lobby-topbar">
+      <div class="lobby-top-left">
+        <button id="btn-back-home" class="circle-icon-btn btn-home-circle" type="button" title="Về trang chủ">🏠</button>
 
-    <main class="team-stage">
-      <div class="wooden-board">
-        <div class="ring-pair left-rings">
-          <span class="ring"></span>
-          <span class="ring"></span>
-        </div>
-        <div class="ring-pair right-rings">
-          <span class="ring"></span>
-          <span class="ring"></span>
-        </div>
-
-        <div class="ribbon-header">Đấu Đội 2v2</div>
-
-        <button id="btn-toggle-ai" class="ai-badge active" type="button" title="Tự động thêm Bot cho ghế trống khi bắt đầu">
-          <span class="ai-hex">⬣</span> AI
-        </button>
-
-        <div class="invite-panel">
-          <div class="invite-group">
-            <span class="invite-label">Mã phòng:</span>
-            <strong id="room-code-text" class="room-code">...</strong>
-            <button id="btn-new-code" class="mini-btn" type="button" title="Tạo mã phòng mới">Tạo mã mới</button>
-          </div>
-
-          <div class="invite-group link-group">
-            <input id="room-link-input" class="link-input" type="text" readonly>
-            <button id="btn-copy-link" class="mini-btn btn-copy" type="button">Copy Link</button>
-          </div>
-        </div>
-
-        <div class="join-panel">
-          <input id="join-code-input" class="join-input" type="text" maxlength="14" placeholder="Nhập mã phòng 2v2 (vd: VN8492)...">
-          <button id="btn-join-room" class="mini-btn btn-join" type="button">Tham gia phòng</button>
-          <button id="btn-add-bot" class="mini-btn btn-bot" type="button">+ Thêm Bot</button>
-        </div>
-
-        <div class="team-matchup">
-          <div class="team-side">
-            <div class="team-slots">
-              <div class="player-slot slot-red" data-player="1" title="Bấm để đổi nhân vật Player 1">
-                <span class="slot-num">1</span>
-                <div class="avatar-frame">
-                  <img id="avatar-1" src="../hinh_anh/nhan_vat/char4.png" alt="Player 1">
-                </div>
-                <span id="char-name-1" class="slot-char-name">Sói Xám</span>
-                <span class="slot-label">Player</span>
-              </div>
-
-              <div class="player-slot slot-red" data-player="3">
-                <span class="slot-num">3</span>
-                <div class="avatar-frame">
-                  <img id="avatar-3" src="../hinh_anh/nhan_vat/char2.png" alt="Player 3">
-                </div>
-                <span id="char-name-3" class="slot-char-name">Cún Váy Xanh</span>
-                <span class="slot-label">AI</span>
-              </div>
+        <div class="lobby-profile-card">
+          <img id="nav-avatar-img" src="../hinh_anh/quan_co/p1_soi_xam_frame1.png" alt="Avatar" class="lobby-profile-ava">
+          <div class="lobby-profile-meta">
+            <div class="lobby-profile-head">
+              <span id="nav-ho-ten" class="lobby-profile-name">Người chơi</span>
             </div>
-            <div class="team-bar bar-red"></div>
-          </div>
-
-          <div class="vs-badge">VS</div>
-
-          <div class="team-side">
-            <div class="team-slots">
-              <div class="player-slot slot-blue" data-player="2">
-                <span class="slot-num">2</span>
-                <div class="avatar-frame">
-                  <img id="avatar-2" src="../hinh_anh/nhan_vat/char3.png" alt="Player 2">
-                </div>
-                <span id="char-name-2" class="slot-char-name">Mèo Lái Tàu</span>
-                <span class="slot-label">AI</span>
-              </div>
-
-              <div class="player-slot slot-blue" data-player="4">
-                <span class="slot-num">4</span>
-                <div class="avatar-frame">
-                  <img id="avatar-4" src="../hinh_anh/nhan_vat/char1.png" alt="Player 4">
-                </div>
-                <span id="char-name-4" class="slot-char-name">Chó Becgie</span>
-                <span class="slot-label">AI</span>
-              </div>
-            </div>
-            <div class="team-bar bar-blue"></div>
+            <a href="vi_xu.html" class="lobby-profile-xu" title="Mở Ví Xu">
+              <span id="nav-so-du-xu">0</span>
+              <img src="../hinh_anh/giao_dien/dong_xu.svg" alt="Xu" class="lobby-xu-icon">
+            </a>
           </div>
         </div>
-
-        <p id="room-status-note" class="room-note">Đang khởi tạo phòng 2v2...</p>
       </div>
 
-      <div class="bottom-actions">
-        <button id="btn-get-start" class="pill-btn btn-gold" type="button">🎲 Bắt đầu</button>
-        <button id="btn-exit" class="pill-btn btn-brown" type="button">Quay lại</button>
+      <div class="lobby-title-ribbon">ĐẤU ĐỘI 2V2</div>
+
+      <div class="lobby-top-right">
+        <button id="btn-leave-room" class="circle-icon-btn btn-close-circle" type="button" title="Rời phòng">✕</button>
       </div>
+    </header>
+
+    <section class="room-bar" aria-label="Ghép đội 2v2">
+      <div id="matchmaking-bar" class="matchmaking-bar">
+        <span class="matchmaking-dot" aria-hidden="true"></span>
+        <span id="matchmaking-text" class="matchmaking-text">Đang chiêu mộ người chơi 2v2...</span>
+      </div>
+
+      <div class="room-bar-actions">
+        <button id="btn-quick-settings" class="room-action-pill" type="button" hidden>⚙️ Thiết lập nhanh</button>
+        <button id="btn-add-bot" class="room-action-pill" type="button" hidden>+ Thêm Bot</button>
+      </div>
+    </section>
+
+    <main class="lobby-main">
+      <section class="team-lobby-grid" aria-label="Đội hình 2v2">
+        <div id="team-red-grid" class="team-cards-pair"></div>
+        <div class="team-vs-pill" aria-hidden="true">VS</div>
+        <div id="team-blue-grid" class="team-cards-pair"></div>
+      </section>
     </main>
+
+    <footer class="lobby-footer">
+      <div class="lobby-footer-actions">
+        <button id="btn-ready-toggle" class="lobby-ready-btn" type="button">SẴN SÀNG</button>
+        <button id="btn-get-start" class="lobby-play-btn" type="button" disabled hidden>BẮT ĐẦU</button>
+      </div>
+      <p id="room-status-note" class="room-note">Đang chiêu mộ người chơi 2v2...</p>
+    </footer>
   </div>
 
+  <div id="quick-settings-modal" class="qs-overlay" hidden>
+    <div class="qs-card" role="dialog" aria-modal="true" aria-label="Thiết lập nhanh phòng">
+      <div class="qs-head">
+        <span>⚙️ THIẾT LẬP NHANH</span>
+        <button id="btn-qs-close" class="qs-close-btn" type="button" title="Đóng">✕</button>
+      </div>
+      <div class="qs-body">
+        <div class="qs-group">
+          <span class="qs-label">Vốn khởi điểm</span>
+          <div class="qs-chips">
+            <button type="button" class="qs-chip" data-qs-von="10000">10 Tỷ</button>
+            <button type="button" class="qs-chip active" data-qs-von="15000">15 Tỷ</button>
+            <button type="button" class="qs-chip" data-qs-von="20000">20 Tỷ</button>
+            <button type="button" class="qs-chip" data-qs-von="30000">30 Tỷ</button>
+          </div>
+        </div>
+        <div class="qs-group">
+          <span class="qs-label">Mức cược Xu</span>
+          <div class="qs-chips">
+            <button type="button" class="qs-chip active" data-qs-cuoc="0">0 Xu</button>
+            <button type="button" class="qs-chip" data-qs-cuoc="1000">1K Xu</button>
+            <button type="button" class="qs-chip" data-qs-cuoc="5000">5K Xu</button>
+            <button type="button" class="qs-chip" data-qs-cuoc="10000">10K Xu</button>
+          </div>
+        </div>
+        <div class="qs-group">
+          <span class="qs-label">Thời gian chơi</span>
+          <div class="qs-chips">
+            <button type="button" class="qs-chip" data-qs-match="10">10 phút</button>
+            <button type="button" class="qs-chip" data-qs-match="15">15 phút</button>
+            <button type="button" class="qs-chip active" data-qs-match="20">20 phút</button>
+            <button type="button" class="qs-chip" data-qs-match="30">30 phút</button>
+          </div>
+        </div>
+        <div class="qs-group">
+          <span class="qs-label">Thời gian mỗi lượt</span>
+          <div class="qs-chips">
+            <button type="button" class="qs-chip" data-qs-turn="10">10 giây</button>
+            <button type="button" class="qs-chip active" data-qs-turn="15">15 giây</button>
+            <button type="button" class="qs-chip" data-qs-turn="20">20 giây</button>
+            <button type="button" class="qs-chip" data-qs-turn="30">30 giây</button>
+          </div>
+        </div>
+        <div class="qs-actions">
+          <button id="btn-qs-save" class="lobby-play-btn" type="button">LƯU THIẾT LẬP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="btn-invite-friend" class="room-invite-fab" type="button" title="Mời bạn bè vào phòng">👥 Thêm bạn</button>
+
   <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
-  <script src="../xu_ly_giao_dien/dau_doi.js"></script>
+  <script src="../xu_ly_giao_dien/dau_doi.js?v=7"></script>
 </body>
 </html>

@@ -180,4 +180,30 @@ public class PhongController {
         phongDAO.timTheoMaCode(maCode).ifPresent(xuLyWebSocket::phatCapNhatPhong);
         return ResponseEntity.ok(Map.of("thanhCong", true));
     }
+
+    @PostMapping("/{maCode}/cau-hinh")
+    public ResponseEntity<?> capNhatCauHinh(@PathVariable String maCode, @RequestBody Map<String, Object> body) {
+        Optional<PhongChoi> opt = phongDAO.timTheoMaCode(maCode);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("loi", "Không tìm thấy phòng"));
+        }
+        PhongChoi phong = opt.get();
+        if (!"CHO".equalsIgnoreCase(phong.getTrangThai())) {
+            return ResponseEntity.badRequest().body(Map.of("loi", "Chỉ có thể chỉnh thiết lập khi phòng đang chờ!"));
+        }
+
+        Integer maTaiKhoan = body.get("maTaiKhoan") instanceof Number n ? n.intValue() : null;
+        if (phong.getMaChuPhong() != null && !phong.getMaChuPhong().equals(maTaiKhoan)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("loi", "Chỉ chủ phòng mới có thể chỉnh thiết lập!"));
+        }
+
+        long mucCuocXu = body.get("mucCuocXu") instanceof Number n ? n.longValue() : phong.getMucCuocXu();
+        int vonKhoiDiem = body.get("vonKhoiDiem") instanceof Number n ? n.intValue() : phong.getVonKhoiDiem();
+        int thoiGianPhut = body.get("thoiGianTranPhut") instanceof Number n ? n.intValue() : phong.getThoiGianTranPhut();
+
+        phongDAO.capNhatCauHinhPhong(phong.getMaPhong(), mucCuocXu, vonKhoiDiem, thoiGianPhut);
+        PhongChoi capNhat = phongDAO.timTheoMaCode(maCode).orElseThrow();
+        xuLyWebSocket.phatCapNhatPhong(capNhat);
+        return ResponseEntity.ok(XuLyWebSocket.anMatKhauPhong(capNhat));
+    }
 }

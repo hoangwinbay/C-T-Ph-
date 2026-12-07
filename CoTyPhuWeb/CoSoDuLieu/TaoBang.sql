@@ -7,6 +7,8 @@
 USE CoTyPhuDB;
 GO
 
+IF OBJECT_ID(N'dbo.LoiMoiPhong', N'U') IS NOT NULL DROP TABLE dbo.LoiMoiPhong;
+IF OBJECT_ID(N'dbo.BanBe', N'U') IS NOT NULL DROP TABLE dbo.BanBe;
 IF OBJECT_ID(N'dbo.LichSuChoi', N'U') IS NOT NULL DROP TABLE dbo.LichSuChoi;
 IF OBJECT_ID(N'dbo.TaiSan', N'U') IS NOT NULL DROP TABLE dbo.TaiSan;
 IF OBJECT_ID(N'dbo.VanChoi', N'U') IS NOT NULL DROP TABLE dbo.VanChoi;
@@ -138,5 +140,26 @@ CREATE TABLE dbo.LichSuChoi (
     ket_qua             NVARCHAR(20)  NOT NULL,
     ly_do               NVARCHAR(200) NULL,
     thoi_gian_ghi       DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);
+
+-- 9. Bảng Bạn Bè
+CREATE TABLE dbo.BanBe (
+    ma_ket_ban     INT IDENTITY(1,1) PRIMARY KEY,
+    ma_nguoi_gui   INT          NOT NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
+    ma_nguoi_nhan  INT          NOT NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
+    trang_thai     NVARCHAR(20) NOT NULL DEFAULT N'CHO',
+    ngay_tao       DATETIME2    NOT NULL DEFAULT SYSDATETIME()
+);
+
+-- 10. Bảng Lời Mời Vào Phòng
+CREATE TABLE dbo.LoiMoiPhong (
+    ma_loi_moi     INT IDENTITY(1,1) PRIMARY KEY,
+    ma_nguoi_moi   INT           NOT NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
+    ten_nguoi_moi  NVARCHAR(100) NOT NULL,
+    ma_nguoi_nhan  INT           NOT NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
+    ma_code        NVARCHAR(12)  NOT NULL,
+    loai_phong     NVARCHAR(20)  NOT NULL DEFAULT N'DON',
+    trang_thai     NVARCHAR(20)  NOT NULL DEFAULT N'CHO',
+    ngay_tao       DATETIME2     NOT NULL DEFAULT SYSDATETIME()
 );
 GO

@@ -11,13 +11,49 @@ document.addEventListener('DOMContentLoaded', async () => {
     dungThanhDieuHuong,
     goiApi,
     dinhDangTienBanCo,
-    hienThongBao
+    hienThongBao,
+    dangXuat
   } = window.KetNoiMayChu;
 
   if (!batBuocDangNhap()) return;
 
   const isLichSuPage = !!document.getElementById('lich-su-page-root');
   dungThanhDieuHuong(isLichSuPage ? 'lich_su_choi' : 'trang_chu');
+
+  function renderHistoryRows(rows, targetEl) {
+    if (!targetEl) return;
+    if (!rows || !rows.length) {
+      targetEl.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#6e5f50">Chưa có dữ liệu.</td></tr>`;
+      return;
+    }
+    targetEl.innerHTML = rows.map(r => {
+      const nv = NHAN_VAT[r.nhanVat] || NHAN_VAT[0];
+      const kqCls = (r.ketQua || '').toLowerCase();
+      const kqNhan = r.ketQua === 'THANG' ? 'Thắng' : (r.ketQua === 'PHA_SAN' ? 'Phá sản' : 'Thua');
+      const xuStr = r.xuThayDoi >= 0 ? `+${Number(r.xuThayDoi).toLocaleString('vi-VN')} Xu` : `${Number(r.xuThayDoi).toLocaleString('vi-VN')} Xu`;
+      const tg = r.thoiGianGhi ? new Date(r.thoiGianGhi).toLocaleString('vi-VN') : '';
+      return `
+        <tr>
+          <td><strong>#${r.hangChungCuoc}</strong></td>
+          <td>${nv.bieuTuong} ${r.tenNguoiChoi}</td>
+          <td>${r.tenPhong || '-'}</td>
+          <td>${dinhDangTienBanCo(r.taiSanCuoiTran)}</td>
+          <td class="${r.xuThayDoi >= 0 ? 'xu-pos' : 'xu-neg'}">${xuStr}</td>
+          <td><span class="badge-kq ${kqCls}">${kqNhan}</span> <small style="color:#6e5f50">${tg}</small></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function taiLichSuCaNhan(targetEl) {
+    const user = layTaiKhoanHienTai();
+    if (user && user.maTaiKhoan) {
+      const caNhan = await goiApi(`/api/lich-su/tai-khoan/${user.maTaiKhoan}`);
+      renderHistoryRows(caNhan, targetEl);
+    } else if (targetEl) {
+      targetEl.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px"><a href="dang_nhap.html">Đăng nhập</a> để xem.</td></tr>`;
+    }
+  }
 
   if (isLichSuPage) {
     await taiTrangLichSu();
@@ -27,20 +63,45 @@ document.addEventListener('DOMContentLoaded', async () => {
   const homeScreen = document.getElementById('home-screen');
   const selectScreen = document.getElementById('select-screen');
   const settingsScreen = document.getElementById('settings-screen');
+  const historyScreen = document.getElementById('history-screen');
+  const shopScreen = document.getElementById('shop-screen');
 
   const btnIndividual = document.getElementById('btn-individual');
   const btnTeam = document.getElementById('btn-team');
+  const btnRooms = document.getElementById('btn-rooms');
+  const btnOpenShop = document.getElementById('btn-open-shop');
+  const btnCloseShop = document.getElementById('btn-close-shop');
+  const shopSoDuXu = document.getElementById('shop-so-du-xu');
+  const shopCharGrid = document.getElementById('shop-char-grid');
+  const btnPrivateCreate = document.getElementById('btn-private-create');
+  const privateRoomCard = document.getElementById('private-room-card');
+  const privateRoomPanel = document.getElementById('private-room-panel');
+  const privateJoinForm = document.getElementById('private-join-form');
+  const privateCreateForm = document.getElementById('private-create-form');
+  const homeJoinCode = document.getElementById('home-join-code');
+  const homeCreatePass = document.getElementById('home-create-pass');
+  const btnHomeJoinOk = document.getElementById('btn-home-join-ok');
+  const btnHomeCreateOk = document.getElementById('btn-home-create-ok');
+  const homePlayerChips = document.querySelectorAll('[data-home-players]');
+  const homeBetChips = document.querySelectorAll('[data-home-bet]');
   const btnOpenSelect = document.getElementById('btn-open-select');
   const btnSettings = document.getElementById('btn-settings');
+  const btnTopSettings = document.getElementById('btn-top-settings');
+  const btnTopHistory = document.getElementById('btn-top-history');
   const btnConfirmChar = document.getElementById('btn-confirm-char');
   const btnExitSelect = document.getElementById('btn-exit-select');
   const btnToggleMusic = document.getElementById('btn-toggle-music');
   const btnToggleSfx = document.getElementById('btn-toggle-sfx');
   const btnCloseSettings = document.getElementById('btn-close-settings');
+  const btnSettingsLogout = document.getElementById('btn-settings-logout');
+  const btnCloseHistory = document.getElementById('btn-close-history');
+  const historyBody = document.getElementById('lich-su-ca-nhan-body');
 
   const charCards = document.querySelectorAll('.char-card');
-  const stageSpots = document.querySelectorAll('.char-spot');
   const selectedStatus = document.getElementById('selected-status');
+  const heroCharImg = document.getElementById('hero-char-img');
+  const heroCharName = document.getElementById('hero-char-name');
+  const heroCharTitle = document.getElementById('hero-char-title');
 
   const tkHienTai = layTaiKhoanHienTai();
   const savedChar = localStorage.getItem('selectedCharacterIndex');
@@ -124,16 +185,146 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function showScreen(targetScreen) {
-    [homeScreen, selectScreen, settingsScreen].forEach((screen) => {
+    [homeScreen, selectScreen, settingsScreen, historyScreen, shopScreen].forEach((screen) => {
       screen?.classList.remove('active');
     });
     targetScreen?.classList.add('active');
   }
 
-  function updateHomeStage() {
-    stageSpots.forEach((spot, idx) => {
-      spot.classList.toggle('is-chosen', idx === confirmedIndex);
+  // Thêm nhân vật mới tại đây: { id, ten, giaXu, anh, moTa, sapRaMat }
+  const SHOP_NHAN_VAT = [
+    ...NHAN_VAT.map((nv) => ({
+      id: nv.id,
+      ten: nv.ten,
+      giaXu: 0,
+      anh: nv.chanDung,
+      moTa: nv.danhHieu || 'Nhân vật mặc định',
+      sapRaMat: false
+    })),
+    { id: 4, ten: 'Nhân vật mới #1', giaXu: 15000, anh: '', moTa: 'Đang cập nhật', sapRaMat: true },
+    { id: 5, ten: 'Nhân vật mới #2', giaXu: 25000, anh: '', moTa: 'Đang cập nhật', sapRaMat: true }
+  ];
+
+  // shortcut: lưu nhân vật đã mua & trừ xu cục bộ ở localStorage, chuyển sang API backend khi thêm nhân vật thật vào DB
+  function layKhoaShopSoHuu() {
+    const tk = layTaiKhoanHienTai();
+    return `cotyphu_owned_chars_${(tk && (tk.maTaiKhoan || tk.tenDangNhap)) || 'default'}`;
+  }
+
+  function layDanhSachSoHuu() {
+    try {
+      const raw = localStorage.getItem(layKhoaShopSoHuu());
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return [0, 1, 2, 3];
+  }
+
+  function luuDanhSachSoHuu(ids) {
+    localStorage.setItem(layKhoaShopSoHuu(), JSON.stringify(Array.from(new Set(ids))));
+  }
+
+  async function muaHoacDungNhanVat(item) {
+    if (!item || item.sapRaMat) return;
+    const owned = layDanhSachSoHuu();
+    if (owned.includes(item.id)) {
+      await luuNhanVatDaChon(item.id, true);
+      renderShop();
+      return;
+    }
+
+    const user = layTaiKhoanHienTai();
+    const soDu = Number((user && user.soDuXu) || 0);
+    if (soDu < item.giaXu) {
+      hienThongBao('⚠️ KHÔNG ĐỦ XU', `Cần ${Number(item.giaXu).toLocaleString('vi-VN')} Xu để mở khóa ${item.ten}.`, 'error');
+      return;
+    }
+
+    if (user) {
+      user.soDuXu = soDu - item.giaXu;
+      luuTaiKhoanHienTai(user);
+    }
+    owned.push(item.id);
+    luuDanhSachSoHuu(owned);
+    hienThongBao('🎉 MUA THÀNH CÔNG', `Đã mở khóa ${item.ten}!`, 'success');
+    renderShop();
+  }
+
+  function renderShop() {
+    if (!shopCharGrid) return;
+    const user = layTaiKhoanHienTai();
+    const soDu = Number((user && user.soDuXu) || 0);
+    if (shopSoDuXu) shopSoDuXu.textContent = `${soDu.toLocaleString('vi-VN')} Xu`;
+
+    const owned = layDanhSachSoHuu();
+    shopCharGrid.innerHTML = '';
+
+    SHOP_NHAN_VAT.forEach((item) => {
+      const isOwned = owned.includes(item.id);
+      const isEquipped = isOwned && item.id === confirmedIndex;
+      const card = document.createElement('div');
+      card.className = `shop-item-card${isEquipped ? ' is-equipped' : ''}`;
+
+      const priceText = item.giaXu > 0 ? `${Number(item.giaXu).toLocaleString('vi-VN')} Xu` : 'Miễn phí';
+      const btnClass = item.sapRaMat ? 'is-soon' : (isEquipped ? 'is-equipped' : (isOwned ? 'is-use' : 'is-buy'));
+      const btnText = item.sapRaMat ? 'Sắp ra mắt' : (isEquipped ? 'Đang dùng' : (isOwned ? 'Dùng ngay' : `Mua · ${priceText}`));
+
+      card.innerHTML = `
+        <div class="shop-item-img-box">
+          ${item.anh
+            ? `<img src="${item.anh}" alt="${item.ten}">`
+            : `<span class="shop-placeholder-icon">?</span>`}
+        </div>
+        <div class="shop-item-name">${item.ten}</div>
+        <div class="shop-item-price">${item.sapRaMat ? `Dự kiến · ${priceText}` : priceText}</div>
+        <button type="button" class="shop-action-btn ${btnClass}" ${item.sapRaMat || isEquipped ? 'disabled' : ''}>${btnText}</button>
+      `;
+
+      const actionBtn = card.querySelector('.shop-action-btn');
+      if (actionBtn && !item.sapRaMat && !isEquipped) {
+        actionBtn.addEventListener('click', () => {
+          playClickSfx();
+          muaHoacDungNhanVat(item);
+        });
+      }
+      shopCharGrid.appendChild(card);
     });
+  }
+
+  function updateHomeStage() {
+    const nv = NHAN_VAT[confirmedIndex] || NHAN_VAT[0];
+    if (nv) {
+      if (heroCharImg) {
+        heroCharImg.src = nv.chanDung;
+        heroCharImg.alt = nv.ten;
+      }
+      if (heroCharName) heroCharName.textContent = nv.ten;
+      if (heroCharTitle) heroCharTitle.textContent = nv.danhHieu || '';
+    }
+  }
+
+  async function luuNhanVatDaChon(index, showToast = true) {
+    confirmedIndex = index;
+    localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
+    updateHomeStage();
+
+    const user = layTaiKhoanHienTai();
+    if (user && user.maTaiKhoan) {
+      try {
+        const capNhat = await goiApi(`/api/tai-khoan/${user.maTaiKhoan}/nhan-vat`, {
+          method: 'PUT',
+          body: { nhanVat: confirmedIndex }
+        });
+        luuTaiKhoanHienTai(capNhat);
+        if (showToast) {
+          hienThongBao('✅ ĐÃ LƯU NHÂN VẬT', `Nhân vật mặc định: ${NHAN_VAT[confirmedIndex].ten}`, 'success');
+        }
+      } catch (err) {
+        hienThongBao('⚠️ LỖI', err.message, 'error');
+      }
+    }
   }
 
   function updateCardSelection(index) {
@@ -173,24 +364,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   btnConfirmChar?.addEventListener('click', async () => {
     playClickSfx();
-    confirmedIndex = tempSelectedIndex;
-    localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
-    updateHomeStage();
     showScreen(homeScreen);
-
-    const user = layTaiKhoanHienTai();
-    if (user && user.maTaiKhoan) {
-      try {
-        const capNhat = await goiApi(`/api/tai-khoan/${user.maTaiKhoan}/nhan-vat`, {
-          method: 'PUT',
-          body: { nhanVat: confirmedIndex }
-        });
-        luuTaiKhoanHienTai(capNhat);
-        hienThongBao('✅ ĐÃ LƯU NHÂN VẬT', `Nhân vật mặc định: ${NHAN_VAT[confirmedIndex].ten}`, 'success');
-      } catch (err) {
-        hienThongBao('⚠️ LỖI', err.message, 'error');
-      }
-    }
+    await luuNhanVatDaChon(tempSelectedIndex, true);
   });
 
   btnExitSelect?.addEventListener('click', () => {
@@ -199,11 +374,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     showScreen(homeScreen);
   });
 
-  btnSettings?.addEventListener('click', () => {
+  const moManHinhCaiDat = () => {
     playClickSfx();
     renderAudioButtons();
     showScreen(settingsScreen);
-  });
+  };
+
+  btnSettings?.addEventListener('click', moManHinhCaiDat);
+  btnTopSettings?.addEventListener('click', moManHinhCaiDat);
 
   btnToggleMusic?.addEventListener('click', () => {
     musicEnabled = !musicEnabled;
@@ -222,57 +400,217 @@ document.addEventListener('DOMContentLoaded', async () => {
     showScreen(homeScreen);
   });
 
+  btnSettingsLogout?.addEventListener('click', () => {
+    playClickSfx();
+    dangXuat();
+  });
+
+  btnTopHistory?.addEventListener('click', async () => {
+    playClickSfx();
+    if (historyBody) {
+      historyBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#6e5f50">Đang tải...</td></tr>`;
+    }
+    showScreen(historyScreen);
+    try {
+      await taiLichSuCaNhan(historyBody);
+    } catch (err) {
+      hienThongBao('⚠️ LỖI TẢI LỊCH SỬ', err.message, 'error');
+    }
+  });
+
+  btnCloseHistory?.addEventListener('click', () => {
+    playClickSfx();
+    showScreen(homeScreen);
+  });
+
+  btnOpenShop?.addEventListener('click', () => {
+    playClickSfx();
+    renderShop();
+    showScreen(shopScreen);
+  });
+
+  btnCloseShop?.addEventListener('click', () => {
+    playClickSfx();
+    showScreen(homeScreen);
+  });
+
   btnIndividual?.addEventListener('click', () => {
     playClickSfx();
     localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
-    window.location.href = 'phong_cho.html';
+    window.location.href = 'phong_cho.html?cheDo=don';
   });
 
   btnTeam?.addEventListener('click', () => {
     playClickSfx();
     localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
-    window.location.href = 'dau_doi.html';
+    window.location.href = 'dau_doi.html?cheDo=ghep';
+  });
+
+  btnRooms?.addEventListener('click', () => {
+    playClickSfx();
+    togglePrivateMode('join');
+  });
+
+  btnPrivateCreate?.addEventListener('click', () => {
+    playClickSfx();
+    togglePrivateMode('create');
+  });
+
+  let privateMode = null;
+  let createPlayers = 4;
+  let createBet = (tkHienTai && Number(tkHienTai.soDuXu || 0) >= 1000) ? 1000 : 0;
+
+  function syncCreateChipState() {
+    homePlayerChips.forEach((chip) => {
+      const val = parseInt(chip.getAttribute('data-home-players'), 10);
+      chip.classList.toggle('active', val === createPlayers);
+    });
+    homeBetChips.forEach((chip) => {
+      const val = parseInt(chip.getAttribute('data-home-bet'), 10);
+      chip.classList.toggle('active', val === createBet);
+    });
+  }
+
+  function setPrivateMode(mode) {
+    privateMode = mode;
+    const isOpen = mode === 'create' || mode === 'join';
+    privateRoomCard?.classList.toggle('is-panel-open', isOpen);
+    if (privateRoomCard) {
+      if (isOpen) {
+        privateRoomCard.setAttribute('data-mode', mode);
+      } else {
+        privateRoomCard.removeAttribute('data-mode');
+      }
+    }
+    if (privateRoomPanel) privateRoomPanel.hidden = !isOpen;
+    if (privateJoinForm) privateJoinForm.hidden = mode !== 'join';
+    if (privateCreateForm) privateCreateForm.hidden = mode !== 'create';
+
+    if (mode === 'join') {
+      setTimeout(() => homeJoinCode?.focus(), 0);
+    } else if (mode === 'create') {
+      syncCreateChipState();
+    }
+  }
+
+  function togglePrivateMode(targetMode) {
+    setPrivateMode(privateMode === targetMode ? null : targetMode);
+  }
+
+  syncCreateChipState();
+
+  homePlayerChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      playClickSfx();
+      const val = parseInt(chip.getAttribute('data-home-players'), 10);
+      if (!Number.isNaN(val)) {
+        createPlayers = val;
+        syncCreateChipState();
+      }
+    });
+  });
+
+  homeBetChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      playClickSfx();
+      const val = parseInt(chip.getAttribute('data-home-bet'), 10);
+      if (!Number.isNaN(val)) {
+        createBet = val;
+        syncCreateChipState();
+      }
+    });
+  });
+
+  privateJoinForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    playClickSfx();
+    const code = (homeJoinCode?.value || '').trim().toUpperCase();
+    if (!code) {
+      hienThongBao('⚠️ THIẾU MÃ PHÒNG', 'Vui lòng nhập mã phòng cần vào.', 'error');
+      homeJoinCode?.focus();
+      return;
+    }
+
+    if (btnHomeJoinOk) btnHomeJoinOk.disabled = true;
+    try {
+      const p = await goiApi(`/api/phong/${encodeURIComponent(code)}`);
+      if (p.trangThai !== 'CHO') {
+        localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
+        window.location.href = `ban_co.html?phong=${encodeURIComponent(p.maCode)}`;
+        return;
+      }
+
+      let matKhauPhong = '';
+      if (p.coMatKhau) {
+        const nhap = window.prompt(`Nhập mật khẩu của phòng #${p.maCode}:`, '');
+        if (nhap === null) return;
+        matKhauPhong = nhap;
+      }
+
+      const user = layTaiKhoanHienTai();
+      await goiApi(`/api/phong/${encodeURIComponent(p.maCode)}/tham-gia`, {
+        method: 'POST',
+        body: {
+          maTaiKhoan: user ? user.maTaiKhoan : null,
+          tenHienThi: user ? user.hoTen : 'Du Khách Di Sản',
+          nhanVat: confirmedIndex,
+          matKhauPhong
+        }
+      });
+
+      localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
+      window.location.href = `phong_cho.html?phong=${encodeURIComponent(p.maCode)}`;
+    } catch (err) {
+      hienThongBao('⚠️ KHÔNG THỂ VÀO PHÒNG', err.message, 'error');
+    } finally {
+      if (btnHomeJoinOk) btnHomeJoinOk.disabled = false;
+    }
+  });
+
+  privateCreateForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    playClickSfx();
+    const user = layTaiKhoanHienTai();
+    const matKhauPhong = (homeCreatePass?.value || '').trim();
+
+    if (btnHomeCreateOk) btnHomeCreateOk.disabled = true;
+    try {
+      const phong = await goiApi('/api/phong/tao', {
+        method: 'POST',
+        body: {
+          maTaiKhoan: user ? user.maTaiKhoan : null,
+          tenHienThi: user ? user.hoTen : 'Chủ Phòng Khách',
+          tenPhong: `Phòng của ${user ? user.hoTen : 'Tỷ Phú'}`,
+          matKhauPhong: matKhauPhong || null,
+          soNguoiToiDa: createPlayers,
+          mucCuocXu: createBet,
+          vonKhoiDiem: 15000,
+          thoiGianTranPhut: 20,
+          choPhepBot: true,
+          nhanVat: confirmedIndex
+        }
+      });
+
+      localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
+      hienThongBao('🎉 ĐÃ TẠO PHÒNG', `Mã phòng của bạn: #${phong.maCode}`, 'success');
+      setTimeout(() => {
+        window.location.href = `phong_cho.html?phong=${encodeURIComponent(phong.maCode)}`;
+      }, 300);
+    } catch (err) {
+      hienThongBao('⚠️ KHÔNG THỂ TẠO PHÒNG', err.message, 'error');
+    } finally {
+      if (btnHomeCreateOk) btnHomeCreateOk.disabled = false;
+    }
   });
 
   async function taiTrangLichSu() {
-    const user = layTaiKhoanHienTai();
     const tbodyCaNhan = document.getElementById('lich-su-ca-nhan-body');
     const tbodyMayChu = document.getElementById('lich-su-may-chu-body');
 
-    const renderRows = (rows, targetEl) => {
-      if (!targetEl) return;
-      if (!rows || !rows.length) {
-        targetEl.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#6e5f50">Chưa có dữ liệu.</td></tr>`;
-        return;
-      }
-      targetEl.innerHTML = rows.map(r => {
-        const nv = NHAN_VAT[r.nhanVat] || NHAN_VAT[0];
-        const kqCls = (r.ketQua || '').toLowerCase();
-        const kqNhan = r.ketQua === 'THANG' ? 'Thắng' : (r.ketQua === 'PHA_SAN' ? 'Phá sản' : 'Thua');
-        const xuStr = r.xuThayDoi >= 0 ? `+${Number(r.xuThayDoi).toLocaleString('vi-VN')} Xu` : `${Number(r.xuThayDoi).toLocaleString('vi-VN')} Xu`;
-        const tg = r.thoiGianGhi ? new Date(r.thoiGianGhi).toLocaleString('vi-VN') : '';
-        return `
-          <tr>
-            <td><strong>#${r.hangChungCuoc}</strong></td>
-            <td>${nv.bieuTuong} ${r.tenNguoiChoi}</td>
-            <td>${r.tenPhong || '-'}</td>
-            <td>${dinhDangTienBanCo(r.taiSanCuoiTran)}</td>
-            <td class="${r.xuThayDoi >= 0 ? 'xu-pos' : 'xu-neg'}">${xuStr}</td>
-            <td><span class="badge-kq ${kqCls}">${kqNhan}</span> <small style="color:#6e5f50">${tg}</small></td>
-          </tr>
-        `;
-      }).join('');
-    };
-
     try {
-      if (user && user.maTaiKhoan) {
-        const caNhan = await goiApi(`/api/lich-su/tai-khoan/${user.maTaiKhoan}`);
-        renderRows(caNhan, tbodyCaNhan);
-      } else if (tbodyCaNhan) {
-        tbodyCaNhan.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px"><a href="dang_nhap.html">Đăng nhập</a> để xem.</td></tr>`;
-      }
+      await taiLichSuCaNhan(tbodyCaNhan);
       const ganDay = await goiApi('/api/lich-su/gan-day');
-      renderRows(ganDay, tbodyMayChu);
+      renderHistoryRows(ganDay, tbodyMayChu);
     } catch (err) {
       hienThongBao('⚠️ LỖI TẢI LỊCH SỬ', err.message, 'error');
     }

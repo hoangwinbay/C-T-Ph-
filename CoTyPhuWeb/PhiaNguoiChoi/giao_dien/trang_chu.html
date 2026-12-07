@@ -4,64 +4,224 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cờ Tỷ Phú</title>
-  <link rel="stylesheet" href="../giao_dien_trang_tri/trang_chu.css">
+  <link rel="stylesheet" href="../giao_dien_trang_tri/trang_chu.css?v=2">
 </head>
 <body class="home-page">
   <div id="thanh-dieu-huong" class="home-topbar-wrap"></div>
 
   <!-- MÀN HÌNH 1: TRANG CHỦ -->
   <div id="home-screen" class="screen active">
-    <div class="city-skyline">
-      <div class="building b1"></div>
-      <div class="building b2"></div>
-      <div class="building b3"></div>
-      <div class="building b4"></div>
-      <div class="building b5"></div>
+    <div class="lobby-stage">
+      <!-- KHU VỰC GIỮA: LOGO & NHÂN VẬT NỔI BẬT -->
+      <main class="lobby-center">
+        <div class="logo-wrapper">
+          <div class="dice dice-red">5</div>
+          <div class="dice dice-white">3</div>
+          <h1 class="game-title">
+            <span class="title-top">CỜ</span>
+            <span class="title-bottom">TỶ PHÚ</span>
+          </h1>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="hero-ribbon">
+            <span id="hero-char-name" class="hero-char-name">Sói Xám</span>
+            <div class="hero-stars" aria-hidden="true">★★★★★</div>
+          </div>
+          <p id="hero-char-title" class="hero-char-title">Chiến lược gia Phố Cổ</p>
+          <div class="hero-figure-wrap">
+            <img id="hero-char-img" src="../hinh_anh/nhan_vat/char4.png" alt="Sói Xám" class="hero-char-img">
+            <div class="hero-podium"></div>
+          </div>
+          <button id="btn-open-select" class="hero-change-btn" type="button">👤 Đổi nhân vật</button>
+        </div>
+      </main>
+
+      <!-- KHU VỰC PHẢI: 2 THẺ CHẾ ĐỘ CHƠI -->
+      <aside class="lobby-right" aria-label="Chế độ chơi">
+        <div class="rich-cards-grid">
+          <!-- Thẻ 1: Phòng Riêng -->
+          <div id="private-room-card" class="rich-card">
+            <svg class="rich-card-art" viewBox="0 0 220 175" aria-hidden="true">
+              <!-- Đế bàn cờ isometric -->
+              <polygon points="110,82 208,125 110,168 12,125" fill="#cbd5e1"/>
+              <polygon points="12,125 110,168 110,175 12,132" fill="#94a3b8"/>
+              <polygon points="208,125 110,168 110,175 208,132" fill="#64748b"/>
+              <polygon points="110,80 206,122 110,164 14,122" fill="#f8fafc"/>
+              <polygon points="110,91 180,122 110,153 40,122" fill="#a3be39"/>
+              <polygon points="110,98 164,122 110,146 56,122" fill="#91ab2d"/>
+              <!-- Bóng xúc xắc -->
+              <ellipse cx="82" cy="130" rx="28" ry="11" fill="rgba(0,0,0,0.2)"/>
+              <ellipse cx="128" cy="108" rx="26" ry="10" fill="rgba(0,0,0,0.18)"/>
+              <!-- Xúc xắc sau (phải) -->
+              <g transform="translate(96, 16) rotate(8)">
+                <polygon points="34,4 66,18 34,32 2,18" fill="#ff4081" stroke="#c2185b" stroke-width="1.5" stroke-linejoin="round"/>
+                <polygon points="2,18 34,32 34,66 2,52" fill="#e91e63" stroke="#ad1457" stroke-width="1.5" stroke-linejoin="round"/>
+                <polygon points="34,32 66,18 66,52 34,66" fill="#c2185b" stroke="#880e4f" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- Mặt trên: 6 chấm -->
+                <circle cx="24" cy="14" r="3" fill="#fff"/>
+                <circle cx="34" cy="10" r="3" fill="#fff"/>
+                <circle cx="44" cy="14" r="3" fill="#fff"/>
+                <circle cx="24" cy="22" r="3" fill="#fff"/>
+                <circle cx="34" cy="18" r="3" fill="#fff"/>
+                <circle cx="44" cy="22" r="3" fill="#fff"/>
+                <!-- Mặt phải: 3 chấm -->
+                <circle cx="44" cy="36" r="3" fill="#fff"/>
+                <circle cx="50" cy="42" r="3" fill="#fff"/>
+                <circle cx="56" cy="48" r="3" fill="#fff"/>
+              </g>
+              <!-- Xúc xắc trước (trái) -->
+              <g transform="translate(46, 54) rotate(-8)">
+                <polygon points="34,4 68,18 34,32 0,18" fill="#ff4081" stroke="#c2185b" stroke-width="1.5" stroke-linejoin="round"/>
+                <polygon points="0,18 34,32 34,68 0,54" fill="#e91e63" stroke="#ad1457" stroke-width="1.5" stroke-linejoin="round"/>
+                <polygon points="34,32 68,18 68,54 34,68" fill="#c2185b" stroke="#880e4f" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- Mặt trên: 5 chấm -->
+                <circle cx="20" cy="18" r="3.1" fill="#fff"/>
+                <circle cx="34" cy="12" r="3.1" fill="#fff"/>
+                <circle cx="48" cy="18" r="3.1" fill="#fff"/>
+                <circle cx="34" cy="18" r="3.1" fill="#fff"/>
+                <circle cx="34" cy="24" r="3.1" fill="#fff"/>
+                <!-- Mặt trái: 2 chấm -->
+                <circle cx="11" cy="34" r="3.1" fill="#fff"/>
+                <circle cx="23" cy="52" r="3.1" fill="#fff"/>
+                <!-- Mặt phải: 4 chấm -->
+                <circle cx="44" cy="36" r="3.1" fill="#fff"/>
+                <circle cx="58" cy="30" r="3.1" fill="#fff"/>
+                <circle cx="44" cy="52" r="3.1" fill="#fff"/>
+                <circle cx="58" cy="46" r="3.1" fill="#fff"/>
+              </g>
+            </svg>
+
+            <div id="private-room-panel" class="private-panel" hidden>
+              <form id="private-join-form" class="private-form" hidden>
+                <div class="private-panel-title">Nhập mã phòng</div>
+                <input id="home-join-code" class="private-input" type="text" maxlength="16" placeholder="Nhập mã phòng..." autocomplete="off">
+                <button id="btn-home-join-ok" type="submit" class="private-ok-btn">OK</button>
+              </form>
+
+              <form id="private-create-form" class="private-form" hidden>
+                <div class="private-panel-title">Tạo phòng riêng</div>
+                <div class="private-opt-row" aria-label="Số người chơi">
+                  <button type="button" class="private-opt-chip" data-home-players="2">2P</button>
+                  <button type="button" class="private-opt-chip" data-home-players="3">3P</button>
+                  <button type="button" class="private-opt-chip active" data-home-players="4">4P</button>
+                </div>
+                <div class="private-opt-row" aria-label="Mức cược">
+                  <button type="button" class="private-opt-chip" data-home-bet="0">0 Xu</button>
+                  <button type="button" class="private-opt-chip active" data-home-bet="1000">1K Xu</button>
+                  <button type="button" class="private-opt-chip" data-home-bet="5000">5K Xu</button>
+                </div>
+                <input id="home-create-pass" class="private-input private-input-sm" type="password" maxlength="20" placeholder="Mật khẩu (tùy chọn)" autocomplete="new-password">
+                <button id="btn-home-create-ok" type="submit" class="private-ok-btn">TẠO</button>
+              </form>
+            </div>
+
+            <div class="rich-ribbon ribbon-blue">PHÒNG RIÊNG</div>
+            <div class="rich-split-bar">
+              <button id="btn-private-create" type="button" class="rich-tab tab-left">TẠO PHÒNG</button>
+              <button id="btn-rooms" type="button" class="rich-tab tab-right">VÀO PHÒNG</button>
+            </div>
+          </div>
+
+          <!-- Thẻ 2: Chơi Ngay -->
+          <div class="rich-card">
+            <svg class="rich-card-art" viewBox="0 0 220 175" aria-hidden="true">
+              <defs>
+                <clipPath id="globe-clip">
+                  <circle cx="110" cy="96" r="60"/>
+                </clipPath>
+              </defs>
+              <!-- Quả địa cầu -->
+              <circle cx="110" cy="96" r="60" fill="#129ce6"/>
+              <g clip-path="url(#globe-clip)">
+                <path d="M52,72 Q75,55 96,74 Q108,88 90,104 Q72,115 62,135 L42,120 Z" fill="#8bc34a"/>
+                <path d="M118,52 Q150,48 166,76 Q172,102 152,116 Q135,124 128,104 Q120,82 118,52 Z" fill="#8bc34a"/>
+                <path d="M120,122 Q142,116 156,134 Q146,156 122,152 Z" fill="#7cb342"/>
+                <ellipse cx="92" cy="70" rx="26" ry="18" fill="rgba(255,255,255,0.14)"/>
+              </g>
+              <!-- Vòng quỹ đạo vàng -->
+              <ellipse cx="110" cy="96" rx="74" ry="26" transform="rotate(-24 110 96)" fill="none" stroke="#eab308" stroke-width="2.5"/>
+              <ellipse cx="110" cy="96" rx="70" ry="24" transform="rotate(28 110 96)" fill="none" stroke="#facc15" stroke-width="2.2"/>
+              <ellipse cx="110" cy="96" rx="68" ry="68" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="6 5"/>
+              <!-- Các điểm sáng kết nối -->
+              <circle cx="52" cy="84" r="4" fill="#fff"/>
+              <circle cx="158" cy="112" r="4" fill="#fff"/>
+              <circle cx="112" cy="54" r="3.5" fill="#fef08a"/>
+              <circle cx="44" cy="126" r="4.5" fill="#fde047"/>
+              <circle cx="172" cy="56" r="4.5" fill="#fde047"/>
+              <!-- Tên lửa nhỏ & vệt bay -->
+              <path d="M72,120 Q92,98 116,86" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+              <g transform="translate(122, 82) rotate(-28)">
+                <ellipse cx="0" cy="0" rx="13" ry="6.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+                <path d="M8,-5.5 L16,0 L8,5.5 Z" fill="#ef4444"/>
+                <polygon points="-10,-4 -15,-9 -7,-5" fill="#ef4444"/>
+                <polygon points="-10,4 -15,9 -7,5" fill="#ef4444"/>
+                <circle cx="2" cy="0" r="2.8" fill="#38bdf8"/>
+              </g>
+            </svg>
+
+            <div class="rich-online-tag">Chơi trực tuyến</div>
+            <div class="rich-ribbon ribbon-green">CHƠI NGAY</div>
+            <div class="rich-split-bar">
+              <button id="btn-individual" type="button" class="rich-tab tab-left">CHƠI ĐƠN</button>
+              <button id="btn-team" type="button" class="rich-tab tab-right">ĐẤU ĐỘI</button>
+            </div>
+          </div>
+
+          <!-- Thẻ 3: Cửa Hàng -->
+          <button type="button" id="btn-open-shop" class="rich-card rich-card-shop">
+            <svg class="rich-card-art shop-art" viewBox="0 0 240 165" aria-hidden="true">
+              <!-- Cây bên trái -->
+              <rect x="33" y="92" width="10" height="58" rx="3" fill="#8d5524"/>
+              <path d="M38,108 L22,94" stroke="#8d5524" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="38" cy="70" r="24" fill="#8bc34a"/>
+              <circle cx="22" cy="84" r="16" fill="#7cb342"/>
+              <circle cx="52" cy="82" r="15" fill="#9ccc65"/>
+              <!-- Bụi cây bên phải -->
+              <circle cx="198" cy="126" r="19" fill="#7cb342"/>
+              <circle cx="212" cy="134" r="15" fill="#8bc34a"/>
+              <circle cx="185" cy="135" r="14" fill="#689f38"/>
+              <!-- Thân nhà cửa hàng -->
+              <rect x="46" y="64" width="146" height="86" rx="4" fill="#ef6b7e" stroke="#c8475b" stroke-width="2"/>
+              <rect x="46" y="128" width="146" height="22" fill="#b8a89d"/>
+              <!-- Cửa sổ trưng bày vàng -->
+              <rect x="58" y="76" width="54" height="54" rx="2" fill="#facc15" stroke="#78350f" stroke-width="4"/>
+              <polygon points="62,80 96,80 72,126 62,126" fill="#fef08a" opacity="0.65"/>
+              <!-- Cửa ra vào gỗ -->
+              <rect x="124" y="76" width="54" height="72" rx="2" fill="#6d3c1f" stroke="#451a03" stroke-width="3"/>
+              <rect x="145" y="80" width="18" height="68" fill="#1b4332"/>
+              <rect x="128" y="82" width="12" height="28" fill="#facc15" opacity="0.75"/>
+              <rect x="167" y="82" width="8" height="28" fill="#facc15" opacity="0.75"/>
+              <!-- Bậc thềm & ống nước -->
+              <rect x="116" y="146" width="76" height="7" rx="2" fill="#cbd5e1"/>
+              <rect x="181" y="68" width="6" height="78" rx="2" fill="#475569"/>
+              <!-- Mái hiên sọc đỏ trắng -->
+              <polygon points="48,26 190,26 206,62 32,62" fill="#ffffff" stroke="#e11d48" stroke-width="2" stroke-linejoin="round"/>
+              <g fill="#f43f5e">
+                <polygon points="48,26 64,26 50,62 32,62"/>
+                <polygon points="80,26 96,26 88,62 70,62"/>
+                <polygon points="112,26 128,26 128,62 110,62"/>
+                <polygon points="144,26 160,26 168,62 150,62"/>
+                <polygon points="176,26 190,26 206,62 188,62"/>
+              </g>
+              <!-- Diềm lượn sóng mái hiên -->
+              <circle cx="41" cy="63" r="9" fill="#be123c"/>
+              <circle cx="59" cy="63" r="9" fill="#e2e8f0"/>
+              <circle cx="77" cy="63" r="9" fill="#be123c"/>
+              <circle cx="95" cy="63" r="9" fill="#e2e8f0"/>
+              <circle cx="113" cy="63" r="9" fill="#be123c"/>
+              <circle cx="131" cy="63" r="9" fill="#e2e8f0"/>
+              <circle cx="149" cy="63" r="9" fill="#be123c"/>
+              <circle cx="167" cy="63" r="9" fill="#e2e8f0"/>
+              <circle cx="185" cy="63" r="9" fill="#be123c"/>
+              <circle cx="199" cy="63" r="7" fill="#e2e8f0"/>
+            </svg>
+
+            <div class="rich-ribbon ribbon-gold">CỬA HÀNG</div>
+          </button>
+        </div>
+      </aside>
     </div>
-    <div class="grass-ground"></div>
-
-    <div class="center-ui">
-      <div class="logo-wrapper">
-        <div class="dice dice-red">5</div>
-        <div class="dice dice-white">3</div>
-        <h1 class="game-title">
-          <span class="title-top">CỜ</span>
-          <span class="title-bottom">TỈ PHÚ</span>
-        </h1>
-      </div>
-
-      <div class="menu-buttons">
-        <button id="btn-individual" class="pill-btn btn-gold" type="button">Chơi Đơn</button>
-        <button id="btn-team" class="pill-btn btn-gold" type="button">Đấu Đội</button>
-        <button id="btn-open-select" class="pill-btn btn-gold" type="button">Chọn Nhân Vật</button>
-        <button id="btn-settings" class="pill-btn btn-gold" type="button">Cài Đặt</button>
-      </div>
-    </div>
-
-    <div class="stage-characters">
-      <div class="char-spot left-1" data-index="0">
-        <span class="selected-badge">★ ĐÃ CHỌN</span>
-        <img src="../hinh_anh/nhan_vat/char4.png" alt="Sói Xám">
-        <div class="char-shadow"></div>
-      </div>
-      <div class="char-spot left-2" data-index="1">
-        <span class="selected-badge">★ ĐÃ CHỌN</span>
-        <img src="../hinh_anh/nhan_vat/char3.png" alt="Mèo Lái Tàu">
-        <div class="char-shadow"></div>
-      </div>
-      <div class="char-spot right-1" data-index="2">
-        <span class="selected-badge">★ ĐÃ CHỌN</span>
-        <img src="../hinh_anh/nhan_vat/char2.png" alt="Cún Váy Xanh">
-        <div class="char-shadow"></div>
-      </div>
-      <div class="char-spot right-2" data-index="3">
-        <span class="selected-badge">★ ĐÃ CHỌN</span>
-        <img src="../hinh_anh/nhan_vat/char1.png" alt="Chó Becgie">
-        <div class="char-shadow"></div>
-      </div>
-    </div>
-
-    <footer class="copyright">Cờ Tỷ Phú</footer>
   </div>
 
   <!-- MÀN HÌNH 2: CHỌN NHÂN VẬT -->
@@ -133,11 +293,53 @@
     </div>
 
     <div class="bottom-actions">
+      <button id="btn-settings-logout" class="pill-btn btn-red" type="button">Đăng xuất</button>
       <button id="btn-close-settings" class="pill-btn btn-brown" type="button">Đóng</button>
     </div>
   </div>
 
+  <!-- MÀN HÌNH 4: LỊCH SỬ CỦA TÔI -->
+  <div id="history-screen" class="screen overlay-bg">
+    <div class="wooden-board history-board">
+      <div class="ribbon-header">Lịch Sử Của Tôi</div>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Người chơi</th>
+              <th>Phòng</th>
+              <th>Tài sản</th>
+              <th>Xu</th>
+              <th>Kết quả</th>
+            </tr>
+          </thead>
+          <tbody id="lich-su-ca-nhan-body">
+            <tr><td colspan="6" style="text-align:center;padding:24px;color:#6e5f50">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bottom-actions">
+      <button id="btn-close-history" class="pill-btn btn-brown" type="button">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH 5: CỬA HÀNG NHÂN VẬT -->
+  <div id="shop-screen" class="screen overlay-bg">
+    <div class="wooden-board shop-board">
+      <div class="ribbon-header">Cửa Hàng Nhân Vật</div>
+      <p class="sub-status">Số dư của bạn: <strong id="shop-so-du-xu">0 Xu</strong></p>
+      <div id="shop-char-grid" class="shop-grid"></div>
+    </div>
+
+    <div class="bottom-actions">
+      <button id="btn-close-shop" class="pill-btn btn-brown" type="button">Đóng</button>
+    </div>
+  </div>
+
   <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
-  <script src="../xu_ly_giao_dien/trang_chu.js"></script>
+  <script src="../xu_ly_giao_dien/trang_chu.js?v=4"></script>
 </body>
 </html>

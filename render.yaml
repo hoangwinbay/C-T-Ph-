@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: cotyphu-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/trang-chu/tong-quan
+    envVars:
+      - key: COTYPHU_FRONTEND_DIR
+        value: /app/PhiaNguoiChoi
