@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../giao_dien_trang_tri/ban_co.css?v=3">
+  <link rel="stylesheet" href="../giao_dien_trang_tri/ban_co.css?v=4">
 </head>
 <body>
   <!-- 3D WebGL Canvas Layer -->
@@ -128,7 +128,7 @@
     <div id="ban-co-room-bar" class="ban-co-room-bar">
       <span id="ban-co-room-label" class="ban-co-room-code">🎲 Bàn cờ</span>
       <button type="button" id="btn-ban-co-chat" class="ban-co-mini-btn">💬 Chat</button>
-      <a href="trang_chu.html" class="ban-co-mini-btn exit">🏠 Sảnh</a>
+      <button type="button" id="btn-ban-co-exit" class="ban-co-mini-btn exit">🏠 Sảnh</button>
     </div>
 
     <div id="comic-chat-layer" class="comic-chat-layer" aria-live="polite"></div>
@@ -252,6 +252,22 @@
       </div>
     </div>
 
+    <!-- Modal Xác nhận thoát trận -->
+    <div id="exit-match-modal" class="modal-overlay hidden">
+      <div class="exit-confirm-modal" role="dialog" aria-modal="true" aria-label="Xác nhận thoát trận">
+        <div class="exit-confirm-head">⚠️ XÁC NHẬN THOÁT TRẬN</div>
+        <div class="exit-confirm-body">
+          <p id="exit-match-desc">
+            Nếu thoát giữa trận, bạn sẽ <strong>mất tiền cọc</strong> và <strong>mất toàn bộ tiền mặt cùng nhà đất</strong> đang có. Những người còn lại vẫn tiếp tục chơi.
+          </p>
+          <div class="exit-confirm-actions">
+            <button type="button" id="btn-cancel-exit" class="exit-confirm-btn cancel">Ở lại chơi</button>
+            <button type="button" id="btn-confirm-exit" class="exit-confirm-btn danger">Thoát &amp; Bỏ cuộc</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Roll Button -->
     <button id="btn-roll" class="btn-roll" type="button">QUAY</button>
   </div>
@@ -266,6 +282,6 @@
     })();
   </script>
   <script src="../xu_ly_giao_dien/ket_noi_may_chu.js"></script>
-  <script src="../xu_ly_giao_dien/ban_co.js?v=3"></script>
+  <script src="../xu_ly_giao_dien/ban_co.js?v=4"></script>
 </body>
 </html>

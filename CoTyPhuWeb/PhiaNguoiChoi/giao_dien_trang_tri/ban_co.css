@@ -2446,3 +2446,69 @@ body.airport-selecting::before {
   margin-left: 5px;
   font-weight: 800;
 }
+
+.exit-confirm-modal {
+  width: 100%;
+  max-width: 400px;
+  background: #fdf7ec;
+  border: 2.5px solid #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+}
+
+.exit-confirm-head {
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  text-align: center;
+  letter-spacing: 0.4px;
+}
+
+.exit-confirm-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #2b241d;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.exit-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.exit-confirm-btn {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 999px;
+  border: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.exit-confirm-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.exit-confirm-btn.cancel {
+  background: #efe4d4;
+  color: #4f4337;
+  box-shadow: 0 3px 0 #cbbba6;
+}
+
+.exit-confirm-btn.danger {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #991b1b;
+}

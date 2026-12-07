@@ -4646,6 +4646,62 @@ class CoTyPhu3D {
     setTimeout(() => this.nextTurn(), 1400);
   }
 
+  // Xử lý người chơi tự thoát giữa trận: mất tiền cọc, xóa sạch tiền và nhà đất đang sở hữu
+  forfeitPlayer(playerIndex, { reason = '', silent = false } = {}) {
+    const idx = Number(playerIndex);
+    const player = Number.isNaN(idx) ? null : this.players[idx];
+    if (!player || player.isBankrupt) return false;
+
+    for (let tileIndex = 0; tileIndex < this.tileOwnership.length; tileIndex++) {
+      if (this.tileOwnership[tileIndex]?.owner === player.index) {
+        this.tileOwnership[tileIndex] = null;
+        if (this.tileShield) this.tileShield[tileIndex] = false;
+        if (this.tileBlackoutTurns) this.tileBlackoutTurns[tileIndex] = 0;
+        this.removeBuildingGroup(this.tileMeshes[tileIndex]);
+        this.refreshGroupTileTextures(tileIndex);
+      }
+    }
+
+    player.properties = [];
+    player.money = 0;
+    player.netWorth = 0;
+    player.isBankrupt = true;
+    player.inJail = false;
+    player.jailTurns = 0;
+    player.consecutiveDoubles = 0;
+    this.lastRollDoubles = false;
+
+    if (player.group) player.group.visible = false;
+    if (player.shadow) player.shadow.visible = false;
+    if (!this.isAnyPlayerOnTile(player.currentTileIndex, player)) {
+      this.setTileSunken(player.currentTileIndex, false);
+    }
+
+    this.updateFinanceUI();
+    this.updateStatusDisplay();
+    if (!silent) {
+      this.showToast(`🚪 ${player.name} ĐÃ THOÁT TRẬN`, reason || 'Mất tiền cọc và toàn bộ tiền, nhà đất');
+    }
+
+    const alivePlayers = this.players.filter(p => !p.isBankrupt);
+    if (alivePlayers.length === 1) {
+      setTimeout(() => {
+        this.triggerVictory(alivePlayers[0], {
+          tag: 'QUÁN QUÂN TỶ PHÚ',
+          title: 'QUÁN QUÂN TỶ PHÚ!',
+          subtitle: `${alivePlayers[0].name} là tỷ phú duy nhất còn trụ vững trên bàn cờ!`,
+          showLandmarks: false
+        });
+      }, 700);
+      return true;
+    }
+
+    if (player.index === this.currentPlayerIndex) {
+      this.nextTurn();
+    }
+    return true;
+  }
+
   // Tung xúc xắc trong tù: nếu ra đôi thì thả tự do đi tiếp; nếu không thì ở lại tù
   rollDiceForJail(player) {
     this.animateDiceThrow((d1, d2) => {
@@ -4823,8 +4879,67 @@ window.addEventListener('DOMContentLoaded', async () => {
   const btnChatToggle = document.getElementById('btn-ban-co-chat');
   const chatForm = document.getElementById('ban-co-chat-form');
   const chatInput = document.getElementById('ban-co-chat-input');
+  const btnExitMatch = document.getElementById('btn-ban-co-exit');
+  const exitMatchModal = document.getElementById('exit-match-modal');
+  const exitMatchDesc = document.getElementById('exit-match-desc');
+  const btnCancelExit = document.getElementById('btn-cancel-exit');
+  const btnConfirmExit = document.getElementById('btn-confirm-exit');
   let wsClient = null;
   let gheCuaToi = null;
+  let thongTinPhong = null;
+  let guiDongBoThoatTran = null;
+
+  if (btnExitMatch && exitMatchModal) {
+    btnExitMatch.addEventListener('click', () => {
+      if (game.isGameOver) {
+        if (wsClient) wsClient.dong();
+        window.location.href = 'trang_chu.html';
+        return;
+      }
+      if (exitMatchDesc) {
+        const cuoc = thongTinPhong ? Number(thongTinPhong.mucCuocXu || 0) : 0;
+        const cuocText = cuoc > 0
+          ? `<strong>tiền cọc (${cuoc.toLocaleString('vi-VN')} Xu)</strong>`
+          : '<strong>tiền cọc phòng (nếu có)</strong>';
+        exitMatchDesc.innerHTML =
+          `Nếu thoát giữa trận, bạn sẽ mất ${cuocText} và <strong>mất toàn bộ tiền mặt cùng nhà đất</strong> đang có. Những người còn lại vẫn tiếp tục chơi.`;
+      }
+      exitMatchModal.classList.remove('hidden');
+    });
+  }
+
+  btnCancelExit?.addEventListener('click', () => {
+    exitMatchModal?.classList.add('hidden');
+  });
+
+  exitMatchModal?.addEventListener('click', (e) => {
+    if (e.target === exitMatchModal) {
+      exitMatchModal.classList.add('hidden');
+    }
+  });
+
+  btnConfirmExit?.addEventListener('click', () => {
+    btnConfirmExit.disabled = true;
+    const seatIdx = (typeof gheCuaToi === 'number') ? gheCuaToi : game.currentPlayerIndex;
+    game.forfeitPlayer(seatIdx, { silent: true });
+
+    if (wsClient) {
+      wsClient.gui({
+        loai: 'NGUOI_CHOI_THOAT_TRAN',
+        viTriGhe: seatIdx,
+        tenHienThi: tkHienTai ? tkHienTai.hoTen : 'Người chơi'
+      });
+      if (typeof guiDongBoThoatTran === 'function') {
+        guiDongBoThoatTran();
+      }
+      setTimeout(() => {
+        wsClient.dong();
+        window.location.href = 'trang_chu.html';
+      }, 250);
+    } else {
+      window.location.href = 'trang_chu.html';
+    }
+  });
 
   if (btnChatToggle && chatForm) {
     btnChatToggle.addEventListener('click', () => {
@@ -4877,7 +4992,6 @@ window.addEventListener('DOMContentLoaded', async () => {
       : `🚪 Phòng #${maCode}`;
   }
 
-  let thongTinPhong = null;
   let laNguoiDieuPhoiBot = true;
   let dangApDungDongBo = false;
   let dangChayHoatAnhTuXa = false;
@@ -5030,6 +5144,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       trangThaiDongBo: taoBanSaoTrangThai()
     });
   }
+
+  guiDongBoThoatTran = () => phatDongBoTrangThai('THOAT_TRAN');
 
   function apDungTrangThaiTuMayChu(snap) {
     if (!snap || game.isGameOver) return;
@@ -5317,6 +5433,15 @@ window.addEventListener('DOMContentLoaded', async () => {
           : game.players.findIndex((p) => p.name === msg.nguoiGui);
         if (seatIdx < 0) seatIdx = 0;
         game.showChatBubble(seatIdx, msg.noiDung);
+      } else if (msg.loai === 'NGUOI_CHOI_THOAT_TRAN') {
+        if (typeof msg.viTriGhe === 'number') {
+          game.forfeitPlayer(msg.viTriGhe, { reason: 'Mất tiền cọc và toàn bộ tài sản' });
+          const firstHuman = game.players.find(pl => !pl.isBankrupt && !pl.isBot && pl.maTaiKhoan);
+          if (firstHuman && tkHienTai && firstHuman.maTaiKhoan === tkHienTai.maTaiKhoan) {
+            laNguoiDieuPhoiBot = true;
+          }
+          kiemTraKhoaNutVaKichHoatBot();
+        }
       } else if (msg.loai === 'DONG_BO_DI_CHUYEN') {
         if (game.isGameOver || typeof msg.viTriGhe !== 'number') return;
         const p = game.players[msg.viTriGhe];
