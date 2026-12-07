@@ -1237,7 +1237,12 @@ body.home-page::before {
 }
 
 .tab-left {
+  position: relative;
+  z-index: 1;
   background: var(--ar-paper);
+  margin-right: -7px;
+  padding-right: 17px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 }
 
 .tab-left:hover {
@@ -1245,8 +1250,12 @@ body.home-page::before {
 }
 
 .tab-right {
+  position: relative;
+  z-index: 2;
   background: var(--ctp-cream-2);
-  border-left: 1.5px solid #dfd1bd;
+  margin-left: -6px;
+  padding-left: 16px;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .tab-right:hover {
