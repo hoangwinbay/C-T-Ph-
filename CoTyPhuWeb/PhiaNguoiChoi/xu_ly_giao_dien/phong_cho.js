@@ -7,10 +7,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     NHAN_VAT,
     batBuocDangNhap,
     layTaiKhoanHienTai,
+    layDanhSachSoHuu,
+    layNhanVatDaChon,
     dongBoTaiKhoanTuMayChu,
     goiApi,
     hienThongBao,
-    ketNoiPhongWebSocket
+    ketNoiPhongWebSocket,
+    khoiTaoChatSanh,
+    khoiTaoMicPhong,
+    khoiTaoLoaPhong
   } = window.KetNoiMayChu;
 
   if (!batBuocDangNhap()) return;
@@ -43,19 +48,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnQsSave = document.getElementById('btn-qs-save');
 
   const tk = layTaiKhoanHienTai();
-  const savedChar = localStorage.getItem('selectedCharacterIndex');
-  const parsedChar = (tk && typeof tk.nhanVatMacDinh === 'number')
-    ? tk.nhanVatMacDinh
-    : (savedChar !== null ? parseInt(savedChar, 10) : 0);
-
-  let hostCharIndex = Number.isNaN(parsedChar)
-    ? 0
-    : ((parsedChar % NHAN_VAT.length) + NHAN_VAT.length) % NHAN_VAT.length;
+  let hostCharIndex = layNhanVatDaChon();
 
   let maCodeHienTai = '';
   let anMaPhong = false;
   let phongHienTai = null;
   let wsClient = null;
+  let lastChatRoomCode = '';
+  const chatSanh = khoiTaoChatSanh({
+    layTenHienTai: () => (tk ? tk.hoTen : 'Người chơi'),
+    guiTinNhan: (noiDung) => {
+      if (!wsClient || cheDoOffline) return false;
+      return wsClient.gui({
+        loai: 'CHAT_PHONG',
+        nguoiGui: tk ? tk.hoTen : 'Người chơi',
+        nhanVat: hostCharIndex,
+        noiDung
+      });
+    }
+  });
+  const micPhong = khoiTaoMicPhong({
+    guiTinHieu: (payload) => (!wsClient || cheDoOffline ? false : wsClient.gui(payload))
+  });
+  khoiTaoLoaPhong({
+    onThayDoi: (loaBat) => micPhong.datTatLoa(!loaBat)
+  });
   let cheDoOffline = false;
   let guestCounter = 2;
   let maCodeDaDatChuaSanSang = '';
@@ -102,6 +119,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function layAvatarCaNhan(tkObj, nv) {
+    if (tkObj && tkObj.anhDaiDien) return tkObj.anhDaiDien;
     try {
       const key = `cotyphu_avatar_${(tkObj && (tkObj.maTaiKhoan || tkObj.tenDangNhap)) || 'default'}`;
       const saved = tkObj ? localStorage.getItem(key) : null;
@@ -178,10 +196,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function chonNhanVatTrongOffline() {
     const daDung = new Set((phongHienTai?.danhSachNguoiChoi || []).map((x) => x.nhanVat));
-    for (let i = 0; i < NHAN_VAT.length; i++) {
-      if (!daDung.has(i)) return i;
-    }
-    return 0;
+    return [0, 1, 2, 3].find((id) => !daDung.has(id)) ?? 0;
   }
 
   function moWebSocket(code) {
@@ -190,7 +205,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       wsClient = null;
     }
     if (cheDoOffline || !code) return;
+    if (lastChatRoomCode !== code) {
+      lastChatRoomCode = code;
+      chatSanh.xoaLichSu();
+      micPhong.dong();
+    }
     wsClient = ketNoiPhongWebSocket(code, {
+      khiKetNoi: () => micPhong.khiKetNoi(),
       khiNhanThongDiep: (msg) => {
         if (msg.loai === 'CAP_NHAT_PHONG' && msg.phong) {
           renderPhong(msg.phong);
@@ -198,6 +219,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           cauHinhPhong = Object.assign({}, cauHinhPhong, msg.cauHinh);
           luuCauHinhLocal(maCodeHienTai, cauHinhPhong);
           if (phongHienTai) renderPhong(phongHienTai);
+        } else if (msg.loai === 'CHAT_PHONG') {
+          chatSanh.themTinNhan(msg);
+        } else if (msg.loai === 'VOICE_SIGNAL') {
+          micPhong.xuLyTinHieu(msg);
         } else if (msg.loai === 'BAT_DAU_VAN') {
           hienThongBao('🎲 BẮT ĐẦU TRẬN ĐẤU', 'Đang vào bàn cờ!', 'success');
           setTimeout(() => {
@@ -246,7 +271,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
           const avatarImg = document.createElement('img');
           avatarImg.className = 'seat-avatar';
-          avatarImg.src = laToi ? layAvatarCaNhan(tk, nv) : nv.anh;
+          avatarImg.src = nc.anhDaiDien || (laToi ? layAvatarCaNhan(tk, nv) : nv.anh);
           avatarImg.alt = nc.tenHienThi;
 
           const nameLabel = document.createElement('span');
@@ -481,11 +506,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function doiNhanVatCuaToi(nc, delta = 1) {
-    const nextNv = (((nc.nhanVat || 0) + delta) % NHAN_VAT.length + NHAN_VAT.length) % NHAN_VAT.length;
-    hostCharIndex = nextNv;
-    localStorage.setItem('selectedCharacterIndex', String(nextNv));
-
+    const owned = layDanhSachSoHuu();
+    const curPos = Math.max(0, owned.indexOf(nc.nhanVat || 0));
+    const nextNv = owned[((curPos + delta) % owned.length + owned.length) % owned.length];
     if (cheDoOffline && phongHienTai) {
+      hostCharIndex = nextNv;
       nc.nhanVat = nextNv;
       renderPhong(phongHienTai);
       return;
@@ -495,6 +520,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         method: 'POST',
         body: { viTriGhe: nc.viTriGhe, nhanVat: nextNv }
       });
+      hostCharIndex = nextNv;
       renderPhong(pMoi);
     } catch (err) {
       hienThongBao('⚠️ LỖI', err.message, 'error');
@@ -630,6 +656,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     if (cheDoOffline) {
+      localStorage.setItem('selectedCharacterIndex', String(hostCharIndex));
       window.location.href = 'ban_co.html?cheDo=offline';
       return;
     }

@@ -31,8 +31,8 @@ public class TrangChuController {
     }
 
     @GetMapping({"/", "/index.html"})
-    public String chuyenHuongTrangChu() {
-        return "redirect:/giao_dien/dang_nhap.html";
+    public String hienThiTrangDangNhap() {
+        return "forward:/giao_dien/dang_nhap.html";
     }
 
     @GetMapping("/api/trang-chu/tong-quan")
@@ -56,5 +56,11 @@ public class TrangChuController {
     @ResponseBody
     public List<DiaDanh> layDanhSachDiaDanh() {
         return vanChoiDAO.layTatCaDiaDanh();
+    }
+
+    @GetMapping("/api/am-thanh-nhan-vat")
+    @ResponseBody
+    public Map<Integer, Map<String, String>> layAmThanhNhanVat() {
+        return taiKhoanDAO.layTatCaAmThanhNhanVat();
     }
 }

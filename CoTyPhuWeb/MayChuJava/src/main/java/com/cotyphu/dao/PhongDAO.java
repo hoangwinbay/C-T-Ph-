@@ -20,12 +20,15 @@ import java.util.concurrent.ThreadLocalRandom;
 @Repository
 public class PhongDAO {
 
-    private static final String[] TEN_NHAN_VAT = {"Sói Xám", "Mèo Lái Tàu", "Cún Váy Xanh", "Chó Becgie"};
+    private static final String[] TEN_NHAN_VAT = {"Sói Xám", "Mèo Lái Tàu", "Cún Váy Xanh", "Chó Becgie", null, null, "Cáo Quạt", "Hươu Cao Cổ", "Lừa Cà Rốt", "Ếch Rapper"};
 
     private final JdbcTemplate jdbc;
 
-    public PhongDAO(JdbcTemplate jdbc) {
+    private final TaiKhoanDAO taiKhoanDAO;
+
+    public PhongDAO(JdbcTemplate jdbc, TaiKhoanDAO taiKhoanDAO) {
         this.jdbc = jdbc;
+        this.taiKhoanDAO = taiKhoanDAO;
     }
 
     private final RowMapper<PhongChoi> phongMapper = (rs, rowNum) -> {
@@ -65,6 +68,7 @@ public class PhongDAO {
         nc.setSoLuotTu(rs.getInt("so_luot_tu"));
         nc.setTheRaTu(rs.getInt("the_ra_tu"));
         nc.setDaPhaSan(rs.getBoolean("da_pha_san"));
+        nc.setAnhDaiDien(rs.getString("anh_dai_dien"));
         return nc;
     };
 
@@ -82,7 +86,9 @@ public class PhongDAO {
     }
 
     public List<NguoiChoi> layNguoiChoiTrongPhong(int maPhong) {
-        return jdbc.query("SELECT * FROM NguoiChoi WHERE ma_phong = ? ORDER BY vi_tri_ghe ASC", nguoiChoiMapper, maPhong);
+        return jdbc.query(
+                "SELECT nc.*, tk.anh_dai_dien FROM NguoiChoi nc LEFT JOIN TaiKhoan tk ON tk.ma_tai_khoan = nc.ma_tai_khoan WHERE nc.ma_phong = ? ORDER BY nc.vi_tri_ghe ASC",
+                nguoiChoiMapper, maPhong);
     }
 
     public List<PhongChoi> layDanhSachPhongHoatDong() {
@@ -133,7 +139,7 @@ public class PhongDAO {
 
         Number key = kh.getKey();
         int maPhong = key != null ? key.intValue() : timTheoMaCode(code).map(PhongChoi::getMaPhong).orElseThrow();
-        themNguoiChoiVaoPhong(maPhong, maChuPhong, tenChuPhong, false, Math.max(0, Math.min(3, nhanVatChuPhong)), von);
+        themNguoiChoiVaoPhong(maPhong, maChuPhong, tenChuPhong, false, nhanVatChuPhong, von);
         return timTheoMaCode(code).orElseThrow();
     }
 
@@ -166,7 +172,9 @@ public class PhongDAO {
         }
 
         int nhanVat = nhanVatUuTien;
-        if (nhanVat < 0 || nhanVat > 3 || nhanVatDaCo.contains(nhanVat)) {
+        if (nhanVat < 0 || nhanVat >= TEN_NHAN_VAT.length || TEN_NHAN_VAT[nhanVat] == null
+                || (TaiKhoanDAO.nhanVatTraPhi(nhanVat) && (laBot || maTaiKhoan == null || !taiKhoanDAO.daSoHuuNhanVat(maTaiKhoan, nhanVat)))
+                || nhanVatDaCo.contains(nhanVat)) {
             nhanVat = gheTrong;
             for (int c = 0; c < 4; c++) {
                 if (!nhanVatDaCo.contains(c)) {
@@ -225,7 +233,7 @@ public class PhongDAO {
 
     public void capNhatLuaChonNguoiChoi(int maPhong, int viTriGhe, Integer nhanVat, Boolean sanSang) {
         if (nhanVat != null) {
-            int nv = Math.max(0, Math.min(3, nhanVat));
+            int nv = nhanVat >= 0 && nhanVat < TEN_NHAN_VAT.length && TEN_NHAN_VAT[nhanVat] != null ? nhanVat : 0;
             jdbc.update("UPDATE NguoiChoi SET nhan_vat = ? WHERE ma_phong = ? AND vi_tri_ghe = ?", nv, maPhong, viTriGhe);
         }
         if (sanSang != null) {

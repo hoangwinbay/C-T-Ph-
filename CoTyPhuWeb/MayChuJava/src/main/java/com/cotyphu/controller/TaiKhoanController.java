@@ -2,6 +2,7 @@ package com.cotyphu.controller;
 
 import com.cotyphu.dao.TaiKhoanDAO;
 import com.cotyphu.model.TaiKhoan;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,8 @@ import java.util.Optional;
 @RequestMapping("/api/tai-khoan")
 public class TaiKhoanController {
 
+    static final String TAI_KHOAN_PHIEN = "maTaiKhoanDaDangNhap";
+
     private final TaiKhoanDAO taiKhoanDAO;
 
     public TaiKhoanController(TaiKhoanDAO taiKhoanDAO) {
@@ -20,7 +23,7 @@ public class TaiKhoanController {
     }
 
     @PostMapping("/dang-ky")
-    public ResponseEntity<?> dangKy(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> dangKy(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         String tenDangNhap = String.valueOf(body.getOrDefault("tenDangNhap", "")).trim();
         String matKhau = String.valueOf(body.getOrDefault("matKhau", ""));
         String hoTen = String.valueOf(body.getOrDefault("hoTen", "")).trim();
@@ -38,11 +41,12 @@ public class TaiKhoanController {
         }
 
         TaiKhoan tk = taiKhoanDAO.dangKy(tenDangNhap, matKhau, hoTen, email, nhanVat);
+        luuPhien(request, tk.getMaTaiKhoan());
         return ResponseEntity.ok(anMatKhau(tk));
     }
 
     @PostMapping("/dang-nhap")
-    public ResponseEntity<?> dangNhap(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> dangNhap(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         String tenDangNhap = String.valueOf(body.getOrDefault("tenDangNhap", "")).trim();
         String matKhau = String.valueOf(body.getOrDefault("matKhau", ""));
 
@@ -54,7 +58,21 @@ public class TaiKhoanController {
         if (opt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("loi", "Sai tên đăng nhập hoặc mật khẩu!"));
         }
+        luuPhien(request, opt.get().getMaTaiKhoan());
         return ResponseEntity.ok(anMatKhau(opt.get()));
+    }
+
+    private void luuPhien(HttpServletRequest request, int maTaiKhoan) {
+        var phien = request.getSession();
+        request.changeSessionId();
+        phien.setAttribute(TAI_KHOAN_PHIEN, maTaiKhoan);
+    }
+
+    @PostMapping("/dang-xuat")
+    public ResponseEntity<Void> dangXuat(HttpServletRequest request) {
+        var phien = request.getSession(false);
+        if (phien != null) phien.invalidate();
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{maTaiKhoan}")
@@ -65,9 +83,34 @@ public class TaiKhoanController {
     }
 
     @PutMapping("/{maTaiKhoan}/nhan-vat")
-    public ResponseEntity<?> doiNhanVat(@PathVariable int maTaiKhoan, @RequestBody Map<String, Object> body) {
-        int nhanVat = ((Number) body.getOrDefault("nhanVat", 0)).intValue();
+    public ResponseEntity<?> doiNhanVat(@PathVariable int maTaiKhoan, @RequestBody Map<String, Object> body,
+                                      @SessionAttribute(name = TAI_KHOAN_PHIEN, required = false) Integer maPhien) {
+        if (!(body.get("nhanVat") instanceof Integer nhanVat)) {
+            return ResponseEntity.badRequest().body(Map.of("loi", "Mã nhân vật không hợp lệ."));
+        }
+        if (TaiKhoanDAO.nhanVatTraPhi(nhanVat) && !Integer.valueOf(maTaiKhoan).equals(maPhien)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("loi", "Hãy đăng nhập lại để chọn nhân vật đã mua."));
+        }
+        if (!taiKhoanDAO.daSoHuuNhanVat(maTaiKhoan, nhanVat)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("loi", "Bạn chưa sở hữu nhân vật này, hãy mua trong Cửa Hàng!"));
+        }
         taiKhoanDAO.capNhatNhanVat(maTaiKhoan, nhanVat);
+        return layThongTin(maTaiKhoan);
+    }
+
+    @PutMapping("/{maTaiKhoan}/anh-dai-dien")
+    public ResponseEntity<?> doiAnhDaiDien(@PathVariable int maTaiKhoan, @RequestBody Map<String, Object> body) {
+        Object raw = body.get("anhDaiDien");
+        String dataUrl = raw == null ? null : String.valueOf(raw).trim();
+        if (dataUrl != null && !dataUrl.isEmpty()) {
+            if (dataUrl.length() > 200_000 || !dataUrl.matches("^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$")) {
+                return ResponseEntity.badRequest().body(Map.of("loi", "Định dạng hoặc dung lượng ảnh đại diện không hợp lệ."));
+            }
+        } else {
+            dataUrl = null;
+        }
+        taiKhoanDAO.capNhatAnhDaiDien(maTaiKhoan, dataUrl);
         return layThongTin(maTaiKhoan);
     }
 
@@ -79,6 +122,8 @@ public class TaiKhoanController {
         safe.setHoTen(goc.getHoTen());
         safe.setEmail(goc.getEmail());
         safe.setNhanVatMacDinh(goc.getNhanVatMacDinh());
+        safe.setNhanVatSoHuu(goc.getNhanVatSoHuu());
+        safe.setAnhDaiDien(goc.getAnhDaiDien());
         safe.setSoDuXu(goc.getSoDuXu());
         safe.setSoTranThang(goc.getSoTranThang());
         safe.setSoTranChoi(goc.getSoTranChoi());

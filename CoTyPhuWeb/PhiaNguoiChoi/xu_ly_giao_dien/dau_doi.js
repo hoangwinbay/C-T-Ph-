@@ -8,10 +8,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     batBuocDangNhap,
     layTaiKhoanHienTai,
     luuTaiKhoanHienTai,
+    layDanhSachSoHuu,
+    layNhanVatDaChon,
     dongBoTaiKhoanTuMayChu,
     goiApi,
     hienThongBao,
-    ketNoiPhongWebSocket
+    ketNoiPhongWebSocket,
+    khoiTaoChatSanh,
+    khoiTaoMicPhong,
+    khoiTaoLoaPhong
   } = window.KetNoiMayChu;
 
   if (!batBuocDangNhap()) return;
@@ -40,18 +45,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnQsSave = document.getElementById('btn-qs-save');
 
   const tk = layTaiKhoanHienTai();
-  const savedChar = localStorage.getItem('selectedCharacterIndex');
-  const initialRaw = (tk && typeof tk.nhanVatMacDinh === 'number')
-    ? tk.nhanVatMacDinh
-    : (savedChar !== null ? parseInt(savedChar, 10) : 0);
-
-  let hostCharIndex = Number.isNaN(initialRaw)
-    ? 0
-    : ((initialRaw % NHAN_VAT.length) + NHAN_VAT.length) % NHAN_VAT.length;
+  let hostCharIndex = layNhanVatDaChon();
 
   let maCodeHienTai = '';
   let phongHienTai = null;
   let wsClient = null;
+  let lastChatRoomCode = '';
+  const chatSanh = khoiTaoChatSanh({
+    layTenHienTai: () => (tk ? tk.hoTen : 'Người chơi'),
+    guiTinNhan: (noiDung) => {
+      if (!wsClient) return false;
+      return wsClient.gui({
+        loai: 'CHAT_PHONG',
+        nguoiGui: tk ? tk.hoTen : 'Người chơi',
+        nhanVat: hostCharIndex,
+        noiDung
+      });
+    }
+  });
+  const micPhong = khoiTaoMicPhong({
+    guiTinHieu: (payload) => (wsClient ? wsClient.gui(payload) : false)
+  });
+  khoiTaoLoaPhong({
+    onThayDoi: (loaBat) => micPhong.datTatLoa(!loaBat)
+  });
   let daChuyenBanCo = false;
   let maCodeDaDatChuaSanSang = '';
   let duDieuKienBatDau = false;
@@ -97,6 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function layAvatarCaNhan(tkObj, nv) {
+    if (tkObj && tkObj.anhDaiDien) return tkObj.anhDaiDien;
     try {
       const key = `cotyphu_avatar_${(tkObj && (tkObj.maTaiKhoan || tkObj.tenDangNhap)) || 'default'}`;
       const saved = tkObj ? localStorage.getItem(key) : null;
@@ -138,7 +156,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       wsClient = null;
     }
     if (!code) return;
+    if (lastChatRoomCode !== code) {
+      lastChatRoomCode = code;
+      chatSanh.xoaLichSu();
+      micPhong.dong();
+    }
     wsClient = ketNoiPhongWebSocket(code, {
+      khiKetNoi: () => micPhong.khiKetNoi(),
       khiNhanThongDiep: (msg) => {
         if (msg.loai === 'CAP_NHAT_PHONG' && msg.phong) {
           renderPhong(msg.phong);
@@ -146,6 +170,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           cauHinhPhong = Object.assign({}, cauHinhPhong, msg.cauHinh);
           luuCauHinhLocal(maCodeHienTai, cauHinhPhong);
           if (phongHienTai) renderPhong(phongHienTai);
+        } else if (msg.loai === 'CHAT_PHONG') {
+          chatSanh.themTinNhan(msg);
+        } else if (msg.loai === 'VOICE_SIGNAL') {
+          micPhong.xuLyTinHieu(msg);
         } else if (msg.loai === 'BAT_DAU_VAN') {
           hienThongBao('⚔️ BẮT ĐẦU ĐẤU ĐỘI 2v2', 'Đang vào bàn cờ!', 'success');
           chuyenSangBanCo(msg.maCode || maCodeHienTai);
@@ -173,7 +201,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const avatarImg = document.createElement('img');
       avatarImg.className = 'seat-avatar';
-      avatarImg.src = laToi ? layAvatarCaNhan(tk, nv) : nv.anh;
+      avatarImg.src = nc.anhDaiDien || (laToi ? layAvatarCaNhan(tk, nv) : nv.anh);
       avatarImg.alt = nc.tenHienThi;
 
       const nameLabel = document.createElement('span');
@@ -401,14 +429,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function doiNhanVatCuaToi(nc, delta = 1) {
-    const nextNv = (((nc.nhanVat || 0) + delta) % NHAN_VAT.length + NHAN_VAT.length) % NHAN_VAT.length;
-    hostCharIndex = nextNv;
-    localStorage.setItem('selectedCharacterIndex', String(nextNv));
+    const owned = layDanhSachSoHuu();
+    const curPos = Math.max(0, owned.indexOf(nc.nhanVat || 0));
+    const nextNv = owned[((curPos + delta) % owned.length + owned.length) % owned.length];
     try {
       const pMoi = await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}/cap-nhat`, {
         method: 'POST',
         body: { viTriGhe: nc.viTriGhe, nhanVat: nextNv }
       });
+      hostCharIndex = nextNv;
       renderPhong(pMoi);
       if (tk && tk.maTaiKhoan) {
         const capNhat = await goiApi(`/api/tai-khoan/${tk.maTaiKhoan}/nhan-vat`, {

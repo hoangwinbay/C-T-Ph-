@@ -27,6 +27,15 @@ public class PhongController {
         this.xuLyWebSocket = xuLyWebSocket;
     }
 
+    private boolean duocDungNhanVat(Integer maPhien, Integer maTaiKhoan, int nhanVat) {
+        return maPhien != null && maPhien.equals(maTaiKhoan) && taiKhoanDAO.daSoHuuNhanVat(maTaiKhoan, nhanVat);
+    }
+
+    private ResponseEntity<?> tuChoiNhanVat() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("loi", "Hãy đăng nhập đúng tài khoản đã mua nhân vật này."));
+    }
+
     @GetMapping
     public List<PhongChoi> danhSachPhong() {
         return phongDAO.layDanhSachPhongHoatDong().stream()
@@ -42,7 +51,8 @@ public class PhongController {
     }
 
     @PostMapping("/tao")
-    public ResponseEntity<?> taoPhong(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> taoPhong(@RequestBody Map<String, Object> body,
+                                          @SessionAttribute(name = TaiKhoanController.TAI_KHOAN_PHIEN, required = false) Integer maPhien) {
         Integer maChuPhong = body.get("maTaiKhoan") instanceof Number n ? n.intValue() : null;
         String tenChuPhong = String.valueOf(body.getOrDefault("tenHienThi", "Tỷ Phú Khách")).trim();
         String tenPhong = String.valueOf(body.getOrDefault("tenPhong", "")).trim();
@@ -68,13 +78,17 @@ public class PhongController {
             }
         }
 
+        if (TaiKhoanDAO.nhanVatTraPhi(nhanVat) && !duocDungNhanVat(maPhien, maChuPhong, nhanVat)) {
+            return tuChoiNhanVat();
+        }
         PhongChoi moi = phongDAO.taoPhong(maChuPhong, tenChuPhong, tenPhong, matKhau,
                 soNguoiToiDa, mucCuocXu, vonKhoiDiem, thoiGianPhut, choPhepBot, nhanVat);
         return ResponseEntity.ok(XuLyWebSocket.anMatKhauPhong(moi));
     }
 
     @PostMapping("/{maCode}/tham-gia")
-    public ResponseEntity<?> thamGiaPhong(@PathVariable String maCode, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> thamGiaPhong(@PathVariable String maCode, @RequestBody Map<String, Object> body,
+                                          @SessionAttribute(name = TaiKhoanController.TAI_KHOAN_PHIEN, required = false) Integer maPhien) {
         Optional<PhongChoi> opt = phongDAO.timTheoMaCode(maCode);
         if (opt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("loi", "Mã phòng không tồn tại!"));
@@ -116,6 +130,9 @@ public class PhongController {
             }
         }
 
+        if (TaiKhoanDAO.nhanVatTraPhi(nhanVat) && !duocDungNhanVat(maPhien, maTaiKhoan, nhanVat)) {
+            return tuChoiNhanVat();
+        }
         try {
             phongDAO.themNguoiChoiVaoPhong(phong.getMaPhong(), maTaiKhoan, tenHienThi, false, nhanVat, phong.getVonKhoiDiem());
             PhongChoi capNhat = phongDAO.timTheoMaCode(maCode).orElseThrow();
@@ -127,7 +144,8 @@ public class PhongController {
     }
 
     @PostMapping("/{maCode}/cap-nhat")
-    public ResponseEntity<?> capNhatNguoiChoi(@PathVariable String maCode, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> capNhatNguoiChoi(@PathVariable String maCode, @RequestBody Map<String, Object> body,
+                                          @SessionAttribute(name = TaiKhoanController.TAI_KHOAN_PHIEN, required = false) Integer maPhien) {
         Optional<PhongChoi> opt = phongDAO.timTheoMaCode(maCode);
         if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("loi", "Không tìm thấy phòng"));
 
@@ -136,6 +154,11 @@ public class PhongController {
         Integer nhanVat = body.get("nhanVat") instanceof Number n ? n.intValue() : null;
         Boolean sanSang = body.get("sanSang") instanceof Boolean b ? b : null;
 
+        if (nhanVat != null && TaiKhoanDAO.nhanVatTraPhi(nhanVat)) {
+            boolean hopLe = phong.getDanhSachNguoiChoi().stream()
+                    .anyMatch(nc -> nc.getViTriGhe() == viTriGhe && !nc.isLaBot() && duocDungNhanVat(maPhien, nc.getMaTaiKhoan(), nhanVat));
+            if (!hopLe) return tuChoiNhanVat();
+        }
         phongDAO.capNhatLuaChonNguoiChoi(phong.getMaPhong(), viTriGhe, nhanVat, sanSang);
         PhongChoi capNhat = phongDAO.timTheoMaCode(maCode).orElseThrow();
         xuLyWebSocket.phatCapNhatPhong(capNhat);

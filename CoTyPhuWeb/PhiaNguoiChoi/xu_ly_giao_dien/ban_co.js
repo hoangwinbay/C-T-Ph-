@@ -119,12 +119,51 @@ class CoTyPhu3D {
   // 1. ÂM THANH WEB AUDIO SYNTHESIZER
   // ==========================================
   initAudio() {
+    this.charVoiceBuffers = {};
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       this.audioCtx = new AudioContext();
     } catch (e) {
       console.warn("AudioContext not supported", e);
     }
+    if (this.audioCtx) this.loadCharacterVoices();
+  }
+
+  async loadCharacterVoices() {
+    try {
+      const apiGoc = (window.KetNoiMayChu && window.KetNoiMayChu.API_GOC) || 'http://localhost:8080';
+      const res = await fetch(`${apiGoc}/api/am-thanh-nhan-vat`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || typeof data !== 'object') return;
+      for (const [key, item] of Object.entries(data)) {
+        if (!item) continue;
+        this.charVoiceBuffers[key] = {};
+        for (const [type, field] of [['hop', 'amThanhNhay'], ['land', 'amThanhDapDat']]) {
+          const uri = item[field];
+          if (!uri) continue;
+          fetch(uri)
+            .then((r) => r.arrayBuffer())
+            .then((ab) => this.audioCtx.decodeAudioData(ab))
+            .then((buf) => { this.charVoiceBuffers[key][type] = buf; })
+            .catch(() => {});
+        }
+      }
+    } catch (_) {}
+  }
+
+  playCharacterVoice(nhanVat, type, maxSeconds = Infinity) {
+    if (!this.soundEnabled || !this.audioCtx) return false;
+    const buffer = this.charVoiceBuffers[nhanVat]?.[type];
+    if (!buffer) return false;
+    this.ensureAudioUnlocked();
+    const source = this.audioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = Math.max(1, buffer.duration / maxSeconds);
+    source.connect(this.audioCtx.destination);
+    source.onended = () => source.disconnect();
+    source.start();
+    return true;
   }
 
   ensureAudioUnlocked() {
@@ -133,24 +172,35 @@ class CoTyPhu3D {
     }
   }
 
-  playHopSound() {
+  playHopSound(player, maxSeconds) {
     if (!this.soundEnabled || !this.audioCtx) return;
+    if (this.playCharacterVoice(player?.nhanVat, 'hop', maxSeconds)) return;
     this.ensureAudioUnlocked();
     const osc = this.audioCtx.createOscillator();
     const gain = this.audioCtx.createGain();
     const now = this.audioCtx.currentTime;
 
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(320, now);
-    osc.frequency.exponentialRampToValueAtTime(580, now + 0.08);
+    if (player) {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.035);
+      osc.frequency.exponentialRampToValueAtTime(300, now + 0.11);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + 0.012);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(580, now + 0.08);
+      gain.gain.setValueAtTime(0.25, now);
+    }
 
-    gain.gain.setValueAtTime(0.25, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-
+    const end = now + (player ? 0.13 : 0.11);
+    gain.gain.exponentialRampToValueAtTime(0.001, end - 0.01);
     osc.connect(gain);
     gain.connect(this.audioCtx.destination);
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
     osc.start(now);
-    osc.stop(now + 0.11);
+    osc.stop(end);
   }
 
   playDiceClatter() {
@@ -693,6 +743,10 @@ class CoTyPhu3D {
   // ==========================================
   // 6. QUÂN CỜ SPRITE 2D (4 Nhân vật dễ thương)
   // ==========================================
+  characterSpriteUris(id) {
+    return window.KetNoiMayChu?.NHAN_VAT[id]?.frames || window.PLAYER_SPRITES?.[id];
+  }
+
   buildPlayerPieces() {
     this.players = [];
     this.spriteInterval = 450; // ms đổi frame luân phiên
@@ -750,8 +804,14 @@ class CoTyPhu3D {
     const initialSurfaceY = 0.75;
     const shadowGeo = new THREE.CircleGeometry(0.70, 32);
 
+    const ketNoi = window.KetNoiMayChu;
+    const saved = localStorage.getItem('selectedCharacterIndex');
+    const selected = saved === null ? ketNoi?.layNhanVatDaChon() : ketNoi?.layNhanVatDaChon(Number(saved));
+
     characterConfigs.forEach((cfg, idx) => {
-      const spriteFrames = ((window.PLAYER_SPRITES && window.PLAYER_SPRITES[idx]) || []).map(loadFrame);
+      const id = idx === 0 ? (selected ?? 0) : idx;
+      const meta = ketNoi?.NHAN_VAT[id];
+      const spriteFrames = (this.characterSpriteUris(id) || []).map(loadFrame);
 
       const spriteMat = new THREE.SpriteMaterial({
         map: spriteFrames[0] || null,
@@ -789,8 +849,9 @@ class CoTyPhu3D {
 
       this.players.push({
         index: idx,
-        name: cfg.name,
-        icon: cfg.icon,
+        nhanVat: id,
+        name: meta?.ten || cfg.name,
+        icon: meta?.bieuTuong || cfg.icon,
         color: cfg.color,
         themeIndex: idx,
         offset: cfg.offset,
@@ -1545,8 +1606,15 @@ class CoTyPhu3D {
 
       const duration = 210;
       const startTime = performance.now();
+      const isLastHop = (stepCount === totalSteps - 1);
+      const playLandingVoice = isLastHop && !!this.charVoiceBuffers[player.nhanVat]?.land;
 
-      this.playHopSound();
+      if (!playLandingVoice) {
+        this.playHopSound(player, duration / 1000);
+      } else if (totalSteps > 1) {
+        // Start the full line on the last hop to keep the same beat as the earlier hops.
+        this.playCharacterVoice(player.nhanVat, 'land');
+      }
 
       let sinkTriggered = false;
 
@@ -1564,6 +1632,7 @@ class CoTyPhu3D {
         if (t >= 0.55 && !sinkTriggered) {
           this.setTileSunken(nextIndex, true);
           sinkTriggered = true;
+          if (playLandingVoice && totalSteps === 1) this.playCharacterVoice(player.nhanVat, 'land');
         }
 
         const arcY = Math.sin(t * Math.PI) * 2.2;
@@ -1822,14 +1891,16 @@ class CoTyPhu3D {
       });
     });
 
-    // Gắn ảnh chân dung nhân vật từ window.PLAYER_SPRITES vào 4 thẻ HUD
-    if (window.PLAYER_SPRITES) {
-      this.players.forEach((p, idx) => {
-        const imgEl = document.getElementById(`hud-avatar-img-${idx}`);
-        const src = window.PLAYER_SPRITES[idx]?.[0];
-        if (imgEl && src) imgEl.src = src;
-      });
-    }
+    this.players.forEach((p, idx) => {
+      const imgEl = document.getElementById(`hud-avatar-img-${idx}`);
+      const src = this.characterSpriteUris(p.nhanVat)?.[0];
+      const nameEl = document.getElementById(`hud-player-${idx}`)?.querySelector('.hud-player-name');
+      if (nameEl) nameEl.textContent = p.name;
+      if (imgEl && src) {
+        imgEl.src = src;
+        imgEl.alt = p.name;
+      }
+    });
 
     this.updateRollButtonPosition();
     this.updateStatusDisplay();
@@ -3566,7 +3637,7 @@ class CoTyPhu3D {
       }
       this.matchTimeLeftSec = Math.max(0, this.matchTimeLeftSec - 1);
       renderTime();
-      if (this.matchTimeLeftSec <= 0) {
+      if (this.matchTimeLeftSec <= 0 && this.shouldHandleTurnLocally(this.players[this.currentPlayerIndex])) {
         clearInterval(this.matchTimerInterval);
         this.matchTimerInterval = null;
         this.resolveTimeUpVictory();
@@ -5444,6 +5515,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   let pendingRemoteSnap = null;
   let remoteAnimTimer = null;
   let daGuiKetQua = false;
+  let daHienThuongXu = false;
   let lastAppliedSeq = 0;
   let pendingOutgoingSync = null;
   let daApDungCauHinhPhong = false;
@@ -5454,17 +5526,18 @@ window.addEventListener('DOMContentLoaded', async () => {
     laNguoiDieuPhoiBot = !!(coord && tkHienTai && Number(coord.maTaiKhoan) === Number(tkHienTai.maTaiKhoan));
   }
 
-  function denLuotMayKhachKhac() {
-    if (!thongTinPhong || gheCuaToi === null) return true;
-    return !game.shouldHandleTurnLocally(game.players[game.currentPlayerIndex]);
-  }
-
-  game.shouldHandleTurnLocally = (player) => {
-    if (!thongTinPhong || gheCuaToi === null || !player || player.isBankrupt) return false;
+  function soHuuLuot(player) {
+    if (!thongTinPhong || gheCuaToi === null || !player) return false;
     if (player.isBot) return laNguoiDieuPhoiBot;
     return player.index === gheCuaToi
       && (!player.maTaiKhoan || !tkHienTai || Number(player.maTaiKhoan) === Number(tkHienTai.maTaiKhoan));
-  };
+  }
+
+  function denLuotMayKhachKhac() {
+    return !soHuuLuot(game.players[game.currentPlayerIndex]);
+  }
+
+  game.shouldHandleTurnLocally = (player) => soHuuLuot(player) && !player.isBankrupt;
 
   game.canLocalHumanControl = (player) => {
     return !!player && !player.isBot && !player.isBankrupt && game.shouldHandleTurnLocally(player);
@@ -5478,6 +5551,30 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
     if (res.trangThaiDongBo) {
       apDungTrangThaiTuMayChu(res.trangThaiDongBo);
+    }
+    if ((res.phong && res.phong.trangThai === 'KET_THUC')
+        || (res.vanChoi && res.vanChoi.trangThai === 'HOAN_THANH')) {
+      const van = res.vanChoi || {};
+      let winner = null;
+      if (van.maNguoiThang != null) {
+        winner = game.players.find(pl => !pl.isBot && Number(pl.maTaiKhoan) === Number(van.maNguoiThang)) || null;
+      }
+      if (!winner && van.tenNguoiThang) {
+        winner = game.players.find(pl => pl.name === van.tenNguoiThang) || null;
+      }
+      if (!winner) {
+        const alive = game.players.filter(pl => !pl.isBankrupt);
+        const pool = alive.length > 0 ? alive : game.players;
+        winner = pool.slice().sort((a, b) => game.calculateNetWorth(b) - game.calculateNetWorth(a))[0];
+      }
+      daGuiKetQua = true;
+      game.triggerVictory(winner, {
+        tag: 'TRẬN ĐẤU ĐÃ KẾT THÚC',
+        title: van.lyDoThang || 'TRẬN ĐẤU ĐÃ KẾT THÚC',
+        subtitle: '',
+        showLandmarks: false,
+        fromRemote: true
+      });
     }
   } catch (_) {}
 
@@ -5532,7 +5629,9 @@ window.addEventListener('DOMContentLoaded', async () => {
       daDungMau.add(colorSlot);
       const colorMeta = kn.NHAN_VAT[colorSlot] || kn.NHAN_VAT[0];
 
+      const doiNhanVat = p.nhanVat !== nvMeta.id;
       p.name = nc.tenHienThi;
+      p.nhanVat = nvMeta.id;
       p.icon = nvMeta.bieuTuong;
       p.themeIndex = colorSlot;
       p.color = colorMeta.mau;
@@ -5541,10 +5640,10 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (!daApDungCauHinhPhong) {
         p.money = vonKhoiDiemApDung;
         p.netWorth = p.money;
+      }
 
-        // Đồng bộ hình ảnh nhân vật đã chọn lên quân cờ 3D và thẻ HUD (chỉ nạp 1 lần đầu)
-        const spriteUris = (window.PLAYER_SPRITES && window.PLAYER_SPRITES[nc.nhanVat])
-          || (nvMeta.anh ? [nvMeta.anh] : (nvMeta.chanDung ? [nvMeta.chanDung] : null));
+      if (!daApDungCauHinhPhong || doiNhanVat) {
+        const spriteUris = game.characterSpriteUris(nvMeta.id) || [nvMeta.anh];
         if (spriteUris && p.spriteMat) {
           const oldFrames = Array.isArray(p.spriteFrames) ? p.spriteFrames : [];
           const frames = spriteUris.map(uri => {
@@ -5570,8 +5669,11 @@ window.addEventListener('DOMContentLoaded', async () => {
           nameSpan.innerHTML = `${nc.tenHienThi}${nc.laBot ? '<span class="hud-bot-tag">BOT</span>' : ''}`;
         }
         const imgEl = document.getElementById(`hud-avatar-img-${idx}`);
-        const spriteSrc = nc.anhDaiDien || (window.PLAYER_SPRITES && window.PLAYER_SPRITES[nc.nhanVat]?.[0]) || nvMeta.anh;
-        if (imgEl && spriteSrc) imgEl.src = spriteSrc;
+        const spriteSrc = nc.anhDaiDien || game.characterSpriteUris(nvMeta.id)?.[0] || nvMeta.anh;
+        if (imgEl && spriteSrc) {
+        imgEl.src = spriteSrc;
+        imgEl.alt = nc.anhDaiDien ? `Ảnh đại diện (${nvMeta.ten})` : nvMeta.ten;
+      }
       }
     }
 
@@ -5634,9 +5736,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  function apDungTrangThaiTuMayChu(snap) {
+  function apDungTrangThaiTuMayChu(snap, hieuChinh = false) {
     if (!snap || game.isGameOver) return;
-    if (typeof snap.seq === 'number' && snap.seq > 0 && snap.seq <= lastAppliedSeq) {
+    if (typeof snap.seq === 'number' && snap.seq > 0
+        && (snap.seq < lastAppliedSeq || (!hieuChinh && snap.seq === lastAppliedSeq))) {
       return;
     }
     if (typeof snap.seq === 'number' && snap.seq > lastAppliedSeq) {
@@ -5673,7 +5776,9 @@ window.addEventListener('DOMContentLoaded', async () => {
           p.money = sp.money;
           p.properties = sp.properties || [];
           p.isBankrupt = !!sp.isBankrupt;
+          const vuaVaoTu = sp.inJail && !p.inJail;
           p.inJail = !!sp.inJail;
+          if (vuaVaoTu) game.showToast('🚨 VÀO TÙ CÔN ĐẢO', p.name);
           p.jailTurns = sp.jailTurns || 0;
           p.jailFreeCards = sp.jailFreeCards || 0;
           p.consecutiveDoubles = sp.consecutiveDoubles || 0;
@@ -5829,7 +5934,17 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   const gocTriggerVictory = game.triggerVictory.bind(game);
   game.triggerVictory = function (winner, opts = {}) {
-    gocTriggerVictory(winner, opts);
+    if (game.isGameOver) return;
+
+    const isFromRemote = !!opts.fromRemote;
+    const tag = opts.tag || 'VÔ ĐỊCH BÀN CỜ';
+    const title = opts.title || 'CHIẾN THẮNG ĐỘT TỬ!';
+    const showLandmarks = opts.showLandmarks !== undefined ? !!opts.showLandmarks : true;
+    const subtitle = opts.subtitle !== undefined
+      ? opts.subtitle
+      : (showLandmarks ? 'Người chơi đã sở hữu trọn vẹn 4 Danh thắng Đất Việt!' : '');
+
+    gocTriggerVictory(winner, { tag, title, subtitle, showLandmarks });
 
     const btnRestart = document.getElementById('btn-restart-game');
     if (btnRestart) {
@@ -5839,27 +5954,55 @@ window.addEventListener('DOMContentLoaded', async () => {
       };
     }
 
-    if (!daGuiKetQua && maCode && laNguoiDieuPhoiBot) {
-      daGuiKetQua = true;
-      kn.goiApi('/api/van-choi/ket-thuc', {
-        method: 'POST',
-        body: {
-          maCode,
-          viTriGheThang: winner ? winner.index : 0,
-          lyDoThang: opts.title || 'Chiến thắng chung cuộc',
-          tongSoLuot: game.totalTurnsPlayed || 1,
-          ketQuaNguoiChoi: game.players.map(p => ({
-            index: p.index,
-            netWorth: game.calculateNetWorth(p),
-            isBankrupt: !!p.isBankrupt
-          }))
+    if (!isFromRemote && maCode) {
+      const coQuyenBaoKetThuc = laNguoiDieuPhoiBot
+        || !denLuotMayKhachKhac()
+        || (winner && winner.index === gheCuaToi);
+
+      if (coQuyenBaoKetThuc) {
+        if (!denLuotMayKhachKhac()) {
+          phatDongBoTrangThai('KET_THUC_VAN', game.currentPlayerIndex);
         }
-      }).then(kq => {
-        if (kq && kq.quyThuongXu) {
-          game.showToast('🪙 THƯỞNG VÍ XU', `${kq.tenNguoiThang}: +${Number(kq.quyThuongXu).toLocaleString('vi-VN')} Xu`);
-          kn.dongBoTaiKhoanTuMayChu();
+        if (wsClient) {
+          wsClient.gui({
+            loai: 'KET_THUC_VAN',
+            maTaiKhoan: tkHienTai ? tkHienTai.maTaiKhoan : null,
+            viTriGheThang: winner ? winner.index : 0,
+            tag,
+            title,
+            lyDoThang: title,
+            subtitle,
+            showLandmarks,
+            trangThaiDongBo: taoBanSaoTrangThai()
+          });
         }
-      }).catch(() => {});
+        if (!daGuiKetQua) {
+          daGuiKetQua = true;
+          kn.goiApi('/api/van-choi/ket-thuc', {
+            method: 'POST',
+            body: {
+              maCode,
+              viTriGheThang: winner ? winner.index : 0,
+              lyDoThang: title,
+              tag,
+              subtitle,
+              showLandmarks,
+              tongSoLuot: game.totalTurnsPlayed || 1,
+              ketQuaNguoiChoi: game.players.map(p => ({
+                index: p.index,
+                netWorth: game.calculateNetWorth(p),
+                isBankrupt: !!p.isBankrupt
+              }))
+            }
+          }).then(kq => {
+            if (kq && kq.quyThuongXu && !daHienThuongXu) {
+              daHienThuongXu = true;
+              game.showToast('🪙 THƯỞNG VÍ XU', `${kq.tenNguoiThang}: +${Number(kq.quyThuongXu).toLocaleString('vi-VN')} Xu`);
+              kn.dongBoTaiKhoanTuMayChu();
+            }
+          }).catch(() => {});
+        }
+      }
     }
   };
 
@@ -5962,11 +6105,54 @@ window.addEventListener('DOMContentLoaded', async () => {
             onDone: () => ketThucHoatAnhTuXa(false)
           });
         }, [d1, d2]);
-      } else if ((msg.loai === 'SU_KIEN_BAN_CO' || msg.loai === 'DONG_BO_VAN_CHOI') && msg.trangThaiDongBo) {
-        if (dangChayHoatAnhTuXa) {
-          pendingRemoteSnap = msg.trangThaiDongBo;
-        } else {
+      } else if (msg.loai === 'KET_THUC_VAN') {
+        daGuiKetQua = true;
+        if (msg.trangThaiDongBo) {
+          pendingRemoteSnap = null;
+        }
+        if (dangChayHoatAnhTuXa || game.isRolling || game.isMoving) {
+          ketThucHoatAnhTuXa(true);
+        }
+        if (msg.trangThaiDongBo && !game.isGameOver) {
           apDungTrangThaiTuMayChu(msg.trangThaiDongBo);
+        }
+        if (!game.isGameOver) {
+          let winner = (typeof msg.viTriGheThang === 'number' && game.players[msg.viTriGheThang])
+            ? game.players[msg.viTriGheThang]
+            : null;
+          if (!winner && msg.ketQua && msg.ketQua.tenNguoiThang) {
+            winner = game.players.find(pl => pl.name === msg.ketQua.tenNguoiThang) || null;
+          }
+          if (!winner) {
+            winner = game.players.find(pl => !pl.isBankrupt) || game.players[0];
+          }
+          const showLandmarks = msg.showLandmarks !== undefined ? !!msg.showLandmarks : false;
+          game.triggerVictory(winner, {
+            tag: msg.tag || 'VÔ ĐỊCH BÀN CỜ',
+            title: msg.title || msg.lyDoThang || 'CHIẾN THẮNG!',
+            subtitle: msg.subtitle || '',
+            showLandmarks,
+            fromRemote: true
+          });
+        }
+        if (msg.ketQua && msg.ketQua.quyThuongXu && !daHienThuongXu) {
+          daHienThuongXu = true;
+          game.showToast('🪙 THƯỞNG VÍ XU', `${msg.ketQua.tenNguoiThang}: +${Number(msg.ketQua.quyThuongXu).toLocaleString('vi-VN')} Xu`);
+          kn.dongBoTaiKhoanTuMayChu();
+        }
+      } else if ((msg.loai === 'SU_KIEN_BAN_CO' || msg.loai === 'DONG_BO_VAN_CHOI') && msg.trangThaiDongBo) {
+        const snap = msg.trangThaiDongBo;
+        if (msg.loai === 'DONG_BO_VAN_CHOI' && msg.hieuChinh === true) {
+          if (snap.seq < lastAppliedSeq || pendingRemoteSnap?.seq > snap.seq) return;
+          if (dangChayHoatAnhTuXa) {
+            pendingRemoteSnap = null;
+            ketThucHoatAnhTuXa(true);
+          }
+          apDungTrangThaiTuMayChu(snap, true);
+        } else if (dangChayHoatAnhTuXa) {
+          if (!pendingRemoteSnap || snap.seq > pendingRemoteSnap.seq) pendingRemoteSnap = snap;
+        } else {
+          apDungTrangThaiTuMayChu(snap);
         }
       }
     }

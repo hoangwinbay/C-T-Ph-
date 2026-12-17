@@ -6,7 +6,7 @@
 // =====================================================================
 
 (function () {
-  const NHAN_VAT = [
+  const NHAN_VAT = Object.fromEntries([
     {
       id: 0,
       ten: 'Sói Xám',
@@ -46,8 +46,17 @@
       anh: '../hinh_anh/quan_co/p4_cho_becgie_frame1.png',
       chanDung: '../hinh_anh/nhan_vat/char1.png',
       danhHieu: 'Ông trùm Bất động sản Sài Gòn'
-    }
-  ];
+    },
+    ...[
+      [6, 'Cáo Quạt', '🦊', 'p6_cao_quat', 'Vũ công quạt', '#db672d'],
+      [7, 'Hươu Cao Cổ', '🦒', 'p7_huou_cao_co', 'Nhà thám hiểm cao kều', '#ac761e'],
+      [8, 'Lừa Cà Rốt', '🫏', 'p8_lua_ca_rot', 'Người bạn mê cà rốt', '#7c647f'],
+      [9, 'Ếch Rapper', '🐸', 'p9_ech_rapper', 'Tay rap đầm sen', '#478e44']
+    ].map(([id, ten, bieuTuong, file, danhHieu, mau]) => {
+      const frames = [1, 2].map((n) => `../hinh_anh/quan_co/${file}_frame${n}.png`);
+      return { id, ten, bieuTuong, mau, anh: frames[0], chanDung: frames[0], frames, danhHieu, traPhi: true };
+    })
+  ].map((nv) => [nv.id, nv]));
 
   const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
   const API_GOC = isHttp ? window.location.origin : 'http://localhost:8080';
@@ -69,18 +78,41 @@
     return null;
   }
 
+  let dangThoat = false;
+
   function luuTaiKhoanHienTai(tk) {
-    if (!tk) return;
+    if (!tk || dangThoat) return;
     const json = JSON.stringify(tk);
     sessionStorage.setItem(SESSION_KEY, json);
     localStorage.setItem(LOCAL_FALLBACK_KEY, json);
     capNhatHienThiXuTrenThanh();
   }
 
-  function dangXuat() {
+  async function dangXuat() {
+    if (dangThoat) return;
+    dangThoat = true;
     sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(LOCAL_FALLBACK_KEY);
-    window.location.href = 'dang_nhap.html';
+    localStorage.removeItem('selectedCharacterIndex');
+    try {
+      await goiApi('/api/tai-khoan/dang-xuat', {
+        method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(5000)
+      });
+    } catch (_) {
+      // Vẫn thoát khỏi giao diện khi không kết nối được máy chủ.
+    } finally {
+      window.location.href = 'dang_nhap.html';
+    }
+  }
+
+  function layDanhSachSoHuu() {
+    const tk = layTaiKhoanHienTai();
+    const ids = tk && tk.maTaiKhoan && Array.isArray(tk.nhanVatSoHuu) ? tk.nhanVatSoHuu : [];
+    return [...new Set([0, 1, 2, 3, ...ids.filter((id) => Number.isInteger(id) && NHAN_VAT[id])])];
+  }
+
+  function layNhanVatDaChon(id = layTaiKhoanHienTai()?.nhanVatMacDinh) {
+    return layDanhSachSoHuu().includes(id) ? id : 0;
   }
 
   function batBuocDangNhap() {
@@ -117,15 +149,33 @@
     return data;
   }
 
+  const migratedAvatarIds = new Set();
+
   async function dongBoTaiKhoanTuMayChu() {
     const tk = layTaiKhoanHienTai();
     if (!tk || !tk.maTaiKhoan) return tk;
+    const snapshot = JSON.stringify(tk);
     try {
-      const moi = await goiApi(`/api/tai-khoan/${tk.maTaiKhoan}`);
+      let moi = await goiApi(`/api/tai-khoan/${tk.maTaiKhoan}`);
+      if (JSON.stringify(layTaiKhoanHienTai()) !== snapshot) return layTaiKhoanHienTai();
+      if (moi && !moi.anhDaiDien && !migratedAvatarIds.has(moi.maTaiKhoan)) {
+        migratedAvatarIds.add(moi.maTaiKhoan);
+        let localAva = null;
+        try { localAva = localStorage.getItem(layKhoaAvatar(moi)); } catch (_) {}
+        if (localAva && /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(localAva)) {
+          try {
+            moi = await goiApi(`/api/tai-khoan/${moi.maTaiKhoan}/anh-dai-dien`, {
+              method: 'PUT',
+              body: { anhDaiDien: localAva }
+            });
+          } catch (_) {}
+        }
+      }
+      if (JSON.stringify(layTaiKhoanHienTai()) !== snapshot) return layTaiKhoanHienTai();
       luuTaiKhoanHienTai(moi);
       return moi;
     } catch (_) {
-      return tk;
+      return layTaiKhoanHienTai();
     }
   }
 
@@ -170,6 +220,7 @@
   }
 
   function layAvatarHienTai(tk, nv) {
+    if (tk && tk.anhDaiDien) return tk.anhDaiDien;
     try {
       const saved = tk ? localStorage.getItem(layKhoaAvatar(tk)) : null;
       if (saved) return saved;
@@ -203,7 +254,7 @@
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         const size = 160;
         const canvas = document.createElement('canvas');
         canvas.width = size;
@@ -214,14 +265,26 @@
         const sy = (img.height - minSide) / 2;
         ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-        try {
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-          localStorage.setItem(layKhoaAvatar(tk), dataUrl);
-          capNhatHienThiXuTrenThanh();
-          hienThongBao('✅ ĐÃ ĐỔI ẢNH ĐẠI DIỆN', 'Ảnh đại diện mới đã được lưu.', 'success');
-        } catch (_) {
-          hienThongBao('⚠️ LỖI LƯU ẢNH', 'Bộ nhớ trình duyệt đã đầy, không thể lưu ảnh.', 'error');
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        try { localStorage.setItem(layKhoaAvatar(tk), dataUrl); } catch (_) {}
+
+        if (tk.maTaiKhoan) {
+          try {
+            const capNhat = await goiApi(`/api/tai-khoan/${tk.maTaiKhoan}/anh-dai-dien`, {
+              method: 'PUT',
+              body: { anhDaiDien: dataUrl }
+            });
+            luuTaiKhoanHienTai(capNhat);
+            hienThongBao('✅ ĐÃ ĐỔI ẢNH ĐẠI DIỆN', 'Ảnh đại diện đã được lưu vào tài khoản.', 'success');
+            return;
+          } catch (err) {
+            hienThongBao('⚠️ CHƯA LƯU ĐƯỢC LÊN MÁY CHỦ', err.message || 'Ảnh tạm lưu trên máy này.', 'error');
+            capNhatHienThiXuTrenThanh();
+            return;
+          }
         }
+        capNhatHienThiXuTrenThanh();
+        hienThongBao('✅ ĐÃ ĐỔI ẢNH ĐẠI DIỆN', 'Ảnh đại diện mới đã được lưu.', 'success');
       };
       img.onerror = () => {
         hienThongBao('⚠️ LỖI ĐỌC ẢNH', 'Không thể đọc tệp ảnh đã chọn.', 'error');
@@ -867,20 +930,28 @@
   function ketNoiPhongWebSocket(maCode, xuLySuKien = {}) {
     if (!maCode) return null;
     const code = maCode.trim().toUpperCase();
+    const layMaTk = () => {
+      const tk = layTaiKhoanHienTai();
+      return tk && tk.maTaiKhoan ? Number(tk.maTaiKhoan) : null;
+    };
     let ws = null;
     let daDongChuDong = false;
     let timerKetNoiLai = null;
 
     const moKetNoi = () => {
       if (daDongChuDong) return;
+      const maTaiKhoan = layMaTk();
+      const qs = maTaiKhoan !== null
+        ? `?phong=${encodeURIComponent(code)}&maTaiKhoan=${encodeURIComponent(maTaiKhoan)}`
+        : `?phong=${encodeURIComponent(code)}`;
       try {
-        ws = new WebSocket(`${WS_GOC}?phong=${encodeURIComponent(code)}`);
+        ws = new WebSocket(`${WS_GOC}${qs}`);
       } catch (_) {
         return;
       }
 
       ws.onopen = () => {
-        gui({ loai: 'DANG_KY_PHONG', maCode: code });
+        gui({ loai: 'DANG_KY_PHONG', maCode: code, maTaiKhoan: layMaTk() });
         if (xuLySuKien.khiKetNoi) xuLySuKien.khiKetNoi();
       };
 
@@ -919,13 +990,489 @@
     return { gui, dong, layTrangThai: () => (ws ? ws.readyState : WebSocket.CLOSED) };
   }
 
+  const ICONS_COMMS = {
+    chat: '<svg class="ctp-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.3 16A8.5 8.5 0 1 1 7.2 18.2L3.5 20.5Z"/></svg>',
+    micOn: '<svg class="ctp-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
+    micOff: '<svg class="ctp-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5V6a3 3 0 0 1 6 0v5.5M9 10.5V11a3 3 0 0 0 4.5 2.6M5.5 11a6.5 6.5 0 0 0 10.6 5M18.4 12.2c.1-.4.1-.8.1-1.2M12 17.5V21M8.5 21h7M3.5 3.5l17 17"/></svg>',
+    speakerOn: '<svg class="ctp-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    speakerOff: '<svg class="ctp-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>'
+  };
+
+  function ensureCommsBar() {
+    let bar = document.getElementById('room-comms-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'room-comms-bar';
+      bar.className = 'room-comms-bar';
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+
+  function khoiTaoChatSanh(tuyChon = {}) {
+    const bar = ensureCommsBar();
+    let fab = document.getElementById('btn-room-chat-fab');
+    let panel = document.getElementById('room-chat-panel');
+
+    if (!fab) {
+      fab = document.createElement('button');
+      fab.id = 'btn-room-chat-fab';
+      fab.type = 'button';
+      fab.className = 'room-chat-fab';
+      fab.title = 'Trò chuyện trong phòng';
+      fab.setAttribute('aria-label', 'Chat phòng');
+      fab.innerHTML = `${ICONS_COMMS.chat}<span id="room-chat-badge" class="room-chat-badge" hidden>0</span>`;
+      bar.appendChild(fab);
+    }
+
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'room-chat-panel';
+      panel.className = 'room-chat-panel';
+      panel.hidden = true;
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', 'Chat phòng');
+      panel.innerHTML = `
+        <div class="room-chat-head">
+          <span class="room-chat-head-title">${ICONS_COMMS.chat}<span>Chat phòng</span></span>
+          <button id="btn-room-chat-close" class="room-chat-close" type="button" title="Đóng">✕</button>
+        </div>
+        <div id="room-chat-list" class="room-chat-list">
+          <div class="room-chat-empty">Chưa có tin nhắn. Gửi lời chào nhé!</div>
+        </div>
+        <form id="room-chat-form" class="room-chat-form">
+          <input id="room-chat-input" class="room-chat-input" type="text" maxlength="200" placeholder="Nhập tin nhắn..." autocomplete="off">
+          <button type="submit" class="room-chat-send">Gửi</button>
+        </form>
+      `;
+      document.body.appendChild(panel);
+    }
+
+    const badge = document.getElementById('room-chat-badge');
+    const closeBtn = document.getElementById('btn-room-chat-close');
+    const list = document.getElementById('room-chat-list');
+    const form = document.getElementById('room-chat-form');
+    const input = document.getElementById('room-chat-input');
+    let unreadCount = 0;
+
+    const capNhatBadge = () => {
+      if (!badge) return;
+      badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+      badge.hidden = unreadCount <= 0;
+    };
+
+    const layTenCuaToi = () => {
+      if (typeof tuyChon.layTenHienTai === 'function') return String(tuyChon.layTenHienTai() || '').trim();
+      const tk = layTaiKhoanHienTai();
+      return String((tk && (tk.hoTen || tk.tenDangNhap)) || '').trim();
+    };
+
+    const themTinNhan = (msg) => {
+      if (!msg || !msg.noiDung || !list) return;
+      const emptyEl = list.querySelector('.room-chat-empty');
+      if (emptyEl) emptyEl.remove();
+
+      const nguoiGui = String(msg.nguoiGui || 'Người chơi');
+      const laToi = layTenCuaToi() && nguoiGui === layTenCuaToi();
+      const nvIdx = typeof msg.nhanVat === 'number' ? msg.nhanVat : parseInt(msg.nhanVat, 10);
+      const mau = (NHAN_VAT[nvIdx] && NHAN_VAT[nvIdx].mau) || '#0e8cc7';
+
+      const item = document.createElement('div');
+      item.className = `room-chat-item${laToi ? ' is-self' : ''}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'room-chat-meta';
+
+      const sender = document.createElement('strong');
+      sender.style.color = mau;
+      sender.textContent = nguoiGui;
+      meta.appendChild(sender);
+
+      if (msg.thoiGian) {
+        const time = document.createElement('span');
+        time.className = 'room-chat-time';
+        time.textContent = `[${msg.thoiGian}]`;
+        meta.appendChild(time);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'room-chat-text';
+      body.textContent = String(msg.noiDung);
+
+      item.appendChild(meta);
+      item.appendChild(body);
+      list.appendChild(item);
+
+      while (list.children.length > 80) {
+        list.removeChild(list.firstElementChild);
+      }
+      list.scrollTop = list.scrollHeight;
+
+      if (panel.hidden && !laToi) {
+        unreadCount += 1;
+        capNhatBadge();
+      }
+    };
+
+    const xoaLichSu = () => {
+      unreadCount = 0;
+      capNhatBadge();
+      if (list) {
+        list.innerHTML = '<div class="room-chat-empty">Chưa có tin nhắn. Gửi lời chào nhé!</div>';
+      }
+    };
+
+    const moPanel = (hien) => {
+      panel.hidden = !hien;
+      if (hien) {
+        unreadCount = 0;
+        capNhatBadge();
+        if (list) list.scrollTop = list.scrollHeight;
+        if (input) input.focus();
+      }
+    };
+
+    fab.addEventListener('click', () => moPanel(panel.hidden));
+    if (closeBtn) closeBtn.addEventListener('click', () => moPanel(false));
+
+    if (form && input) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim().slice(0, 200);
+        if (!text) return;
+        const ok = typeof tuyChon.guiTinNhan === 'function' ? tuyChon.guiTinNhan(text) : false;
+        if (!ok) {
+          hienThongBao('⚠️ CHƯA KẾT NỐI', 'Chưa kết nối tới phòng chat, thử lại sau giây lát!', 'error');
+          return;
+        }
+        input.value = '';
+        input.focus();
+      });
+    }
+
+    return { themTinNhan, xoaLichSu };
+  }
+
+  function khoiTaoMicPhong(tuyChon = {}) {
+    let nutMic = tuyChon.nutMic || document.getElementById('btn-room-mic-fab');
+    if (!nutMic) {
+      const bar = ensureCommsBar();
+      nutMic = document.createElement('button');
+      nutMic.id = 'btn-room-mic-fab';
+      nutMic.type = 'button';
+      nutMic.className = 'room-mic-fab';
+      bar.appendChild(nutMic);
+    }
+
+    const peerId = 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    const rtcCfg = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    };
+    const peers = new Map();
+    const pendingIce = new Map();
+    const remoteAudios = new Map();
+    let localStream = null;
+    let micOn = false;
+    let loaTat = localStorage.getItem('soundSfxEnabled') === 'false';
+
+    const guiTinHieu = (payload) => {
+      if (typeof tuyChon.guiTinHieu !== 'function') return false;
+      return tuyChon.guiTinHieu(Object.assign({ loai: 'VOICE_SIGNAL', from: peerId }, payload));
+    };
+
+    const capNhatNut = () => {
+      if (!nutMic) return;
+      nutMic.innerHTML = micOn ? ICONS_COMMS.micOn : ICONS_COMMS.micOff;
+      nutMic.classList.toggle('is-mic-on', micOn);
+      nutMic.setAttribute('aria-pressed', micOn ? 'true' : 'false');
+      nutMic.setAttribute('aria-label', micOn ? 'Tắt Mic' : 'Bật Mic');
+      nutMic.title = micOn ? 'Tắt Mic' : 'Bật Mic';
+    };
+    capNhatNut();
+
+    const thuPhatLaiTatCa = () => {
+      remoteAudios.forEach((audio) => {
+        if (audio && audio.paused) {
+          audio.play().catch(() => {});
+        }
+      });
+    };
+    document.addEventListener('pointerdown', thuPhatLaiTatCa, { passive: true });
+
+    const xoaPeer = (remoteId) => {
+      const pc = peers.get(remoteId);
+      if (pc) {
+        try { pc.close(); } catch (_) {}
+        peers.delete(remoteId);
+      }
+      pendingIce.delete(remoteId);
+      const audio = remoteAudios.get(remoteId);
+      if (audio) {
+        try {
+          audio.pause();
+          audio.srcObject = null;
+          audio.remove();
+        } catch (_) {}
+        remoteAudios.delete(remoteId);
+      }
+    };
+
+    const ganTrackVaoPeer = (pc) => {
+      if (!localStream || !pc) return;
+      const existingTracks = new Set(pc.getSenders().map((s) => s.track).filter(Boolean));
+      localStream.getAudioTracks().forEach((track) => {
+        if (!existingTracks.has(track)) {
+          pc.addTrack(track, localStream);
+        }
+      });
+    };
+
+    const taoHoacLayPeer = (remoteId) => {
+      if (peers.has(remoteId)) return peers.get(remoteId);
+      if (typeof RTCPeerConnection !== 'function') return null;
+
+      const pc = new RTCPeerConnection(rtcCfg);
+      peers.set(remoteId, pc);
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          guiTinHieu({ action: 'ICE', to: remoteId, candidate: ev.candidate });
+        }
+      };
+
+      pc.ontrack = (ev) => {
+        const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
+        let audio = remoteAudios.get(remoteId);
+        if (!audio) {
+          audio = document.createElement('audio');
+          audio.autoplay = true;
+          audio.playsInline = true;
+          audio.hidden = true;
+          audio.muted = loaTat;
+          document.body.appendChild(audio);
+          remoteAudios.set(remoteId, audio);
+        }
+        audio.muted = loaTat;
+        audio.srcObject = stream;
+        audio.play().catch(() => {});
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+          xoaPeer(remoteId);
+        }
+      };
+
+      if (micOn && localStream) {
+        ganTrackVaoPeer(pc);
+      }
+      return pc;
+    };
+
+    const guiOfferToi = async (remoteId) => {
+      const pc = taoHoacLayPeer(remoteId);
+      if (!pc) return;
+      try {
+        ganTrackVaoPeer(pc);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        guiTinHieu({ action: 'OFFER', to: remoteId, sdp: pc.localDescription });
+      } catch (_) {}
+    };
+
+    const batTatMic = async () => {
+      thuPhatLaiTatCa();
+      if (!micOn) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          hienThongBao('⚠️ KHÔNG HỖ TRỢ MIC', 'Cần truy cập qua HTTPS hoặc localhost để bật Mic.', 'error');
+          return;
+        }
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            video: false
+          });
+        } catch (err) {
+          const msg = (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'))
+            ? 'Bạn chưa cấp quyền sử dụng Micro cho trình duyệt.'
+            : 'Không tìm thấy thiết bị Micro hoặc thiết bị đang bận.';
+          hienThongBao('🎙️ KHÔNG THỂ BẬT MIC', msg, 'error');
+          return;
+        }
+
+        micOn = true;
+        capNhatNut();
+
+        const remoteIds = Array.from(peers.keys());
+        for (const remoteId of remoteIds) {
+          await guiOfferToi(remoteId);
+        }
+        guiTinHieu({ action: 'JOIN', hasAudio: true });
+      } else {
+        if (localStream) {
+          localStream.getTracks().forEach((t) => {
+            try { t.stop(); } catch (_) {}
+          });
+          localStream = null;
+        }
+        peers.forEach((pc) => {
+          pc.getSenders().forEach((sender) => {
+            if (sender.track && sender.track.kind === 'audio') {
+              try { pc.removeTrack(sender); } catch (_) {}
+            }
+          });
+        });
+        micOn = false;
+        capNhatNut();
+        guiTinHieu({ action: 'MUTE' });
+      }
+    };
+
+    const xuLyTinHieu = async (msg) => {
+      if (!msg || msg.loai !== 'VOICE_SIGNAL' || !msg.from || msg.from === peerId) return;
+      if (msg.to && msg.to !== peerId) return;
+
+      const remoteId = msg.from;
+      if (msg.action === 'JOIN') {
+        if (micOn && localStream) {
+          await guiOfferToi(remoteId);
+        } else {
+          taoHoacLayPeer(remoteId);
+        }
+      } else if (msg.action === 'OFFER' && msg.sdp) {
+        const pc = taoHoacLayPeer(remoteId);
+        if (!pc) return;
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          const queued = pendingIce.get(remoteId) || [];
+          pendingIce.delete(remoteId);
+          for (const cand of queued) {
+            await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+          }
+          if (micOn && localStream) ganTrackVaoPeer(pc);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          guiTinHieu({ action: 'ANSWER', to: remoteId, sdp: pc.localDescription });
+        } catch (_) {}
+      } else if (msg.action === 'ANSWER' && msg.sdp) {
+        const pc = peers.get(remoteId);
+        if (!pc) return;
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          const queued = pendingIce.get(remoteId) || [];
+          pendingIce.delete(remoteId);
+          for (const cand of queued) {
+            await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+          }
+        } catch (_) {}
+      } else if (msg.action === 'ICE' && msg.candidate) {
+        const pc = taoHoacLayPeer(remoteId);
+        if (!pc) return;
+        if (pc.remoteDescription && pc.remoteDescription.type) {
+          await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+        } else {
+          const q = pendingIce.get(remoteId) || [];
+          q.push(msg.candidate);
+          pendingIce.set(remoteId, q);
+        }
+      } else if (msg.action === 'LEAVE') {
+        xoaPeer(remoteId);
+      }
+    };
+
+    const khiKetNoi = () => {
+      guiTinHieu({ action: 'JOIN', hasAudio: micOn });
+    };
+
+    const dong = () => {
+      guiTinHieu({ action: 'LEAVE' });
+      if (localStream) {
+        localStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch (_) {}
+        });
+        localStream = null;
+      }
+      micOn = false;
+      capNhatNut();
+      Array.from(peers.keys()).forEach(xoaPeer);
+    };
+
+    if (nutMic) {
+      nutMic.addEventListener('click', batTatMic);
+    }
+    window.addEventListener('beforeunload', () => {
+      guiTinHieu({ action: 'LEAVE' });
+      if (localStream) {
+        localStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch (_) {}
+        });
+      }
+    });
+
+    const datTatLoa = (tat) => {
+      loaTat = !!tat;
+      remoteAudios.forEach((audio) => {
+        if (audio) audio.muted = loaTat;
+      });
+      if (!loaTat) thuPhatLaiTatCa();
+    };
+
+    return { xuLyTinHieu, khiKetNoi, dong, batTatMic, datTatLoa };
+  }
+
+  function khoiTaoLoaPhong(tuyChon = {}) {
+    let nutLoa = tuyChon.nutLoa || document.getElementById('btn-room-speaker-fab');
+    if (!nutLoa) {
+      const bar = ensureCommsBar();
+      nutLoa = document.createElement('button');
+      nutLoa.id = 'btn-room-speaker-fab';
+      nutLoa.type = 'button';
+      nutLoa.className = 'room-speaker-fab';
+      bar.appendChild(nutLoa);
+    }
+
+    let loaBat = localStorage.getItem('soundSfxEnabled') !== 'false';
+
+    const capNhatNut = () => {
+      nutLoa.innerHTML = loaBat ? ICONS_COMMS.speakerOn : ICONS_COMMS.speakerOff;
+      nutLoa.classList.toggle('is-muted', !loaBat);
+      nutLoa.setAttribute('aria-pressed', loaBat ? 'true' : 'false');
+      nutLoa.setAttribute('aria-label', loaBat ? 'Tắt loa' : 'Bật loa');
+      nutLoa.title = loaBat ? 'Tắt loa' : 'Bật loa';
+    };
+
+    capNhatNut();
+    if (typeof tuyChon.onThayDoi === 'function') {
+      tuyChon.onThayDoi(loaBat);
+    }
+
+    nutLoa.addEventListener('click', () => {
+      loaBat = !loaBat;
+      try {
+        localStorage.setItem('soundSfxEnabled', String(loaBat));
+      } catch (_) {}
+      capNhatNut();
+      if (typeof tuyChon.onThayDoi === 'function') {
+        tuyChon.onThayDoi(loaBat);
+      }
+    });
+
+    return { dangBat: () => loaBat };
+  }
+
   window.KetNoiMayChu = {
     API_GOC,
     WS_GOC,
     NHAN_VAT,
+    ICONS_COMMS,
     layTaiKhoanHienTai,
     luuTaiKhoanHienTai,
     dangXuat,
+    layDanhSachSoHuu,
+    layNhanVatDaChon,
     batBuocDangNhap,
     goiApi,
     dongBoTaiKhoanTuMayChu,
@@ -934,6 +1481,9 @@
     hienThongBao,
     dungThanhDieuHuong,
     ketNoiPhongWebSocket,
-    moBangBanBe
+    moBangBanBe,
+    khoiTaoChatSanh,
+    khoiTaoMicPhong,
+    khoiTaoLoaPhong
   };
 })();

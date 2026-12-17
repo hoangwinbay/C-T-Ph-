@@ -15,6 +15,7 @@ public class NguoiChoi {
     private int soLuotTu;
     private int theRaTu;
     private boolean daPhaSan;
+    private String anhDaiDien;
 
     public NguoiChoi() {}
 
@@ -59,4 +60,7 @@ public class NguoiChoi {
 
     public boolean isDaPhaSan() { return daPhaSan; }
     public void setDaPhaSan(boolean daPhaSan) { this.daPhaSan = daPhaSan; }
+
+    public String getAnhDaiDien() { return anhDaiDien; }
+    public void setAnhDaiDien(String anhDaiDien) { this.anhDaiDien = anhDaiDien; }
 }

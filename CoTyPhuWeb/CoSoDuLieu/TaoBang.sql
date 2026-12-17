@@ -5,8 +5,16 @@
 -- =====================================================================
 
 USE CoTyPhuDB;
+-- 11. Bảng Âm Thanh Lồng Tiếng Nhân Vật
+CREATE TABLE dbo.AmThanhNhanVat (
+    ma_nhan_vat      INT           PRIMARY KEY,
+    ten_nhan_vat     NVARCHAR(100) NOT NULL,
+    am_thanh_nhay    NVARCHAR(MAX) NOT NULL,
+    am_thanh_dap_dat NVARCHAR(MAX) NOT NULL
+);
 GO
 
+IF OBJECT_ID(N'dbo.AmThanhNhanVat', N'U') IS NOT NULL DROP TABLE dbo.AmThanhNhanVat;
 IF OBJECT_ID(N'dbo.LoiMoiPhong', N'U') IS NOT NULL DROP TABLE dbo.LoiMoiPhong;
 IF OBJECT_ID(N'dbo.BanBe', N'U') IS NOT NULL DROP TABLE dbo.BanBe;
 IF OBJECT_ID(N'dbo.LichSuChoi', N'U') IS NOT NULL DROP TABLE dbo.LichSuChoi;
@@ -17,6 +25,13 @@ IF OBJECT_ID(N'dbo.PhongChoi', N'U') IS NOT NULL DROP TABLE dbo.PhongChoi;
 IF OBJECT_ID(N'dbo.GiaoDichXu', N'U') IS NOT NULL DROP TABLE dbo.GiaoDichXu;
 IF OBJECT_ID(N'dbo.DiaDanh', N'U') IS NOT NULL DROP TABLE dbo.DiaDanh;
 IF OBJECT_ID(N'dbo.TaiKhoan', N'U') IS NOT NULL DROP TABLE dbo.TaiKhoan;
+-- 11. Bảng Âm Thanh Lồng Tiếng Nhân Vật
+CREATE TABLE dbo.AmThanhNhanVat (
+    ma_nhan_vat      INT           PRIMARY KEY,
+    ten_nhan_vat     NVARCHAR(100) NOT NULL,
+    am_thanh_nhay    NVARCHAR(MAX) NOT NULL,
+    am_thanh_dap_dat NVARCHAR(MAX) NOT NULL
+);
 GO
 
 -- 1. Bảng Tài Khoản Người Dùng
@@ -27,6 +42,8 @@ CREATE TABLE dbo.TaiKhoan (
     ho_ten             NVARCHAR(100) NOT NULL,
     email              NVARCHAR(120) NULL,
     nhan_vat_mac_dinh  INT           NOT NULL DEFAULT 0,
+    nhan_vat_so_huu    NVARCHAR(100) NOT NULL DEFAULT N'0,1,2,3',
+    anh_dai_dien       NVARCHAR(MAX) NULL,
     so_du_xu           BIGINT        NOT NULL DEFAULT 20000,
     so_tran_thang      INT           NOT NULL DEFAULT 0,
     so_tran_choi       INT           NOT NULL DEFAULT 0,
@@ -161,5 +178,12 @@ CREATE TABLE dbo.LoiMoiPhong (
     loai_phong     NVARCHAR(20)  NOT NULL DEFAULT N'DON',
     trang_thai     NVARCHAR(20)  NOT NULL DEFAULT N'CHO',
     ngay_tao       DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);
+-- 11. Bảng Âm Thanh Lồng Tiếng Nhân Vật
+CREATE TABLE dbo.AmThanhNhanVat (
+    ma_nhan_vat      INT           PRIMARY KEY,
+    ten_nhan_vat     NVARCHAR(100) NOT NULL,
+    am_thanh_nhay    NVARCHAR(MAX) NOT NULL,
+    am_thanh_dap_dat NVARCHAR(MAX) NOT NULL
 );
 GO

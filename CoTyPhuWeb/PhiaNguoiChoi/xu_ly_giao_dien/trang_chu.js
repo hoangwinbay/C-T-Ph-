@@ -8,6 +8,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     batBuocDangNhap,
     layTaiKhoanHienTai,
     luuTaiKhoanHienTai,
+    dongBoTaiKhoanTuMayChu,
+    layDanhSachSoHuu,
+    layNhanVatDaChon,
     dungThanhDieuHuong,
     goiApi,
     dinhDangTienBanCo,
@@ -97,6 +100,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnCloseHistory = document.getElementById('btn-close-history');
   const historyBody = document.getElementById('lich-su-ca-nhan-body');
 
+  const characterGrid = document.querySelector('.character-grid');
+  Object.values(NHAN_VAT).filter((nv) => nv.traPhi).forEach((nv) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'char-card';
+    card.dataset.index = nv.id;
+    card.innerHTML = `<div class="card-img-box"><img src="${nv.chanDung}" alt=""></div><span class="char-name">${nv.ten}</span>`;
+    characterGrid?.appendChild(card);
+  });
   const charCards = document.querySelectorAll('.char-card');
   const selectedStatus = document.getElementById('selected-status');
   const heroCharImg = document.getElementById('hero-char-img');
@@ -104,14 +116,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const heroCharTitle = document.getElementById('hero-char-title');
 
   const tkHienTai = layTaiKhoanHienTai();
-  const savedChar = localStorage.getItem('selectedCharacterIndex');
-  const initialRaw = (tkHienTai && typeof tkHienTai.nhanVatMacDinh === 'number')
-    ? tkHienTai.nhanVatMacDinh
-    : (savedChar !== null ? parseInt(savedChar, 10) : 0);
-
-  let confirmedIndex = Number.isNaN(initialRaw)
-    ? 0
-    : ((initialRaw % NHAN_VAT.length) + NHAN_VAT.length) % NHAN_VAT.length;
+  let confirmedIndex = layNhanVatDaChon();
   let tempSelectedIndex = confirmedIndex;
 
   let musicEnabled = localStorage.getItem('soundMusicEnabled') !== 'false';
@@ -191,65 +196,61 @@ document.addEventListener('DOMContentLoaded', async () => {
     targetScreen?.classList.add('active');
   }
 
-  // Thêm nhân vật mới tại đây: { id, ten, giaXu, anh, moTa, sapRaMat }
-  const SHOP_NHAN_VAT = [
-    ...NHAN_VAT.map((nv) => ({
-      id: nv.id,
-      ten: nv.ten,
-      giaXu: 0,
-      anh: nv.chanDung,
-      moTa: nv.danhHieu || 'Nhân vật mặc định',
-      sapRaMat: false
-    })),
-    { id: 4, ten: 'Nhân vật mới #1', giaXu: 15000, anh: '', moTa: 'Đang cập nhật', sapRaMat: true },
-    { id: 5, ten: 'Nhân vật mới #2', giaXu: 25000, anh: '', moTa: 'Đang cập nhật', sapRaMat: true }
-  ];
+  const giaNhanVat = new Map();
+  let dangTaiGia = false;
+  let dangMua = false;
 
-  // shortcut: lưu nhân vật đã mua & trừ xu cục bộ ở localStorage, chuyển sang API backend khi thêm nhân vật thật vào DB
-  function layKhoaShopSoHuu() {
-    const tk = layTaiKhoanHienTai();
-    return `cotyphu_owned_chars_${(tk && (tk.maTaiKhoan || tk.tenDangNhap)) || 'default'}`;
-  }
-
-  function layDanhSachSoHuu() {
+  async function taiGiaNhanVat() {
+    if (dangTaiGia) return;
+    dangTaiGia = true;
+    giaNhanVat.clear();
+    renderShop();
     try {
-      const raw = localStorage.getItem(layKhoaShopSoHuu());
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+      const danhMuc = await goiApi('/api/xu/cua-hang-nhan-vat');
+      for (const item of Array.isArray(danhMuc) ? danhMuc : []) {
+        if (Number.isInteger(item?.id) && NHAN_VAT[item.id]?.traPhi && Number.isSafeInteger(item.giaXu) && item.giaXu > 0) {
+          giaNhanVat.set(item.id, item.giaXu);
+        }
       }
-    } catch (_) {}
-    return [0, 1, 2, 3];
-  }
-
-  function luuDanhSachSoHuu(ids) {
-    localStorage.setItem(layKhoaShopSoHuu(), JSON.stringify(Array.from(new Set(ids))));
+    } catch (_) {
+      // Không có giá từ máy chủ thì không cho mua.
+    } finally {
+      dangTaiGia = false;
+      renderShop();
+    }
   }
 
   async function muaHoacDungNhanVat(item) {
-    if (!item || item.sapRaMat) return;
-    const owned = layDanhSachSoHuu();
-    if (owned.includes(item.id)) {
+    if (dangMua) return;
+    if (layDanhSachSoHuu().includes(item.id)) {
       await luuNhanVatDaChon(item.id, true);
       renderShop();
       return;
     }
-
     const user = layTaiKhoanHienTai();
-    const soDu = Number((user && user.soDuXu) || 0);
-    if (soDu < item.giaXu) {
-      hienThongBao('⚠️ KHÔNG ĐỦ XU', `Cần ${Number(item.giaXu).toLocaleString('vi-VN')} Xu để mở khóa ${item.ten}.`, 'error');
-      return;
-    }
+    if (!item.traPhi || !giaNhanVat.has(item.id) || !Number.isSafeInteger(user?.maTaiKhoan) || user.maTaiKhoan <= 0) return;
 
-    if (user) {
-      user.soDuXu = soDu - item.giaXu;
-      luuTaiKhoanHienTai(user);
-    }
-    owned.push(item.id);
-    luuDanhSachSoHuu(owned);
-    hienThongBao('🎉 MUA THÀNH CÔNG', `Đã mở khóa ${item.ten}!`, 'success');
+    dangMua = true;
     renderShop();
+    try {
+      const res = await goiApi('/api/xu/mua-nhan-vat', {
+        method: 'POST', credentials: 'same-origin',
+        body: { maTaiKhoan: user.maTaiKhoan, nhanVat: item.id }
+      });
+      const hienTai = layTaiKhoanHienTai();
+      if (hienTai?.maTaiKhoan !== user.maTaiKhoan) return;
+      if (!Number.isSafeInteger(res?.soDuXu) || res.soDuXu < 0 || !Array.isArray(res.nhanVatSoHuu) || !res.nhanVatSoHuu.includes(item.id)) {
+        throw new Error('Máy chủ chưa xác nhận giao dịch.');
+      }
+      luuTaiKhoanHienTai({ ...hienTai, soDuXu: res.soDuXu, nhanVatSoHuu: res.nhanVatSoHuu });
+      capNhatTrangThaiKhoaTheNhanVat();
+      hienThongBao('🎉 MUA THÀNH CÔNG', `Đã mở khóa ${item.ten}!`, 'success');
+    } catch (err) {
+      hienThongBao('⚠️ KHÔNG THỂ MUA', err.message, 'error');
+    } finally {
+      dangMua = false;
+      renderShop();
+    }
   }
 
   function renderShop() {
@@ -261,29 +262,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     const owned = layDanhSachSoHuu();
     shopCharGrid.innerHTML = '';
 
-    SHOP_NHAN_VAT.forEach((item) => {
+    Object.values(NHAN_VAT).forEach((item) => {
       const isOwned = owned.includes(item.id);
       const isEquipped = isOwned && item.id === confirmedIndex;
       const card = document.createElement('div');
       card.className = `shop-item-card${isEquipped ? ' is-equipped' : ''}`;
 
-      const priceText = item.giaXu > 0 ? `${Number(item.giaXu).toLocaleString('vi-VN')} Xu` : 'Miễn phí';
-      const btnClass = item.sapRaMat ? 'is-soon' : (isEquipped ? 'is-equipped' : (isOwned ? 'is-use' : 'is-buy'));
-      const btnText = item.sapRaMat ? 'Sắp ra mắt' : (isEquipped ? 'Đang dùng' : (isOwned ? 'Dùng ngay' : `Mua · ${priceText}`));
+      const gia = giaNhanVat.get(item.id);
+      const priceText = !item.traPhi ? 'Miễn phí' : (gia ? `${gia.toLocaleString('vi-VN')} Xu` : (dangTaiGia ? 'Đang tải giá…' : 'Chưa tải được giá'));
+      const khongCoGia = !isOwned && !gia;
+      const disabled = isEquipped || dangMua || khongCoGia;
+      const btnClass = isEquipped ? 'is-equipped' : (isOwned ? 'is-use' : (khongCoGia ? 'is-soon' : 'is-buy'));
+      const btnText = isEquipped ? 'Đang dùng' : (isOwned ? 'Dùng ngay' : (khongCoGia ? 'Không thể mua' : `Mua · ${priceText}`));
 
       card.innerHTML = `
         <div class="shop-item-img-box">
-          ${item.anh
-            ? `<img src="${item.anh}" alt="${item.ten}">`
-            : `<span class="shop-placeholder-icon">?</span>`}
+          <img src="${item.chanDung}" alt="">
         </div>
         <div class="shop-item-name">${item.ten}</div>
-        <div class="shop-item-price">${item.sapRaMat ? `Dự kiến · ${priceText}` : priceText}</div>
-        <button type="button" class="shop-action-btn ${btnClass}" ${item.sapRaMat || isEquipped ? 'disabled' : ''}>${btnText}</button>
+        <div class="shop-item-price">${priceText}</div>
+        <button type="button" class="shop-action-btn ${btnClass}" ${disabled ? 'disabled' : ''}>${btnText}</button>
       `;
 
       const actionBtn = card.querySelector('.shop-action-btn');
-      if (actionBtn && !item.sapRaMat && !isEquipped) {
+      if (actionBtn && !disabled) {
         actionBtn.addEventListener('click', () => {
           playClickSfx();
           muaHoacDungNhanVat(item);
@@ -306,31 +308,47 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function luuNhanVatDaChon(index, showToast = true) {
-    confirmedIndex = index;
-    localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
-    updateHomeStage();
-
+    if (!layDanhSachSoHuu().includes(index)) return;
     const user = layTaiKhoanHienTai();
     if (user && user.maTaiKhoan) {
       try {
         const capNhat = await goiApi(`/api/tai-khoan/${user.maTaiKhoan}/nhan-vat`, {
           method: 'PUT',
-          body: { nhanVat: confirmedIndex }
+          body: { nhanVat: index }
         });
+        if (layTaiKhoanHienTai()?.maTaiKhoan !== user.maTaiKhoan) return;
         luuTaiKhoanHienTai(capNhat);
         if (showToast) {
-          hienThongBao('✅ ĐÃ LƯU NHÂN VẬT', `Nhân vật mặc định: ${NHAN_VAT[confirmedIndex].ten}`, 'success');
+          hienThongBao('✅ ĐÃ LƯU NHÂN VẬT', `Nhân vật mặc định: ${NHAN_VAT[index].ten}`, 'success');
         }
       } catch (err) {
         hienThongBao('⚠️ LỖI', err.message, 'error');
+        if (NHAN_VAT[index].traPhi) return;
       }
+    } else if (NHAN_VAT[index].traPhi) {
+      return;
     }
+    confirmedIndex = index;
+    localStorage.setItem('selectedCharacterIndex', String(index));
+    updateHomeStage();
+  }
+
+  function capNhatTrangThaiKhoaTheNhanVat() {
+    const owned = layDanhSachSoHuu();
+    charCards.forEach((card) => {
+      const index = parseInt(card.getAttribute('data-index'), 10);
+      const daMo = owned.includes(index);
+      card.style.opacity = daMo ? '' : '0.45';
+      card.title = daMo ? '' : 'Mua trong Cửa Hàng để mở khóa';
+    });
   }
 
   function updateCardSelection(index) {
     tempSelectedIndex = index;
-    charCards.forEach((card, idx) => {
-      card.classList.toggle('active', idx === index);
+    charCards.forEach((card) => {
+      const active = Number(card.dataset.index) === index;
+      card.classList.toggle('active', active);
+      if (card.tagName === 'BUTTON') card.setAttribute('aria-pressed', String(active));
     });
     if (selectedStatus && NHAN_VAT[index]) {
       selectedStatus.innerHTML = `Nhân vật đã chọn: <strong>${NHAN_VAT[index].ten}</strong>`;
@@ -338,8 +356,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   updateHomeStage();
+  capNhatTrangThaiKhoaTheNhanVat();
   updateCardSelection(confirmedIndex);
   renderAudioButtons();
+
+  if (typeof dongBoTaiKhoanTuMayChu === 'function') {
+    dongBoTaiKhoanTuMayChu().then((moi) => {
+      if (moi && typeof moi.nhanVatMacDinh === 'number' && layDanhSachSoHuu().includes(moi.nhanVatMacDinh)) {
+        confirmedIndex = moi.nhanVatMacDinh;
+      }
+      if (!layDanhSachSoHuu().includes(confirmedIndex)) confirmedIndex = 0;
+      capNhatTrangThaiKhoaTheNhanVat();
+      updateHomeStage();
+      updateCardSelection(confirmedIndex);
+    }).catch(() => {});
+  }
 
   document.addEventListener('pointerdown', () => {
     ensureAudioContext();
@@ -348,6 +379,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   btnOpenSelect?.addEventListener('click', () => {
     playClickSfx();
+    capNhatTrangThaiKhoaTheNhanVat();
     updateCardSelection(confirmedIndex);
     showScreen(selectScreen);
   });
@@ -357,6 +389,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       playClickSfx();
       const index = parseInt(card.getAttribute('data-index'), 10);
       if (!Number.isNaN(index)) {
+        if (!layDanhSachSoHuu().includes(index)) {
+          const ten = (NHAN_VAT[index] && NHAN_VAT[index].ten) || 'nhân vật này';
+          hienThongBao('🔒 CHƯA SỞ HỮU', `Hãy mua ${ten} trong Cửa Hàng!`, 'error');
+          return;
+        }
         updateCardSelection(index);
       }
     });
@@ -364,6 +401,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   btnConfirmChar?.addEventListener('click', async () => {
     playClickSfx();
+    if (!layDanhSachSoHuu().includes(tempSelectedIndex)) {
+      const ten = (NHAN_VAT[tempSelectedIndex] && NHAN_VAT[tempSelectedIndex].ten) || 'nhân vật này';
+      hienThongBao('🔒 CHƯA SỞ HỮU', `Hãy mua ${ten} trong Cửa Hàng!`, 'error');
+      return;
+    }
     showScreen(homeScreen);
     await luuNhanVatDaChon(tempSelectedIndex, true);
   });
@@ -425,8 +467,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   btnOpenShop?.addEventListener('click', () => {
     playClickSfx();
-    renderShop();
     showScreen(shopScreen);
+    taiGiaNhanVat();
   });
 
   btnCloseShop?.addEventListener('click', () => {

@@ -3,7 +3,7 @@
 // =====================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-  const { batBuocDangNhap, layTaiKhoanHienTai, dungThanhDieuHuong, goiApi, hienThongBao } = window.KetNoiMayChu;
+  const { batBuocDangNhap, layTaiKhoanHienTai, layNhanVatDaChon, dungThanhDieuHuong, goiApi, hienThongBao } = window.KetNoiMayChu;
 
   if (!batBuocDangNhap()) return;
 
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
             vonKhoiDiem,
             thoiGianTranPhut,
             choPhepBot,
-            nhanVat: tk ? tk.nhanVatMacDinh : 0
+            nhanVat: layNhanVatDaChon()
           }
         });
         hienThongBao('🎉 ĐÃ TẠO PHÒNG', `Mã phòng của bạn: #${phong.maCode}`, 'success');

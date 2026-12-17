@@ -9,15 +9,34 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.sql.DataSource;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 @Configuration
 public class CauHinhCoSoDuLieu {
 
     private static final Logger log = LoggerFactory.getLogger(CauHinhCoSoDuLieu.class);
+
+    @Value("${cotyphu.db.postgres.url:}")
+    private String postgresUrl;
+
+    @Value("${cotyphu.db.postgres.username:}")
+    private String postgresUser;
+
+    @Value("${cotyphu.db.postgres.password:}")
+    private String postgresPass;
 
     @Value("${cotyphu.db.mssql.url}")
     private String mssqlUrl;
@@ -42,7 +61,15 @@ public class CauHinhCoSoDuLieu {
     @Bean
     public DataSource dataSource() {
         HikariConfig cfg = new HikariConfig();
-        if (canConnectMssql()) {
+        if (postgresUrl != null && !postgresUrl.isBlank()) {
+            usingMssql = false;
+            String[] pg = parsePostgresConfig(postgresUrl, postgresUser, postgresPass);
+            cfg.setJdbcUrl(pg[0]);
+            if (pg[1] != null && !pg[1].isBlank()) cfg.setUsername(pg[1]);
+            if (pg[2] != null && !pg[2].isBlank()) cfg.setPassword(pg[2]);
+            cfg.setDriverClassName("org.postgresql.Driver");
+            log.info("Da ket noi toi PostgreSQL ben vung qua DATABASE_URL.");
+        } else if (canConnectMssql()) {
             usingMssql = true;
             cfg.setJdbcUrl(mssqlUrl);
             cfg.setUsername(mssqlUser);
@@ -51,14 +78,73 @@ public class CauHinhCoSoDuLieu {
             log.info("Da ket noi thanh cong toi Microsoft SQL Server (CoTyPhuDB).");
         } else {
             usingMssql = false;
+            diChuyenDuLieuH2CuNeuCan(h2Url);
             cfg.setJdbcUrl(h2Url);
             cfg.setUsername(h2User);
             cfg.setPassword(h2Pass);
             cfg.setDriverClassName("org.h2.Driver");
-            log.info("SQL Server chua cau hinh hoac khong phan hoi -> su dung CSDL H2 nhung ben vung tai ./data/cotyphu_db.");
+            log.info("Su dung CSDL H2 ben vung co dinh tai {}.", h2Url);
         }
         cfg.setMaximumPoolSize(10);
         return new HikariDataSource(cfg);
+    }
+
+    public static String[] parsePostgresConfig(String rawUrl, String fallbackUser, String fallbackPass) {
+        String trimmed = rawUrl == null ? "" : rawUrl.trim();
+        if (trimmed.startsWith("jdbc:postgresql://")) {
+            return new String[]{trimmed, fallbackUser, fallbackPass};
+        }
+        if (trimmed.startsWith("postgres://") || trimmed.startsWith("postgresql://")) {
+            URI uri = URI.create(trimmed);
+            String user = fallbackUser;
+            String pass = fallbackPass;
+            String userInfo = uri.getRawUserInfo();
+            if (userInfo != null && !userInfo.isBlank()) {
+                int colon = userInfo.indexOf(':');
+                if (colon >= 0) {
+                    user = URLDecoder.decode(userInfo.substring(0, colon), StandardCharsets.UTF_8);
+                    pass = URLDecoder.decode(userInfo.substring(colon + 1), StandardCharsets.UTF_8);
+                } else {
+                    user = URLDecoder.decode(userInfo, StandardCharsets.UTF_8);
+                }
+            }
+            StringBuilder jdbc = new StringBuilder("jdbc:postgresql://").append(uri.getHost());
+            if (uri.getPort() > 0) jdbc.append(':').append(uri.getPort());
+            jdbc.append(uri.getRawPath() == null || uri.getRawPath().isEmpty() ? "/" : uri.getRawPath());
+            if (uri.getRawQuery() != null && !uri.getRawQuery().isBlank()) {
+                jdbc.append('?').append(uri.getRawQuery());
+            }
+            return new String[]{jdbc.toString(), user, pass};
+        }
+        return new String[]{trimmed, fallbackUser, fallbackPass};
+    }
+
+    private void diChuyenDuLieuH2CuNeuCan(String h2JdbcUrl) {
+        if (h2JdbcUrl == null || !h2JdbcUrl.startsWith("jdbc:h2:file:")) return;
+        try {
+            String rawPath = h2JdbcUrl.substring("jdbc:h2:file:".length());
+            int semi = rawPath.indexOf(';');
+            String basePath = semi >= 0 ? rawPath.substring(0, semi) : rawPath;
+            Path targetMvDb = Paths.get(basePath + ".mv.db").toAbsolutePath().normalize();
+            if (targetMvDb.getParent() != null) {
+                Files.createDirectories(targetMvDb.getParent());
+            }
+            if (Files.exists(targetMvDb)) return;
+
+            Path[] legacyCandidates = new Path[]{
+                    Paths.get("./data/cotyphu_db.mv.db").toAbsolutePath().normalize(),
+                    Paths.get("CoTyPhuWeb/MayChuJava/data/cotyphu_db.mv.db").toAbsolutePath().normalize()
+            };
+            for (Path legacy : legacyCandidates) {
+                if (Files.exists(legacy) && !legacy.equals(targetMvDb)) {
+                    Files.copy(legacy, targetMvDb);
+                    log.info("Da di chuyen du lieu H2 cu tu {} sang thu muc co dinh {}.", legacy, targetMvDb);
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Khong the kiem tra/di chuyen du lieu H2 cu: {}", e.getMessage());
+        }
     }
 
     private boolean canConnectMssql() {
@@ -73,14 +159,41 @@ public class CauHinhCoSoDuLieu {
     }
 
     @Bean
-    public CommandLineRunner khoiTaoDuLieuBanDau(JdbcTemplate jdbc) {
+    public CommandLineRunner khoiTaoDuLieuBanDau(JdbcTemplate jdbc, PlatformTransactionManager transactionManager) {
         return args -> {
             if (!usingMssql) {
                 taoBangChoH2(jdbc);
             }
+            boSungCotAnhDaiDienNeuThieu(jdbc);
             napDuLieuDiaDanhNeuTrong(jdbc);
             napTaiKhoanMauNeuTrong(jdbc);
+            taoBangAmThanhNhanVatNeuThieu(jdbc);
+            String taoCuaHang = "(ma_nhan_vat INT PRIMARY KEY, ten_nhan_vat %s(100) NOT NULL, gia_xu BIGINT NOT NULL CHECK (gia_xu > 0))";
+            if (usingMssql) {
+                jdbc.execute("IF OBJECT_ID('NhanVatCuaHang', 'U') IS NULL CREATE TABLE NhanVatCuaHang " + taoCuaHang.formatted("NVARCHAR"));
+            } else {
+                jdbc.execute("CREATE TABLE IF NOT EXISTS NhanVatCuaHang " + taoCuaHang.formatted("VARCHAR"));
+            }
+            new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+                xoaNhanVatDaNgung(jdbc);
+                napNhanVatCuaHang(jdbc);
+            });
         };
+    }
+
+    private void boSungCotAnhDaiDienNeuThieu(JdbcTemplate jdbc) {
+        try {
+            if (usingMssql) {
+                jdbc.execute("IF COL_LENGTH('TaiKhoan', 'anh_dai_dien') IS NULL ALTER TABLE TaiKhoan ADD anh_dai_dien NVARCHAR(MAX)");
+                jdbc.execute("IF COL_LENGTH('TaiKhoan', 'nhan_vat_so_huu') IS NULL ALTER TABLE TaiKhoan ADD nhan_vat_so_huu NVARCHAR(100) NOT NULL DEFAULT N'0,1,2,3'");
+            } else {
+                jdbc.execute("ALTER TABLE TaiKhoan ADD COLUMN IF NOT EXISTS anh_dai_dien TEXT");
+                jdbc.execute("ALTER TABLE TaiKhoan ADD COLUMN IF NOT EXISTS nhan_vat_so_huu VARCHAR(100) DEFAULT '0,1,2,3'");
+                jdbc.update("UPDATE TaiKhoan SET nhan_vat_so_huu = '0,1,2,3' WHERE nhan_vat_so_huu IS NULL OR nhan_vat_so_huu = ''");
+            }
+        } catch (Exception e) {
+            log.warn("Bo sung cot anh_dai_dien: {}", e.getMessage());
+        }
     }
 
     private void taoBangChoH2(JdbcTemplate jdbc) {
@@ -92,6 +205,8 @@ public class CauHinhCoSoDuLieu {
                 ho_ten VARCHAR(100) NOT NULL,
                 email VARCHAR(120),
                 nhan_vat_mac_dinh INT NOT NULL DEFAULT 0,
+                nhan_vat_so_huu VARCHAR(100) NOT NULL DEFAULT '0,1,2,3',
+                anh_dai_dien TEXT,
                 so_du_xu BIGINT NOT NULL DEFAULT 20000,
                 so_tran_thang INT NOT NULL DEFAULT 0,
                 so_tran_choi INT NOT NULL DEFAULT 0,
@@ -237,6 +352,62 @@ public class CauHinhCoSoDuLieu {
                 ngay_tao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
             """);
+
+        jdbc.execute("""
+            CREATE TABLE IF NOT EXISTS AmThanhNhanVat (
+                ma_nhan_vat INT PRIMARY KEY,
+                ten_nhan_vat VARCHAR(100) NOT NULL,
+                am_thanh_nhay TEXT NOT NULL,
+                am_thanh_dap_dat TEXT NOT NULL
+            )
+            """);
+    }
+
+    private void taoBangAmThanhNhanVatNeuThieu(JdbcTemplate jdbc) {
+        if (usingMssql) {
+            jdbc.execute("""
+                IF OBJECT_ID('AmThanhNhanVat', 'U') IS NULL
+                CREATE TABLE AmThanhNhanVat (
+                    ma_nhan_vat INT PRIMARY KEY,
+                    ten_nhan_vat NVARCHAR(100) NOT NULL,
+                    am_thanh_nhay NVARCHAR(MAX) NOT NULL,
+                    am_thanh_dap_dat NVARCHAR(MAX) NOT NULL
+                )
+                """);
+        }
+    }
+
+    private void napNhanVatCuaHang(JdbcTemplate jdbc) {
+        String[] ten = {"Cáo Quạt", "Hươu Cao Cổ", "Lừa Cà Rốt", "Ếch Rapper"};
+        for (int i = 0; i < ten.length; i++) {
+            int id = i + 6;
+            jdbc.update("""
+                INSERT INTO NhanVatCuaHang (ma_nhan_vat, ten_nhan_vat, gia_xu)
+                SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM NhanVatCuaHang WHERE ma_nhan_vat = ?)
+                """, id, ten[i], 20000L, id);
+        }
+    }
+
+    private void xoaNhanVatDaNgung(JdbcTemplate jdbc) {
+        int amThanh = jdbc.update("DELETE FROM AmThanhNhanVat WHERE ma_nhan_vat IN (4, 5)");
+        int macDinh = jdbc.update("UPDATE TaiKhoan SET nhan_vat_mac_dinh = 0 WHERE nhan_vat_mac_dinh IN (4, 5)");
+        int phong = jdbc.update("UPDATE NguoiChoi SET nhan_vat = 0 WHERE nhan_vat IN (4, 5)");
+        int lichSu = jdbc.update("UPDATE LichSuChoi SET nhan_vat = 0 WHERE nhan_vat IN (4, 5)");
+        var soHuuCu = jdbc.queryForList("""
+            SELECT ma_tai_khoan, nhan_vat_so_huu FROM TaiKhoan
+            WHERE nhan_vat_so_huu LIKE '%4%' OR nhan_vat_so_huu LIKE '%5%'
+            """);
+        int soHuu = 0;
+        for (var row : soHuuCu) {
+            String cu = (String) row.get("nhan_vat_so_huu");
+            String moi = Arrays.stream(cu.split(",", -1))
+                    .filter(id -> !id.trim().equals("4") && !id.trim().equals("5"))
+                    .collect(Collectors.joining(","));
+            if (!cu.equals(moi)) {
+                soHuu += jdbc.update("UPDATE TaiKhoan SET nhan_vat_so_huu = ? WHERE ma_tai_khoan = ?", moi, row.get("ma_tai_khoan"));
+            }
+        }
+        log.info("Da don nhan vat 4/5: am thanh={}, mac dinh={}, nguoi choi={}, lich su={}, so huu={}.", amThanh, macDinh, phong, lichSu, soHuu);
     }
 
     private void napDuLieuDiaDanhNeuTrong(JdbcTemplate jdbc) {

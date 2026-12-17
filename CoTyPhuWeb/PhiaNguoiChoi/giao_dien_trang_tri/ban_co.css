@@ -2330,6 +2330,41 @@ body.airport-selecting::before {
   gap: 4px;
 }
 
+.ctp-ico-svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ban-co-mini-btn.icon-only {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.ban-co-mini-btn.mic {
+  background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+  box-shadow: 0 2px 0 #334155;
+}
+
+.ban-co-mini-btn.mic.is-mic-on {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  box-shadow: 0 2px 0 #15803d;
+}
+
+.ban-co-mini-btn.speaker {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  box-shadow: 0 2px 0 #92400e;
+}
+
+.ban-co-mini-btn.speaker.is-muted {
+  background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+  box-shadow: 0 2px 0 #334155;
+}
+
 .ban-co-mini-btn.exit {
   background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
   box-shadow: 0 2px 0 #991b1b;

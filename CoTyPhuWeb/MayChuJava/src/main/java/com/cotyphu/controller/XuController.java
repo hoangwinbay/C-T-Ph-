@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -77,6 +78,38 @@ public class XuController {
             long soDuMoi = xuDAO.thayDoiXu(maTaiKhoan, soXu, "NAP_XU", tenGoi);
             return ResponseEntity.ok(Map.of("soDuXu", soDuMoi, "thongBao", tenGoi));
         } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("loi", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/cua-hang-nhan-vat")
+    public List<XuDAO.NhanVatCuaHang> layNhanVatCuaHang() {
+        return xuDAO.layNhanVatCuaHang();
+    }
+
+    @PostMapping("/mua-nhan-vat")
+    public ResponseEntity<?> muaNhanVat(@RequestBody Map<String, Object> body,
+                                      @SessionAttribute(name = TaiKhoanController.TAI_KHOAN_PHIEN, required = false) Integer maPhien) {
+        if (maPhien == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("loi", "Hãy đăng nhập lại để mua nhân vật."));
+        }
+        if (!(body.get("maTaiKhoan") instanceof Integer maTaiKhoan) || !maPhien.equals(maTaiKhoan)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("loi", "Phiên đăng nhập không khớp tài khoản mua."));
+        }
+        if (!(body.get("nhanVat") instanceof Integer nhanVat) || !TaiKhoanDAO.nhanVatTraPhi(nhanVat)) {
+            return ResponseEntity.badRequest().body(Map.of("loi", "Thông tin mua nhân vật không hợp lệ."));
+        }
+        try {
+            long soDuMoi = xuDAO.muaNhanVat(maTaiKhoan, nhanVat);
+            List<Integer> nhanVatSoHuu = taiKhoanDAO.timTheoMa(maTaiKhoan)
+                    .map(TaiKhoan::getNhanVatSoHuu)
+                    .orElse(List.of(0, 1, 2, 3));
+            return ResponseEntity.ok(Map.of(
+                    "soDuXu", soDuMoi,
+                    "nhanVatSoHuu", nhanVatSoHuu,
+                    "thongBao", "Mua nhân vật thành công!"
+            ));
+        } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body(Map.of("loi", e.getMessage()));
         }
     }

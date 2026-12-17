@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     NHAN_VAT,
     batBuocDangNhap,
     layTaiKhoanHienTai,
+    layNhanVatDaChon,
     dungThanhDieuHuong,
     goiApi,
     dinhDangXu,
@@ -97,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body: {
           maTaiKhoan: tk ? tk.maTaiKhoan : null,
           tenHienThi: tk ? tk.hoTen : 'Du Khách Di Sản',
-          nhanVat: tk ? tk.nhanVatMacDinh : 0,
+          nhanVat: layNhanVatDaChon(),
           matKhauPhong
         }
       });

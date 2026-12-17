@@ -12,9 +12,16 @@ import java.security.MessageDigest;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 @Repository
 public class TaiKhoanDAO {
@@ -33,6 +40,8 @@ public class TaiKhoanDAO {
         tk.setHoTen(rs.getString("ho_ten"));
         tk.setEmail(rs.getString("email"));
         tk.setNhanVatMacDinh(rs.getInt("nhan_vat_mac_dinh"));
+        tk.setNhanVatSoHuu(parseNhanVatSoHuu(rs.getString("nhan_vat_so_huu")));
+        tk.setAnhDaiDien(rs.getString("anh_dai_dien"));
         tk.setSoDuXu(rs.getLong("so_du_xu"));
         tk.setSoTranThang(rs.getInt("so_tran_thang"));
         tk.setSoTranChoi(rs.getInt("so_tran_choi"));
@@ -105,9 +114,66 @@ public class TaiKhoanDAO {
         return Optional.of(tk);
     }
 
+    public static boolean nhanVatTraPhi(int id) {
+        return id >= 6 && id <= 9;
+    }
+
+    private static boolean nhanVatHopLe(int id) {
+        return (id >= 0 && id <= 3) || nhanVatTraPhi(id);
+    }
+
+    public static List<Integer> parseNhanVatSoHuu(String raw) {
+        Set<Integer> ids = new TreeSet<>(List.of(0, 1, 2, 3));
+        if (raw != null && !raw.isBlank()) {
+            for (String part : raw.split(",")) {
+                String trimmed = part.trim();
+                if (!trimmed.isEmpty()) {
+                    try {
+                        int val = Integer.parseInt(trimmed);
+                        if (nhanVatHopLe(val)) ids.add(val);
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+        }
+        return new ArrayList<>(ids);
+    }
+
+    public static String formatNhanVatSoHuu(Collection<Integer> ids) {
+        Set<Integer> merged = new TreeSet<>(List.of(0, 1, 2, 3));
+        if (ids != null) {
+            for (Integer id : ids) {
+                if (id != null && nhanVatHopLe(id)) merged.add(id);
+            }
+        }
+        return merged.stream().map(String::valueOf).collect(Collectors.joining(","));
+    }
+
+    public boolean daSoHuuNhanVat(int maTaiKhoan, int nhanVat) {
+        if (nhanVat >= 0 && nhanVat <= 3) return true;
+        return nhanVatTraPhi(nhanVat) && timTheoMa(maTaiKhoan)
+                .map(TaiKhoan::getNhanVatSoHuu)
+                .map(ds -> ds.contains(nhanVat))
+                .orElse(false);
+    }
+
+    public List<Integer> themNhanVatSoHuu(int maTaiKhoan, int nhanVat) {
+        List<Integer> hienTai = timTheoMa(maTaiKhoan)
+                .map(TaiKhoan::getNhanVatSoHuu)
+                .orElseGet(() -> parseNhanVatSoHuu(null));
+        Set<Integer> moi = new TreeSet<>(hienTai);
+        if (nhanVatHopLe(nhanVat)) moi.add(nhanVat);
+        String formatted = formatNhanVatSoHuu(moi);
+        jdbc.update("UPDATE TaiKhoan SET nhan_vat_so_huu = ? WHERE ma_tai_khoan = ?", formatted, maTaiKhoan);
+        return new ArrayList<>(moi);
+    }
+
     public void capNhatNhanVat(int maTaiKhoan, int nhanVat) {
-        int nv = Math.max(0, Math.min(3, nhanVat));
+        int nv = daSoHuuNhanVat(maTaiKhoan, nhanVat) ? nhanVat : 0;
         jdbc.update("UPDATE TaiKhoan SET nhan_vat_mac_dinh = ? WHERE ma_tai_khoan = ?", nv, maTaiKhoan);
+    }
+
+    public void capNhatAnhDaiDien(int maTaiKhoan, String anhDaiDien) {
+        jdbc.update("UPDATE TaiKhoan SET anh_dai_dien = ? WHERE ma_tai_khoan = ?", anhDaiDien, maTaiKhoan);
     }
 
     public void capNhatThongKeTranDau(int maTaiKhoan, boolean laNguoiThang) {
@@ -123,5 +189,17 @@ public class TaiKhoanDAO {
         return jdbc.query(
                 "SELECT * FROM TaiKhoan ORDER BY so_du_xu DESC, so_tran_thang DESC OFFSET 0 ROWS FETCH NEXT ? ROWS ONLY",
                 mapper, limit);
+    }
+
+    public Map<Integer, Map<String, String>> layTatCaAmThanhNhanVat() {
+        Map<Integer, Map<String, String>> ketQua = new HashMap<>();
+        jdbc.query("SELECT ma_nhan_vat, am_thanh_nhay, am_thanh_dap_dat FROM AmThanhNhanVat", rs -> {
+            int ma = rs.getInt("ma_nhan_vat");
+            Map<String, String> item = new HashMap<>();
+            item.put("amThanhNhay", rs.getString("am_thanh_nhay"));
+            item.put("amThanhDapDat", rs.getString("am_thanh_dap_dat"));
+            ketQua.put(ma, item);
+        });
+        return ketQua;
     }
 }

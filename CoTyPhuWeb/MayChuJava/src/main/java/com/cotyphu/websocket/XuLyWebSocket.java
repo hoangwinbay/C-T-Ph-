@@ -31,6 +31,7 @@ public class XuLyWebSocket extends TextWebSocketHandler {
 
     private final Map<String, Set<WebSocketSession>> kenhPhong = new ConcurrentHashMap<>();
     private final Map<String, String> phienToiPhong = new ConcurrentHashMap<>();
+    private final Map<String, Integer> phienToiTaiKhoan = new ConcurrentHashMap<>();
 
     public XuLyWebSocket(ObjectMapper objectMapper, PhongDAO phongDAO, QuanLyLuotChoi quanLyLuotChoi) {
         this.objectMapper = objectMapper;
@@ -41,6 +42,10 @@ public class XuLyWebSocket extends TextWebSocketHandler {
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
         Map<String, String> query = tachThamSoQuery(session.getUri());
+        Integer maTk = parseIntOrNull(query.get("maTaiKhoan"));
+        if (maTk != null) {
+            phienToiTaiKhoan.put(session.getId(), maTk);
+        }
         String maCode = query.get("phong");
         if (maCode != null && !maCode.isBlank()) {
             ganPhienVaoPhong(session, maCode);
@@ -56,10 +61,19 @@ public class XuLyWebSocket extends TextWebSocketHandler {
 
         if (maCode.isEmpty()) return;
 
+        Integer maTkMsg = msg.get("maTaiKhoan") instanceof Number n ? n.intValue() : null;
+        if (maTkMsg != null) {
+            phienToiTaiKhoan.putIfAbsent(session.getId(), maTkMsg);
+        }
+        Integer maTk = phienToiTaiKhoan.getOrDefault(session.getId(), maTkMsg);
+
         switch (loai) {
             case "DANG_KY_PHONG" -> {
+                String cu = phienToiPhong.get(session.getId());
                 ganPhienVaoPhong(session, maCode);
-                guiTrangThaiHienTaiChoPhien(session, maCode);
+                if (!maCode.equals(cu)) {
+                    guiTrangThaiHienTaiChoPhien(session, maCode);
+                }
             }
             case "CHAT_PHONG" -> {
                 String noiDung = String.valueOf(msg.getOrDefault("noiDung", "")).trim();
@@ -76,6 +90,11 @@ public class XuLyWebSocket extends TextWebSocketHandler {
                 phatThongDiepPhong(maCode, payload, null);
             }
             case "TUNG_XUC_XAC" -> {
+                Integer seat = msg.get("viTriGhe") instanceof Number n ? n.intValue() : null;
+                if (seat != null && !quanLyLuotChoi.kiemTraQuyenHanhDong(maCode, maTk, seat)) {
+                    guiTrangThaiHienTaiChoPhien(session, maCode);
+                    return;
+                }
                 int[] kq = quanLyLuotChoi.getXucXac().tungHaiXucXac();
                 Map<String, Object> payload = new HashMap<>();
                 payload.put("loai", "TUNG_XUC_XAC");
@@ -85,21 +104,73 @@ public class XuLyWebSocket extends TextWebSocketHandler {
                 payload.put("xucXac2", kq[1]);
                 phatThongDiepPhong(maCode, payload, null);
             }
+            case "DONG_BO_DI_CHUYEN" -> {
+                Integer seat = msg.get("viTriGhe") instanceof Number n ? n.intValue() : null;
+                if (!quanLyLuotChoi.kiemTraQuyenHanhDong(maCode, maTk, seat)) {
+                    guiTrangThaiHienTaiChoPhien(session, maCode);
+                    return;
+                }
+                phatThongDiepPhong(maCode, msg, session.getId());
+            }
             case "SU_KIEN_BAN_CO" -> {
+                Integer expectedSeat = msg.get("expectedSeat") instanceof Number n ? n.intValue()
+                        : (msg.get("nguoiGuiGhe") instanceof Number n2 ? n2.intValue() : null);
                 Object snap = msg.get("trangThaiDongBo");
                 if (snap instanceof Map<?, ?> mapSnap) {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> castSnap = (Map<String, Object>) mapSnap;
-                    quanLyLuotChoi.capNhatBanSaoTrangThai(maCode, castSnap);
+                    QuanLyLuotChoi.KetQuaDongBo kq = quanLyLuotChoi.xacThucVaCapNhatTrangThai(
+                            maCode, maTk, expectedSeat, castSnap);
+                    if (!kq.hopLe()) {
+                        if (kq.trangThaiHienTai() != null) {
+                            guiMotPhien(session, Map.of(
+                                    "loai", "DONG_BO_VAN_CHOI",
+                                    "hieuChinh", true,
+                                    "maCode", maCode,
+                                    "trangThaiDongBo", kq.trangThaiHienTai()
+                            ));
+                        }
+                        return;
+                    }
+                    Map<String, Object> outMsg = new HashMap<>(msg);
+                    outMsg.put("trangThaiDongBo", kq.trangThaiHienTai());
+                    outMsg.put("seq", kq.seq());
+                    phatThongDiepPhong(maCode, outMsg, session.getId());
+                    guiMotPhien(session, Map.of(
+                            "loai", "XAC_NHAN_DONG_BO",
+                            "maCode", maCode,
+                            "seq", kq.seq()
+                    ));
+                    return;
                 }
                 phatThongDiepPhong(maCode, msg, session.getId());
             }
+            case "NGUOI_CHOI_THOAT_TRAN" -> {
+                Integer seat = msg.get("viTriGhe") instanceof Number n ? n.intValue() : null;
+                if (seat == null || !quanLyLuotChoi.kiemTraQuyenSoHuuGhe(maCode, maTk, seat)) {
+                    return;
+                }
+                Map<String, Object> updatedSnap = quanLyLuotChoi.ghiNhanThoatTranTrongCache(maCode, seat);
+                Map<String, Object> outMsg = new HashMap<>(msg);
+                if (updatedSnap != null) {
+                    outMsg.put("trangThaiDongBo", updatedSnap);
+                }
+                phatThongDiepPhong(maCode, outMsg, session.getId());
+            }
+            case "KET_THUC_VAN" -> {
+                if (!quanLyLuotChoi.laThanhVienPhong(maCode, maTk)) {
+                    return;
+                }
+                phatThongDiepPhong(maCode, msg, session.getId());
+            }
+            case "DONG_BO_VAN_CHOI", "XAC_NHAN_DONG_BO" -> { /* Chỉ máy chủ gửi. */ }
             default -> phatThongDiepPhong(maCode, msg, session.getId());
         }
     }
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        phienToiTaiKhoan.remove(session.getId());
         String maCode = phienToiPhong.remove(session.getId());
         if (maCode != null) {
             Set<WebSocketSession> set = kenhPhong.get(maCode);
@@ -107,6 +178,15 @@ public class XuLyWebSocket extends TextWebSocketHandler {
                 set.remove(session);
                 if (set.isEmpty()) kenhPhong.remove(maCode);
             }
+        }
+    }
+
+    private Integer parseIntOrNull(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            return Integer.valueOf(raw.trim());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 

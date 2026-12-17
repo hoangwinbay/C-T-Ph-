@@ -8,3 +8,5 @@ services:
     envVars:
       - key: COTYPHU_FRONTEND_DIR
         value: /app/PhiaNguoiChoi
+      - key: DATABASE_URL
+        sync: false

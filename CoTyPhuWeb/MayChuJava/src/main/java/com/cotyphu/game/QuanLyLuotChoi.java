@@ -12,10 +12,13 @@ import com.cotyphu.model.VanChoi;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -31,7 +34,11 @@ public class QuanLyLuotChoi {
 
     // Luu ban sao trang thai van choi truc tuyen de dong bo cho nguoi vao lai phong
     private final Map<String, Map<String, Object>> trangThaiPhongCache = new ConcurrentHashMap<>();
+    private final Map<String, Long> trangThaiSeqCache = new ConcurrentHashMap<>();
+    private final Map<String, Object> khoaPhongCache = new ConcurrentHashMap<>();
     private final Map<Integer, Boolean> vanDaKetThucSet = new ConcurrentHashMap<>();
+
+    public record KetQuaDongBo(boolean hopLe, long seq, Map<String, Object> trangThaiHienTai) {}
 
     public QuanLyLuotChoi(PhongDAO phongDAO, VanChoiDAO vanChoiDAO, TaiKhoanDAO taiKhoanDAO,
                           XuDAO xuDAO, LichSuDAO lichSuDAO) {
@@ -84,10 +91,207 @@ public class QuanLyLuotChoi {
         VanChoi van = vanChoiDAO.taoVanMoi(phong.getMaPhong(), phong.getThoiGianTranPhut() * 60);
         PhongChoi capNhat = phongDAO.timTheoMaCode(maCode).orElseThrow();
 
+        String codeKey = capNhat.getMaCode().toUpperCase();
+        trangThaiPhongCache.remove(codeKey);
+        trangThaiSeqCache.remove(codeKey);
+
         Map<String, Object> payload = new HashMap<>();
         payload.put("phong", capNhat);
         payload.put("vanChoi", van);
         return payload;
+    }
+
+    private Object layKhoaPhong(String code) {
+        return khoaPhongCache.computeIfAbsent(code, k -> new Object());
+    }
+
+    private int timGheHienTai(PhongChoi phong, Map<String, Object> snap) {
+        if (snap != null && snap.get("currentPlayerIndex") instanceof Number n) {
+            return n.intValue();
+        }
+        return phong.getDanhSachNguoiChoi().stream()
+                .mapToInt(NguoiChoi::getViTriGhe)
+                .min()
+                .orElse(0);
+    }
+
+    private Integer timMaTaiKhoanDieuPhoiBot(PhongChoi phong, Map<String, Object> snap) {
+        Set<Integer> bankruptSeats = new HashSet<>();
+        if (snap != null && snap.get("players") instanceof List<?> playersList) {
+            for (Object item : playersList) {
+                if (item instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("isBankrupt"))
+                        && m.get("index") instanceof Number idx) {
+                    bankruptSeats.add(idx.intValue());
+                }
+            }
+        }
+        for (NguoiChoi nc : phong.getDanhSachNguoiChoi()) {
+            if (!nc.isLaBot() && nc.getMaTaiKhoan() != null && !bankruptSeats.contains(nc.getViTriGhe())) {
+                return nc.getMaTaiKhoan();
+            }
+        }
+        for (NguoiChoi nc : phong.getDanhSachNguoiChoi()) {
+            if (!nc.isLaBot() && nc.getMaTaiKhoan() != null) {
+                return nc.getMaTaiKhoan();
+            }
+        }
+        return null;
+    }
+
+    private boolean laNguoiDieuKhienGheHopLe(PhongChoi phong, Map<String, Object> snap, Integer maTaiKhoan, int seat) {
+        NguoiChoi gheTarget = null;
+        for (NguoiChoi nc : phong.getDanhSachNguoiChoi()) {
+            if (nc.getViTriGhe() == seat) {
+                gheTarget = nc;
+                break;
+            }
+        }
+        if (gheTarget == null) return false;
+        if (gheTarget.isLaBot()) {
+            Integer coord = timMaTaiKhoanDieuPhoiBot(phong, snap);
+            return maTaiKhoan != null && maTaiKhoan.equals(coord);
+        }
+        return gheTarget.getMaTaiKhoan() == null || gheTarget.getMaTaiKhoan().equals(maTaiKhoan);
+    }
+
+    public boolean kiemTraQuyenHanhDong(String maCode, Integer maTaiKhoan, Integer requestedSeat) {
+        if (maCode == null || maCode.isBlank()) return false;
+        String code = maCode.trim().toUpperCase();
+        synchronized (layKhoaPhong(code)) {
+            PhongChoi phong = phongDAO.timTheoMaCode(code).orElse(null);
+            if (phong == null) return false;
+            Map<String, Object> snap = trangThaiPhongCache.get(code);
+            int currentSeat = timGheHienTai(phong, snap);
+            if (requestedSeat != null && requestedSeat != currentSeat) {
+                return false;
+            }
+            return laNguoiDieuKhienGheHopLe(phong, snap, maTaiKhoan, currentSeat);
+        }
+    }
+
+    public boolean laThanhVienPhong(String maCode, Integer maTaiKhoan) {
+        if (maCode == null || maCode.isBlank() || maTaiKhoan == null) return false;
+        PhongChoi phong = phongDAO.timTheoMaCode(maCode.trim().toUpperCase()).orElse(null);
+        if (phong == null) return false;
+        return phong.getDanhSachNguoiChoi().stream()
+                .anyMatch(nc -> !nc.isLaBot() && maTaiKhoan.equals(nc.getMaTaiKhoan()));
+    }
+
+    public boolean kiemTraQuyenSoHuuGhe(String maCode, Integer maTaiKhoan, int seat) {
+        if (maCode == null || maCode.isBlank()) return false;
+        String code = maCode.trim().toUpperCase();
+        PhongChoi phong = phongDAO.timTheoMaCode(code).orElse(null);
+        if (phong == null) return false;
+        for (NguoiChoi nc : phong.getDanhSachNguoiChoi()) {
+            if (!nc.isLaBot() && nc.getViTriGhe() == seat) {
+                return nc.getMaTaiKhoan() == null || nc.getMaTaiKhoan().equals(maTaiKhoan);
+            }
+        }
+        return false;
+    }
+
+    public KetQuaDongBo xacThucVaCapNhatTrangThai(String maCode, Integer maTaiKhoan, Integer expectedSeat,
+                                                  Map<String, Object> incomingSnap) {
+        if (maCode == null || maCode.isBlank()) {
+            return new KetQuaDongBo(false, 0L, null);
+        }
+        String code = maCode.trim().toUpperCase();
+        synchronized (layKhoaPhong(code)) {
+            PhongChoi phong = phongDAO.timTheoMaCode(code).orElse(null);
+            Map<String, Object> currentSnap = trangThaiPhongCache.get(code);
+            long curSeq = trangThaiSeqCache.getOrDefault(code, 0L);
+            if (phong == null || incomingSnap == null) {
+                return new KetQuaDongBo(false, curSeq, currentSnap);
+            }
+            int currentSeat = timGheHienTai(phong, currentSnap);
+            if (expectedSeat != null && expectedSeat != currentSeat) {
+                return new KetQuaDongBo(false, curSeq, currentSnap);
+            }
+            if (!laNguoiDieuKhienGheHopLe(phong, currentSnap, maTaiKhoan, currentSeat)) {
+                return new KetQuaDongBo(false, curSeq, currentSnap);
+            }
+            Map<String, Object> copy = new HashMap<>(incomingSnap);
+            long nextSeq = curSeq + 1L;
+            copy.put("seq", nextSeq);
+            trangThaiSeqCache.put(code, nextSeq);
+            trangThaiPhongCache.put(code, copy);
+            return new KetQuaDongBo(true, nextSeq, copy);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> ghiNhanThoatTranTrongCache(String maCode, int viTriGhe) {
+        if (maCode == null || maCode.isBlank()) return null;
+        String code = maCode.trim().toUpperCase();
+        synchronized (layKhoaPhong(code)) {
+            Map<String, Object> currentSnap = trangThaiPhongCache.get(code);
+            if (currentSnap == null) return null;
+
+            Map<String, Object> copy = new HashMap<>(currentSnap);
+            List<Map<String, Object>> newPlayers = new ArrayList<>();
+            if (currentSnap.get("players") instanceof List<?> rawPlayers) {
+                for (Object item : rawPlayers) {
+                    if (item instanceof Map<?, ?> m) {
+                        Map<String, Object> pm = new HashMap<>((Map<String, Object>) m);
+                        if (pm.get("index") instanceof Number idx && idx.intValue() == viTriGhe) {
+                            pm.put("isBankrupt", true);
+                            pm.put("money", 0);
+                            pm.put("properties", List.of());
+                            pm.put("inJail", false);
+                            pm.put("jailTurns", 0);
+                        }
+                        newPlayers.add(pm);
+                    }
+                }
+                copy.put("players", newPlayers);
+            }
+
+            if (currentSnap.get("tileOwnership") instanceof List<?> rawOwnership) {
+                List<Object> newOwnership = new ArrayList<>(rawOwnership.size());
+                List<Object> newShield = currentSnap.get("tileShield") instanceof List<?> s
+                        ? new ArrayList<>(s) : null;
+                List<Object> newBlackout = currentSnap.get("tileBlackoutTurns") instanceof List<?> b
+                        ? new ArrayList<>(b) : null;
+                for (int i = 0; i < rawOwnership.size(); i++) {
+                    Object entry = rawOwnership.get(i);
+                    if (entry instanceof Map<?, ?> om && om.get("owner") instanceof Number own
+                            && own.intValue() == viTriGhe) {
+                        newOwnership.add(null);
+                        if (newShield != null && i < newShield.size()) newShield.set(i, false);
+                        if (newBlackout != null && i < newBlackout.size()) newBlackout.set(i, 0);
+                    } else {
+                        newOwnership.add(entry);
+                    }
+                }
+                copy.put("tileOwnership", newOwnership);
+                if (newShield != null) copy.put("tileShield", newShield);
+                if (newBlackout != null) copy.put("tileBlackoutTurns", newBlackout);
+            }
+
+            int curIdx = copy.get("currentPlayerIndex") instanceof Number n ? n.intValue() : 0;
+            if (curIdx == viTriGhe && !newPlayers.isEmpty()) {
+                int n = newPlayers.size();
+                int nextIdx = curIdx;
+                for (int step = 1; step <= n; step++) {
+                    int candidate = (curIdx + step) % n;
+                    Map<String, Object> pm = newPlayers.stream()
+                            .filter(p -> p.get("index") instanceof Number pi && pi.intValue() == candidate)
+                            .findFirst()
+                            .orElse(null);
+                    if (pm != null && !Boolean.TRUE.equals(pm.get("isBankrupt"))) {
+                        nextIdx = candidate;
+                        break;
+                    }
+                }
+                copy.put("currentPlayerIndex", nextIdx);
+            }
+
+            long nextSeq = trangThaiSeqCache.getOrDefault(code, 0L) + 1L;
+            copy.put("seq", nextSeq);
+            trangThaiSeqCache.put(code, nextSeq);
+            trangThaiPhongCache.put(code, copy);
+            return copy;
+        }
     }
 
     public void capNhatBanSaoTrangThai(String maCode, Map<String, Object> snapshot) {
@@ -110,7 +314,7 @@ public class QuanLyLuotChoi {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy ván chơi của phòng " + maCode));
 
         if (vanDaKetThucSet.putIfAbsent(van.getMaVan(), Boolean.TRUE) != null || "HOAN_THANH".equalsIgnoreCase(van.getTrangThai())) {
-            return Map.of("daGhiNhan", true, "maVan", van.getMaVan());
+            return Map.of("daGhiNhan", true, "daTrungLap", true, "maVan", van.getMaVan());
         }
 
         List<NguoiChoi> dsNguoiChoi = phong.getDanhSachNguoiChoi();
@@ -124,7 +328,9 @@ public class QuanLyLuotChoi {
 
         vanChoiDAO.ketThucVan(van.getMaVan(), maTkThang, tenThang, lyDoThang, tongSoLuot);
         phongDAO.capNhatTrangThaiPhong(phong.getMaPhong(), "KET_THUC");
-        trangThaiPhongCache.remove(maCode.toUpperCase());
+        String codeKey = maCode.toUpperCase();
+        trangThaiPhongCache.remove(codeKey);
+        trangThaiSeqCache.remove(codeKey);
 
         long cuoc = phong.getMucCuocXu();
         long quyThuong = Math.max(2000L, cuoc * dsNguoiChoi.size());

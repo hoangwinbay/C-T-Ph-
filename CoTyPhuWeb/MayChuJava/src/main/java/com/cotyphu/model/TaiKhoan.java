@@ -2,6 +2,7 @@ package com.cotyphu.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class TaiKhoan {
     private Integer maTaiKhoan;
@@ -16,6 +17,8 @@ public class TaiKhoan {
     private LocalDate ngayDiemDanh;
     private String trangThai;
     private LocalDateTime ngayTao;
+    private String anhDaiDien;
+    private List<Integer> nhanVatSoHuu;
 
     public TaiKhoan() {}
 
@@ -54,4 +57,10 @@ public class TaiKhoan {
 
     public LocalDateTime getNgayTao() { return ngayTao; }
     public void setNgayTao(LocalDateTime ngayTao) { this.ngayTao = ngayTao; }
+
+    public String getAnhDaiDien() { return anhDaiDien; }
+    public void setAnhDaiDien(String anhDaiDien) { this.anhDaiDien = anhDaiDien; }
+
+    public List<Integer> getNhanVatSoHuu() { return nhanVatSoHuu; }
+    public void setNhanVatSoHuu(List<Integer> nhanVatSoHuu) { this.nhanVatSoHuu = nhanVatSoHuu; }
 }

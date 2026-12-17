@@ -91,6 +91,9 @@ public class VanChoiController {
         String maCode = String.valueOf(body.getOrDefault("maCode", "")).trim();
         int viTriGheThang = ((Number) body.getOrDefault("viTriGheThang", 0)).intValue();
         String lyDoThang = String.valueOf(body.getOrDefault("lyDoThang", "Chiến thắng chung cuộc"));
+        String tag = String.valueOf(body.getOrDefault("tag", "VÔ ĐỊCH BÀN CỜ"));
+        String subtitle = String.valueOf(body.getOrDefault("subtitle", ""));
+        boolean showLandmarks = Boolean.TRUE.equals(body.get("showLandmarks"));
         int tongSoLuot = ((Number) body.getOrDefault("tongSoLuot", 0)).intValue();
 
         @SuppressWarnings("unchecked")
@@ -103,11 +106,19 @@ public class VanChoiController {
         try {
             Map<String, Object> res = quanLyLuotChoi.ketThucVaTraoThuong(
                     maCode, viTriGheThang, lyDoThang, tongSoLuot, ketQuaNguoiChoi);
-            xuLyWebSocket.phatThongDiepPhong(maCode, Map.of(
-                    "loai", "KET_THUC_VAN",
-                    "maCode", maCode.toUpperCase(),
-                    "ketQua", res
-            ), null);
+            if (!Boolean.TRUE.equals(res.get("daTrungLap"))) {
+                Map<String, Object> wsPayload = new HashMap<>();
+                wsPayload.put("loai", "KET_THUC_VAN");
+                wsPayload.put("maCode", maCode.toUpperCase());
+                wsPayload.put("viTriGheThang", viTriGheThang);
+                wsPayload.put("lyDoThang", lyDoThang);
+                wsPayload.put("title", lyDoThang);
+                wsPayload.put("tag", tag);
+                wsPayload.put("subtitle", subtitle);
+                wsPayload.put("showLandmarks", showLandmarks);
+                wsPayload.put("ketQua", res);
+                xuLyWebSocket.phatThongDiepPhong(maCode, wsPayload, null);
+            }
             return ResponseEntity.ok(res);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("loi", e.getMessage()));
