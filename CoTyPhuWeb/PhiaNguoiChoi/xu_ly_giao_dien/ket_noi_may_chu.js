@@ -91,12 +91,17 @@
   async function dangXuat() {
     if (dangThoat) return;
     dangThoat = true;
+    const tkHienTai = layTaiKhoanHienTai();
+    const wsToken = tkHienTai && tkHienTai.wsToken ? tkHienTai.wsToken : '';
     sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(LOCAL_FALLBACK_KEY);
     localStorage.removeItem('selectedCharacterIndex');
     try {
       await goiApi('/api/tai-khoan/dang-xuat', {
-        method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout?.(5000)
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: wsToken ? { 'X-WS-Token': wsToken } : {},
+        signal: AbortSignal.timeout?.(5000)
       });
     } catch (_) {
       // Vẫn thoát khỏi giao diện khi không kết nối được máy chủ.
@@ -172,6 +177,7 @@
         }
       }
       if (JSON.stringify(layTaiKhoanHienTai()) !== snapshot) return layTaiKhoanHienTai();
+      if (tk.wsToken && moi && !moi.wsToken) moi.wsToken = tk.wsToken;
       luuTaiKhoanHienTai(moi);
       return moi;
     } catch (_) {
@@ -934,16 +940,21 @@
       const tk = layTaiKhoanHienTai();
       return tk && tk.maTaiKhoan ? Number(tk.maTaiKhoan) : null;
     };
+    const layWsToken = () => {
+      const tk = layTaiKhoanHienTai();
+      return tk && tk.wsToken ? String(tk.wsToken) : '';
+    };
     let ws = null;
     let daDongChuDong = false;
     let timerKetNoiLai = null;
+    let soLanLoiLienTiep = 0;
 
     const moKetNoi = () => {
       if (daDongChuDong) return;
-      const maTaiKhoan = layMaTk();
-      const qs = maTaiKhoan !== null
-        ? `?phong=${encodeURIComponent(code)}&maTaiKhoan=${encodeURIComponent(maTaiKhoan)}`
-        : `?phong=${encodeURIComponent(code)}`;
+      const params = new URLSearchParams({ phong: code });
+      const wsToken = layWsToken();
+      if (wsToken) params.set('wsToken', wsToken);
+      const qs = `?${params.toString()}`;
       try {
         ws = new WebSocket(`${WS_GOC}${qs}`);
       } catch (_) {
@@ -951,7 +962,8 @@
       }
 
       ws.onopen = () => {
-        gui({ loai: 'DANG_KY_PHONG', maCode: code, maTaiKhoan: layMaTk() });
+        soLanLoiLienTiep = 0;
+        gui({ loai: 'DANG_KY_PHONG', maCode: code });
         if (xuLySuKien.khiKetNoi) xuLySuKien.khiKetNoi(code);
       };
 
@@ -962,9 +974,14 @@
         } catch (_) {}
       };
 
-      ws.onclose = () => {
+      ws.onclose = (ev) => {
         if (xuLySuKien.khiMatKetNoi) xuLySuKien.khiMatKetNoi();
-        if (!daDongChuDong) {
+        if (ev && ev.code === 1008) {
+          daDongChuDong = true;
+          return;
+        }
+        soLanLoiLienTiep++;
+        if (!daDongChuDong && soLanLoiLienTiep <= 8) {
           timerKetNoiLai = setTimeout(moKetNoi, 2000);
         }
       };

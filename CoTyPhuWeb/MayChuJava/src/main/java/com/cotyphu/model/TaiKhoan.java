@@ -19,6 +19,7 @@ public class TaiKhoan {
     private LocalDateTime ngayTao;
     private String anhDaiDien;
     private List<Integer> nhanVatSoHuu;
+    private String wsToken;
 
     public TaiKhoan() {}
 
@@ -63,4 +64,7 @@ public class TaiKhoan {
 
     public List<Integer> getNhanVatSoHuu() { return nhanVatSoHuu; }
     public void setNhanVatSoHuu(List<Integer> nhanVatSoHuu) { this.nhanVatSoHuu = nhanVatSoHuu; }
+
+    public String getWsToken() { return wsToken; }
+    public void setWsToken(String wsToken) { this.wsToken = wsToken; }
 }

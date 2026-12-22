@@ -2,6 +2,7 @@ package com.cotyphu.controller;
 
 import com.cotyphu.dao.TaiKhoanDAO;
 import com.cotyphu.model.TaiKhoan;
+import com.cotyphu.websocket.XacThucWebSocket;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,12 +15,14 @@ import java.util.Optional;
 @RequestMapping("/api/tai-khoan")
 public class TaiKhoanController {
 
-    static final String TAI_KHOAN_PHIEN = "maTaiKhoanDaDangNhap";
+    public static final String TAI_KHOAN_PHIEN = "maTaiKhoanDaDangNhap";
 
     private final TaiKhoanDAO taiKhoanDAO;
+    private final XacThucWebSocket xacThucWebSocket;
 
-    public TaiKhoanController(TaiKhoanDAO taiKhoanDAO) {
+    public TaiKhoanController(TaiKhoanDAO taiKhoanDAO, XacThucWebSocket xacThucWebSocket) {
         this.taiKhoanDAO = taiKhoanDAO;
+        this.xacThucWebSocket = xacThucWebSocket;
     }
 
     @PostMapping("/dang-ky")
@@ -42,7 +45,9 @@ public class TaiKhoanController {
 
         TaiKhoan tk = taiKhoanDAO.dangKy(tenDangNhap, matKhau, hoTen, email, nhanVat);
         luuPhien(request, tk.getMaTaiKhoan());
-        return ResponseEntity.ok(anMatKhau(tk));
+        TaiKhoan safe = anMatKhau(tk);
+        safe.setWsToken(xacThucWebSocket.capToken(tk.getMaTaiKhoan()));
+        return ResponseEntity.ok(safe);
     }
 
     @PostMapping("/dang-nhap")
@@ -59,7 +64,9 @@ public class TaiKhoanController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("loi", "Sai tên đăng nhập hoặc mật khẩu!"));
         }
         luuPhien(request, opt.get().getMaTaiKhoan());
-        return ResponseEntity.ok(anMatKhau(opt.get()));
+        TaiKhoan safe = anMatKhau(opt.get());
+        safe.setWsToken(xacThucWebSocket.capToken(opt.get().getMaTaiKhoan()));
+        return ResponseEntity.ok(safe);
     }
 
     private void luuPhien(HttpServletRequest request, int maTaiKhoan) {
@@ -69,7 +76,9 @@ public class TaiKhoanController {
     }
 
     @PostMapping("/dang-xuat")
-    public ResponseEntity<Void> dangXuat(HttpServletRequest request) {
+    public ResponseEntity<Void> dangXuat(HttpServletRequest request,
+                                         @RequestHeader(name = XacThucWebSocket.HEADER_WS_TOKEN, required = false) String wsToken) {
+        xacThucWebSocket.thuHoiToken(wsToken);
         var phien = request.getSession(false);
         if (phien != null) phien.invalidate();
         return ResponseEntity.noContent().build();
