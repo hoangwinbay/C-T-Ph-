@@ -9,7 +9,6 @@ Hệ thống trò chơi **Cờ Tỷ Phú Việt Nam 3D** trực tuyến được
 ```text
 .
 ├── Dockerfile                         # Đóng gói container Docker (Maven + Temurin JRE 21)
-├── render.yaml                        # Cấu hình triển khai trên Render
 ├── tests/                             # Kiểm thử voice chat nhóm (voice.cjs, voice-web.cjs)
 └── CoTyPhuWeb/
     ├── PhiaNguoiChoi/                 # Phân hệ Giao diện & Đồ họa 3D phía trình duyệt
@@ -74,5 +73,5 @@ cd CoTyPhuWeb\MayChuJava
 ---
 
 ## 3. Triển khai (Deploy)
-* **Docker / Render:** Sử dụng `Dockerfile` và `render.yaml` ở thư mục gốc (`healthCheckPath: /api/trang-chu/tong-quan`). Đặt biến môi trường `DATABASE_URL` để dùng PostgreSQL bền vững.
+* **Docker:** Sử dụng `Dockerfile` ở thư mục gốc (`healthCheck`: `/api/trang-chu/tong-quan`). Đặt biến môi trường `DATABASE_URL` để dùng PostgreSQL bền vững.
 * **Tunnel nhanh khi chạy local:** Có thể mở public bằng Cloudflare Quick Tunnel (`cloudflared tunnel --url http://localhost:8080`).
