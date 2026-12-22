@@ -81,6 +81,8 @@ CREATE TABLE dbo.PhongChoi (
     von_khoi_diem        INT           NOT NULL DEFAULT 15000,
     thoi_gian_tran_phut  INT           NOT NULL DEFAULT 20,
     cho_phep_bot         BIT           NOT NULL DEFAULT 1,
+    cong_bo              BIT           NOT NULL DEFAULT 1,
+    che_do_choi          NVARCHAR(16)  NOT NULL DEFAULT N'DON',
     trang_thai           NVARCHAR(20)  NOT NULL DEFAULT N'CHO',
     ngay_tao             DATETIME2     NOT NULL DEFAULT SYSDATETIME()
 );

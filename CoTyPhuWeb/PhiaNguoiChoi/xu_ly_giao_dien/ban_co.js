@@ -5369,11 +5369,33 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (!kn) return;
   if (!kn.batBuocDangNhap()) return;
 
+  const params = new URLSearchParams(window.location.search);
+  const maCode = (params.get('phong') || '').trim().toUpperCase();
+  const exitKey = maCode ? `cotyphu_exited_${maCode}` : null;
+  if (exitKey && sessionStorage.getItem(exitKey)) {
+    window.location.replace('trang_chu.html');
+    return;
+  }
+
+  let wsClient = null;
+  let daThoatTran = false;
+  function roiBanCoVe(dichDen) {
+    daThoatTran = true;
+    if (exitKey) {
+      try { sessionStorage.setItem(exitKey, '1'); } catch (_) {}
+    }
+    if (wsClient) wsClient.dong();
+    window.location.replace(dichDen);
+  }
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && (daThoatTran || (exitKey && sessionStorage.getItem(exitKey)))) {
+      window.location.replace('trang_chu.html');
+    }
+  });
+
   const game = new CoTyPhu3D();
   window.game = game;
 
-  const params = new URLSearchParams(window.location.search);
-  const maCode = (params.get('phong') || '').trim().toUpperCase();
   const tkHienTai = kn.layTaiKhoanHienTai();
 
   const elRoomCode = document.getElementById('ban-co-room-label');
@@ -5387,7 +5409,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   const exitMatchDesc = document.getElementById('exit-match-desc');
   const btnCancelExit = document.getElementById('btn-cancel-exit');
   const btnConfirmExit = document.getElementById('btn-confirm-exit');
-  let wsClient = null;
   let micPhong = null;
   let gheCuaToi = null;
   let thongTinPhong = null;
@@ -5395,8 +5416,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (btnExitMatch && exitMatchModal) {
     btnExitMatch.addEventListener('click', () => {
       if (game.isGameOver) {
-        if (wsClient) wsClient.dong();
-        window.location.href = 'trang_chu.html';
+        roiBanCoVe('trang_chu.html');
         return;
       }
       if (exitMatchDesc) {
@@ -5434,11 +5454,10 @@ window.addEventListener('DOMContentLoaded', async () => {
         tenHienThi: tkHienTai ? tkHienTai.hoTen : 'Người chơi'
       });
       setTimeout(() => {
-        wsClient.dong();
-        window.location.href = 'trang_chu.html';
+        roiBanCoVe('trang_chu.html');
       }, 250);
     } else {
-      window.location.href = 'trang_chu.html';
+      roiBanCoVe('trang_chu.html');
     }
   });
 
@@ -5950,7 +5969,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (btnRestart) {
       btnRestart.innerHTML = '<span>🏠 VỀ SẢNH PHÒNG CHƠI</span>';
       btnRestart.onclick = () => {
-        window.location.href = 'danh_sach_phong.html';
+        roiBanCoVe('danh_sach_phong.html');
       };
     }
 
@@ -6014,8 +6033,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // Kết nối WebSocket cho bàn cờ
   wsClient = kn.ketNoiPhongWebSocket(maCode, {
-    khiKetNoi: () => {
-      micPhong.khiKetNoi();
+    khiKetNoi: (code) => {
+      micPhong.khiKetNoi(code);
       if (pendingOutgoingSync) {
         const p = pendingOutgoingSync;
         pendingOutgoingSync = null;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cờ Tỷ Phú</title>
-  <link rel="stylesheet" href="../giao_dien_trang_tri/trang_chu.css?v=15">
+  <link rel="stylesheet" href="../giao_dien_trang_tri/trang_chu.css?v=17">
 </head>
 <body class="home-page">
   <div id="thanh-dieu-huong" class="home-topbar-wrap"></div>
@@ -100,7 +100,15 @@
               </form>
 
               <form id="private-create-form" class="private-form" hidden>
-                <div class="private-panel-title">Tạo phòng riêng</div>
+                <div class="private-panel-title">Tạo phòng</div>
+                <div class="private-opt-row" aria-label="Chế độ chơi">
+                  <button type="button" class="private-opt-chip active" data-home-mode="DON">Đấu đơn</button>
+                  <button type="button" class="private-opt-chip" data-home-mode="DOI">Đấu đội</button>
+                </div>
+                <div class="private-opt-row" aria-label="Hiển thị phòng">
+                  <button type="button" class="private-opt-chip active" data-home-public="false">Riêng tư</button>
+                  <button type="button" class="private-opt-chip" data-home-public="true">Công bố</button>
+                </div>
                 <div class="private-opt-row" aria-label="Số người chơi">
                   <button type="button" class="private-opt-chip" data-home-players="2">2P</button>
                   <button type="button" class="private-opt-chip" data-home-players="3">3P</button>
@@ -124,7 +132,7 @@
           </div>
 
           <!-- Thẻ 2: Chơi Ngay -->
-          <div class="rich-card">
+          <div id="play-now-card" class="rich-card">
             <svg class="rich-card-art" viewBox="0 0 220 175" aria-hidden="true">
               <defs>
                 <clipPath id="globe-clip">
@@ -160,11 +168,19 @@
               </g>
             </svg>
 
+            <div id="play-mode-panel" class="private-panel play-mode-panel" hidden>
+              <div class="private-panel-title">Chọn chế độ chơi</div>
+              <div class="play-mode-choices">
+                <button id="btn-play-solo" type="button" class="play-mode-btn is-solo">ĐẤU ĐƠN</button>
+                <button id="btn-play-team" type="button" class="play-mode-btn is-team">ĐẤU ĐỘI</button>
+              </div>
+            </div>
+
             <div class="rich-online-tag">Chơi trực tuyến</div>
             <div class="rich-ribbon ribbon-green">CHƠI NGAY</div>
             <div class="rich-split-bar">
-              <button id="btn-individual" type="button" class="rich-tab tab-left">CHƠI ĐƠN</button>
-              <button id="btn-team" type="button" class="rich-tab tab-right">ĐẤU ĐỘI</button>
+              <button id="btn-individual" type="button" class="rich-tab tab-left">CHƠI</button>
+              <button id="btn-team" type="button" class="rich-tab tab-right">SẢNH PHÒNG</button>
             </div>
           </div>
 
@@ -339,7 +355,7 @@
     </div>
   </div>
 
-  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js?v=15"></script>
-  <script src="../xu_ly_giao_dien/trang_chu.js?v=15"></script>
+  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js?v=20"></script>
+  <script src="../xu_ly_giao_dien/trang_chu.js?v=17"></script>
 </body>
 </html>

@@ -71,6 +71,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const btnIndividual = document.getElementById('btn-individual');
   const btnTeam = document.getElementById('btn-team');
+  const playNowCard = document.getElementById('play-now-card');
+  const playModePanel = document.getElementById('play-mode-panel');
+  const btnPlaySolo = document.getElementById('btn-play-solo');
+  const btnPlayTeam = document.getElementById('btn-play-team');
   const btnRooms = document.getElementById('btn-rooms');
   const btnOpenShop = document.getElementById('btn-open-shop');
   const btnCloseShop = document.getElementById('btn-close-shop');
@@ -85,6 +89,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const homeCreatePass = document.getElementById('home-create-pass');
   const btnHomeJoinOk = document.getElementById('btn-home-join-ok');
   const btnHomeCreateOk = document.getElementById('btn-home-create-ok');
+  const homeModeChips = document.querySelectorAll('[data-home-mode]');
+  const homePublicChips = document.querySelectorAll('[data-home-public]');
   const homePlayerChips = document.querySelectorAll('[data-home-players]');
   const homeBetChips = document.querySelectorAll('[data-home-bet]');
   const btnOpenSelect = document.getElementById('btn-open-select');
@@ -476,35 +482,67 @@ document.addEventListener('DOMContentLoaded', async () => {
     showScreen(homeScreen);
   });
 
+  let playModeOpen = false;
+  function setPlayModeOpen(open) {
+    playModeOpen = !!open;
+    playNowCard?.classList.toggle('is-panel-open', playModeOpen);
+    if (playModePanel) playModePanel.hidden = !playModeOpen;
+  }
+
   btnIndividual?.addEventListener('click', () => {
+    playClickSfx();
+    const next = !playModeOpen;
+    if (next) setPrivateMode(null);
+    setPlayModeOpen(next);
+  });
+
+  btnPlaySolo?.addEventListener('click', () => {
     playClickSfx();
     localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
     window.location.href = 'phong_cho.html?cheDo=don';
   });
 
-  btnTeam?.addEventListener('click', () => {
+  btnPlayTeam?.addEventListener('click', () => {
     playClickSfx();
     localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
     window.location.href = 'dau_doi.html?cheDo=ghep';
   });
 
+  btnTeam?.addEventListener('click', () => {
+    playClickSfx();
+    localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
+    window.location.href = 'danh_sach_phong.html';
+  });
+
   btnRooms?.addEventListener('click', () => {
     playClickSfx();
+    setPlayModeOpen(false);
     togglePrivateMode('join');
   });
 
   btnPrivateCreate?.addEventListener('click', () => {
     playClickSfx();
+    setPlayModeOpen(false);
     togglePrivateMode('create');
   });
 
   let privateMode = null;
+  let createMode = 'DON';
+  let createPublic = false;
   let createPlayers = 4;
   let createBet = (tkHienTai && Number(tkHienTai.soDuXu || 0) >= 1000) ? 1000 : 0;
 
   function syncCreateChipState() {
+    if (createMode === 'DOI') createPlayers = 4;
+    homeModeChips.forEach((chip) => {
+      chip.classList.toggle('active', chip.getAttribute('data-home-mode') === createMode);
+    });
+    homePublicChips.forEach((chip) => {
+      chip.classList.toggle('active', (chip.getAttribute('data-home-public') === 'true') === createPublic);
+    });
     homePlayerChips.forEach((chip) => {
       const val = parseInt(chip.getAttribute('data-home-players'), 10);
+      chip.disabled = createMode === 'DOI' && val !== 4;
       chip.classList.toggle('active', val === createPlayers);
     });
     homeBetChips.forEach((chip) => {
@@ -541,8 +579,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   syncCreateChipState();
 
+  homeModeChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      playClickSfx();
+      createMode = chip.getAttribute('data-home-mode') === 'DOI' ? 'DOI' : 'DON';
+      syncCreateChipState();
+    });
+  });
+
+  homePublicChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      playClickSfx();
+      createPublic = chip.getAttribute('data-home-public') === 'true';
+      syncCreateChipState();
+    });
+  });
+
   homePlayerChips.forEach((chip) => {
     chip.addEventListener('click', () => {
+      if (chip.disabled) return;
       playClickSfx();
       const val = parseInt(chip.getAttribute('data-home-players'), 10);
       if (!Number.isNaN(val)) {
@@ -601,7 +656,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
 
       localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
-      window.location.href = `phong_cho.html?phong=${encodeURIComponent(p.maCode)}`;
+      const roomPage = p.cheDoChoi === 'DOI' ? 'dau_doi.html' : 'phong_cho.html';
+      window.location.href = `${roomPage}?phong=${encodeURIComponent(p.maCode)}`;
     } catch (err) {
       hienThongBao('⚠️ KHÔNG THỂ VÀO PHÒNG', err.message, 'error');
     } finally {
@@ -622,21 +678,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         body: {
           maTaiKhoan: user ? user.maTaiKhoan : null,
           tenHienThi: user ? user.hoTen : 'Chủ Phòng Khách',
-          tenPhong: `Phòng của ${user ? user.hoTen : 'Tỷ Phú'}`,
+          tenPhong: createMode === 'DOI' ? 'Phòng Đấu Đội' : 'Phòng Đấu Đơn',
           matKhauPhong: matKhauPhong || null,
-          soNguoiToiDa: createPlayers,
+          soNguoiToiDa: createMode === 'DOI' ? 4 : createPlayers,
           mucCuocXu: createBet,
           vonKhoiDiem: 15000,
           thoiGianTranPhut: 20,
           choPhepBot: true,
+          congBo: createPublic,
+          cheDoChoi: createMode,
           nhanVat: confirmedIndex
         }
       });
 
       localStorage.setItem('selectedCharacterIndex', String(confirmedIndex));
-      hienThongBao('🎉 ĐÃ TẠO PHÒNG', `Mã phòng của bạn: #${phong.maCode}`, 'success');
+      const nhan = createPublic ? 'Sảnh phòng' : 'Phòng riêng';
+      hienThongBao(`🎉 ĐÃ TẠO (${nhan})`, `Mã phòng của bạn: #${phong.maCode}`, 'success');
+      const targetPage = createMode === 'DOI' ? 'dau_doi.html' : 'phong_cho.html';
       setTimeout(() => {
-        window.location.href = `phong_cho.html?phong=${encodeURIComponent(phong.maCode)}`;
+        window.location.href = `${targetPage}?phong=${encodeURIComponent(phong.maCode)}`;
       }, 300);
     } catch (err) {
       hienThongBao('⚠️ KHÔNG THỂ TẠO PHÒNG', err.message, 'error');

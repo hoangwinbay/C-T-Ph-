@@ -869,6 +869,56 @@ body.room-lobby-page::before {
   display: none;
 }
 
+.room-chat-feed {
+  position: fixed;
+  left: 16px;
+  bottom: 82px;
+  width: min(260px, 21vw);
+  max-width: calc(100vw - 32px);
+  max-height: min(360px, 46vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 35;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.room-chat-feed[hidden] {
+  display: none;
+}
+
+.room-chat-feed-line {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.32;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  color: #ffffff;
+  -webkit-text-stroke: 0.7px #000000;
+  paint-order: stroke fill;
+  text-shadow:
+    -1px -1px 0 #000000,
+     1px -1px 0 #000000,
+    -1px  1px 0 #000000,
+     1px  1px 0 #000000,
+     0    2px 3px rgba(0, 0, 0, 0.55);
+  animation: chatFeedUp 0.2s ease-out;
+}
+
+.room-chat-feed-name {
+  font-weight: 900;
+}
+
+@keyframes chatFeedUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .room-chat-panel {
   position: fixed;
   left: 24px;
@@ -1026,6 +1076,15 @@ body.room-lobby-page::before {
     left: 12px;
     bottom: 16px;
     gap: 8px;
+  }
+  .room-chat-feed {
+    left: 12px;
+    bottom: 72px;
+    width: min(220px, 58vw);
+    max-height: 30vh;
+  }
+  .room-chat-feed-line {
+    font-size: 13px;
   }
   .room-chat-panel {
     left: 12px;

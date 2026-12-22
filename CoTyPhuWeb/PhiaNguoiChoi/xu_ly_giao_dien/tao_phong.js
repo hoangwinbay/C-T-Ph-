@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const inpTenPhong = document.getElementById('ten-phong');
   if (inpTenPhong && tk && !inpTenPhong.value) {
-    inpTenPhong.value = `Phòng Đại Gia ${tk.hoTen}`;
+    inpTenPhong.value = 'Phòng Đấu Đơn';
   }
 
   function ganSuKienChonNhom(selector, onChange) {

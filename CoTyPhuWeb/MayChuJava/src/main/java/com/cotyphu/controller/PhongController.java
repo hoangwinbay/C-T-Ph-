@@ -62,6 +62,8 @@ public class PhongController {
         int vonKhoiDiem = ((Number) body.getOrDefault("vonKhoiDiem", 15000)).intValue();
         int thoiGianPhut = ((Number) body.getOrDefault("thoiGianTranPhut", 20)).intValue();
         boolean choPhepBot = !Boolean.FALSE.equals(body.get("choPhepBot"));
+        boolean congBo = !Boolean.FALSE.equals(body.get("congBo"));
+        String cheDoChoi = "DOI".equalsIgnoreCase(String.valueOf(body.getOrDefault("cheDoChoi", "DON"))) ? "DOI" : "DON";
         int nhanVat = ((Number) body.getOrDefault("nhanVat", 0)).intValue();
 
         if (mucCuocXu < 0) {
@@ -82,7 +84,7 @@ public class PhongController {
             return tuChoiNhanVat();
         }
         PhongChoi moi = phongDAO.taoPhong(maChuPhong, tenChuPhong, tenPhong, matKhau,
-                soNguoiToiDa, mucCuocXu, vonKhoiDiem, thoiGianPhut, choPhepBot, nhanVat);
+                soNguoiToiDa, mucCuocXu, vonKhoiDiem, thoiGianPhut, choPhepBot, nhanVat, congBo, cheDoChoi);
         return ResponseEntity.ok(XuLyWebSocket.anMatKhauPhong(moi));
     }
 

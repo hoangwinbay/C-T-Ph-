@@ -168,6 +168,7 @@ public class CauHinhCoSoDuLieu {
             napDuLieuDiaDanhNeuTrong(jdbc);
             napTaiKhoanMauNeuTrong(jdbc);
             taoBangAmThanhNhanVatNeuThieu(jdbc);
+            damBaoHaiPhongBotCho(jdbc);
             String taoCuaHang = "(ma_nhan_vat INT PRIMARY KEY, ten_nhan_vat %s(100) NOT NULL, gia_xu BIGINT NOT NULL CHECK (gia_xu > 0))";
             if (usingMssql) {
                 jdbc.execute("IF OBJECT_ID('NhanVatCuaHang', 'U') IS NULL CREATE TABLE NhanVatCuaHang " + taoCuaHang.formatted("NVARCHAR"));
@@ -181,15 +182,62 @@ public class CauHinhCoSoDuLieu {
         };
     }
 
+    private void damBaoHaiPhongBotCho(JdbcTemplate jdbc) {
+        if (usingMssql) return;
+        try {
+            // Chi dong phong cho cu du thua, giu nguyen phong dang choi.
+            Integer soBotDon = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM PhongChoi WHERE trang_thai = 'CHO' AND cong_bo = TRUE AND che_do_choi = 'DON' AND ma_code = 'VNBOT1'", Integer.class);
+            Integer soBotDoi = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM PhongChoi WHERE trang_thai = 'CHO' AND cong_bo = TRUE AND che_do_choi = 'DOI' AND ma_code = 'VNBOT2'", Integer.class);
+            if ((soBotDon == null || soBotDon == 0) && (soBotDoi == null || soBotDoi == 0)) {
+                jdbc.update("UPDATE PhongChoi SET trang_thai = 'KET_THUC' WHERE trang_thai = 'CHO' AND ma_code NOT IN ('VNBOT1', 'VNBOT2')");
+            }
+            if (soBotDon == null || soBotDon == 0) {
+                jdbc.update("DELETE FROM NguoiChoi WHERE ma_phong IN (SELECT ma_phong FROM PhongChoi WHERE ma_code = 'VNBOT1')");
+                jdbc.update("DELETE FROM PhongChoi WHERE ma_code = 'VNBOT1'");
+                taoMotPhongBotCho(jdbc, "VNBOT1", "Phòng Đấu Đơn", "DON", 0);
+            }
+            if (soBotDoi == null || soBotDoi == 0) {
+                jdbc.update("DELETE FROM NguoiChoi WHERE ma_phong IN (SELECT ma_phong FROM PhongChoi WHERE ma_code = 'VNBOT2')");
+                jdbc.update("DELETE FROM PhongChoi WHERE ma_code = 'VNBOT2'");
+                taoMotPhongBotCho(jdbc, "VNBOT2", "Phòng Đấu Đội", "DOI", 1);
+            }
+        } catch (Exception e) {
+            log.warn("Khong the tao phong bot cho: {}", e.getMessage());
+        }
+    }
+
+    private void taoMotPhongBotCho(JdbcTemplate jdbc, String code, String tenPhong, String cheDo, int nhanVatBot) {
+        jdbc.update(
+                "INSERT INTO PhongChoi (ma_code, ten_phong, ma_chu_phong, ten_chu_phong, so_nguoi_toi_da, muc_cuoc_xu, von_khoi_diem, thoi_gian_tran_phut, cho_phep_bot, cong_bo, che_do_choi, trang_thai) VALUES (?, ?, NULL, 'Máy Bot', 4, 0, 15000, 20, TRUE, TRUE, ?, 'CHO')",
+                code, tenPhong, cheDo);
+        Integer maPhong = jdbc.queryForObject("SELECT ma_phong FROM PhongChoi WHERE ma_code = ?", Integer.class, code);
+        if (maPhong != null) {
+            String tenBot = nhanVatBot == 0 ? "Máy • Sói Xám" : "Máy • Mèo Lái Tàu";
+            jdbc.update(
+                    "INSERT INTO NguoiChoi (ma_phong, ma_tai_khoan, ten_hien_thi, la_bot, vi_tri_ghe, nhan_vat, san_sang, tien_mat) VALUES (?, NULL, ?, TRUE, 0, ?, TRUE, 15000)",
+                    maPhong, tenBot, nhanVatBot);
+        }
+    }
+
     private void boSungCotAnhDaiDienNeuThieu(JdbcTemplate jdbc) {
         try {
             if (usingMssql) {
                 jdbc.execute("IF COL_LENGTH('TaiKhoan', 'anh_dai_dien') IS NULL ALTER TABLE TaiKhoan ADD anh_dai_dien NVARCHAR(MAX)");
                 jdbc.execute("IF COL_LENGTH('TaiKhoan', 'nhan_vat_so_huu') IS NULL ALTER TABLE TaiKhoan ADD nhan_vat_so_huu NVARCHAR(100) NOT NULL DEFAULT N'0,1,2,3'");
+                jdbc.execute("IF COL_LENGTH('PhongChoi', 'cong_bo') IS NULL ALTER TABLE PhongChoi ADD cong_bo BIT NOT NULL DEFAULT 1");
+                jdbc.execute("IF COL_LENGTH('PhongChoi', 'che_do_choi') IS NULL ALTER TABLE PhongChoi ADD che_do_choi NVARCHAR(16) NOT NULL DEFAULT N'DON'");
             } else {
                 jdbc.execute("ALTER TABLE TaiKhoan ADD COLUMN IF NOT EXISTS anh_dai_dien TEXT");
                 jdbc.execute("ALTER TABLE TaiKhoan ADD COLUMN IF NOT EXISTS nhan_vat_so_huu VARCHAR(100) DEFAULT '0,1,2,3'");
                 jdbc.update("UPDATE TaiKhoan SET nhan_vat_so_huu = '0,1,2,3' WHERE nhan_vat_so_huu IS NULL OR nhan_vat_so_huu = ''");
+                jdbc.execute("ALTER TABLE PhongChoi ADD COLUMN IF NOT EXISTS cong_bo BOOLEAN DEFAULT TRUE");
+                jdbc.execute("ALTER TABLE PhongChoi ADD COLUMN IF NOT EXISTS che_do_choi VARCHAR(16) DEFAULT 'DON'");
+                jdbc.update("UPDATE PhongChoi SET cong_bo = TRUE WHERE cong_bo IS NULL");
+                jdbc.update("UPDATE PhongChoi SET che_do_choi = 'DON' WHERE che_do_choi IS NULL OR che_do_choi = ''");
+                jdbc.update("UPDATE PhongChoi SET che_do_choi = 'DOI', ten_phong = 'Phòng Đấu Đội' WHERE LOWER(ten_phong) LIKE '%đội%' OR LOWER(ten_phong) LIKE '%2v2%'");
+                jdbc.update("UPDATE PhongChoi SET che_do_choi = 'DON', ten_phong = 'Phòng Đấu Đơn' WHERE che_do_choi <> 'DOI'");
             }
         } catch (Exception e) {
             log.warn("Bo sung cot anh_dai_dien: {}", e.getMessage());
@@ -246,6 +294,8 @@ public class CauHinhCoSoDuLieu {
                 von_khoi_diem INT NOT NULL DEFAULT 15000,
                 thoi_gian_tran_phut INT NOT NULL DEFAULT 20,
                 cho_phep_bot BOOLEAN NOT NULL DEFAULT TRUE,
+                cong_bo BOOLEAN NOT NULL DEFAULT TRUE,
+                che_do_choi VARCHAR(16) NOT NULL DEFAULT 'DON',
                 trang_thai VARCHAR(20) NOT NULL DEFAULT 'CHO',
                 ngay_tao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             )

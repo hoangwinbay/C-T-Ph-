@@ -176,11 +176,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const params = new URLSearchParams(window.location.search);
   const maTuUrl = (params.get('phong') || params.get('room') || '').trim().toUpperCase();
   const isQuickMatch = params.get('cheDo') === 'don' || !maTuUrl;
+  const tuSanh = params.get('tu') === 'sanh';
+  if (btnLeaveRoom && tuSanh) {
+    btnLeaveRoom.textContent = '←';
+    btnLeaveRoom.title = 'Quay lại sảnh phòng';
+    btnLeaveRoom.setAttribute('aria-label', 'Quay lại sảnh phòng');
+  }
 
   if (isQuickMatch) {
     if (lobbyTitleRibbon) lobbyTitleRibbon.textContent = 'CHƠI ĐƠN';
     document.title = 'Chơi Đơn - Cờ Tỷ Phú';
-    if (roomCodeBar) roomCodeBar.hidden = true;
     if (matchmakingBar) matchmakingBar.hidden = false;
   }
 
@@ -211,7 +216,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       micPhong.dong();
     }
     wsClient = ketNoiPhongWebSocket(code, {
-      khiKetNoi: () => micPhong.khiKetNoi(),
+      khiKetNoi: (code) => micPhong.khiKetNoi(code),
       khiNhanThongDiep: (msg) => {
         if (msg.loai === 'CAP_NHAT_PHONG' && msg.phong) {
           renderPhong(msg.phong);
@@ -226,7 +231,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         } else if (msg.loai === 'BAT_DAU_VAN') {
           hienThongBao('🎲 BẮT ĐẦU TRẬN ĐẤU', 'Đang vào bàn cờ!', 'success');
           setTimeout(() => {
-            window.location.href = `ban_co.html?phong=${encodeURIComponent(maCodeHienTai)}`;
+            window.location.replace(`ban_co.html?phong=${encodeURIComponent(maCodeHienTai)}`);
           }, 250);
         }
       }
@@ -238,7 +243,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     phongHienTai = phong;
 
     if (!cheDoOffline && phong.trangThai === 'DANG_CHOI') {
-      window.location.href = `ban_co.html?phong=${encodeURIComponent(phong.maCode)}`;
+      if (phong.maCode && sessionStorage.getItem(`cotyphu_exited_${phong.maCode}`)) {
+        window.location.replace('trang_chu.html');
+        return;
+      }
+      window.location.replace(`ban_co.html?phong=${encodeURIComponent(phong.maCode)}`);
       return;
     }
 
@@ -419,7 +428,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         body: {
           maTaiKhoan: tk ? tk.maTaiKhoan : null,
           tenHienThi: tk ? tk.hoTen : 'Bạn (Chủ phòng)',
-          tenPhong: tenPhongTuyChon || (tk ? `Phòng của ${tk.hoTen}` : 'Phòng đơn'),
+          tenPhong: tenPhongTuyChon || 'Phòng Đấu Đơn',
           soNguoiToiDa: MAX_PLAYERS,
           mucCuocXu: 0,
           vonKhoiDiem: 15000,
@@ -441,7 +450,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function ghepNhanhChoiDon() {
     // shortcut: ghép nhanh phía client qua GET /api/phong, nâng cấp lên endpoint /api/phong/ghep-nhanh đồng bộ server nếu có nhiều người bấm cùng lúc
-    const TEN_GHEP_NHANH = '[GHÉP NHANH] Chơi Đơn';
+    const TEN_GHEP_NHANH = 'Phòng Đấu Đơn';
     try {
       const dsPhong = await goiApi('/api/phong');
       const phongPhuHop = (dsPhong || []).find((p) => {
@@ -554,7 +563,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  async function roiPhongVaVeTrangChu() {
+  async function roiPhongVaVe(dichDen = 'trang_chu.html') {
     if (!cheDoOffline && maCodeHienTai) {
       try {
         await goiApi(`/api/phong/${encodeURIComponent(maCodeHienTai)}/roi-phong`, {
@@ -564,7 +573,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } catch (_) {}
     }
     if (wsClient) wsClient.dong();
-    window.location.href = 'trang_chu.html';
+    window.location.href = dichDen;
   }
 
   if (maTuUrl) {
@@ -657,7 +666,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     if (cheDoOffline) {
       localStorage.setItem('selectedCharacterIndex', String(hostCharIndex));
-      window.location.href = 'ban_co.html?cheDo=offline';
+      window.location.replace('ban_co.html?cheDo=offline');
       return;
     }
     btnStartMatch.disabled = true;
@@ -666,7 +675,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         method: 'POST',
         body: { maCode: maCodeHienTai, tuDongThemBot: false }
       });
-      window.location.href = `ban_co.html?phong=${encodeURIComponent(maCodeHienTai)}`;
+      window.location.replace(`ban_co.html?phong=${encodeURIComponent(maCodeHienTai)}`);
     } catch (err) {
       btnStartMatch.disabled = !duDieuKienBatDau;
       hienThongBao('⚠️ CHƯA THỂ BẮT ĐẦU', err.message, 'error');
@@ -756,8 +765,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     );
   });
 
-  btnBackHome?.addEventListener('click', roiPhongVaVeTrangChu);
-  btnLeaveRoom?.addEventListener('click', roiPhongVaVeTrangChu);
+  btnBackHome?.addEventListener('click', () => roiPhongVaVe('trang_chu.html'));
+  btnLeaveRoom?.addEventListener('click', () => roiPhongVaVe(tuSanh ? 'danh_sach_phong.html' : 'trang_chu.html'));
   btnInviteFriend?.addEventListener('click', () => {
     if (cheDoOffline || !maCodeHienTai) {
       hienThongBao('⚠️ PHÒNG CHƯA SẴN SÀNG', 'Cần kết nối máy chủ để mời bạn bè vào phòng.', 'error');

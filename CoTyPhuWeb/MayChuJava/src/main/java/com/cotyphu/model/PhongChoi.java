@@ -18,6 +18,8 @@ public class PhongChoi {
     private int vonKhoiDiem;
     private int thoiGianTranPhut;
     private boolean choPhepBot;
+    private boolean congBo = true;
+    private String cheDoChoi = "DON";
     private String trangThai;
     private LocalDateTime ngayTao;
     private List<NguoiChoi> danhSachNguoiChoi = new ArrayList<>();
@@ -65,6 +67,14 @@ public class PhongChoi {
 
     public boolean isChoPhepBot() { return choPhepBot; }
     public void setChoPhepBot(boolean choPhepBot) { this.choPhepBot = choPhepBot; }
+
+    public boolean isCongBo() { return congBo; }
+    public void setCongBo(boolean congBo) { this.congBo = congBo; }
+
+    public String getCheDoChoi() { return cheDoChoi; }
+    public void setCheDoChoi(String cheDoChoi) {
+        this.cheDoChoi = "DOI".equalsIgnoreCase(cheDoChoi) ? "DOI" : "DON";
+    }
 
     public String getTrangThai() { return trangThai; }
     public void setTrangThai(String trangThai) { this.trangThai = trangThai; }

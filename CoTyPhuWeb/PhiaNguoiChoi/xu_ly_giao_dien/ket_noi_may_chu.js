@@ -96,7 +96,7 @@
     localStorage.removeItem('selectedCharacterIndex');
     try {
       await goiApi('/api/tai-khoan/dang-xuat', {
-        method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(5000)
+        method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout?.(5000)
       });
     } catch (_) {
       // Vẫn thoát khỏi giao diện khi không kết nối được máy chủ.
@@ -952,7 +952,7 @@
 
       ws.onopen = () => {
         gui({ loai: 'DANG_KY_PHONG', maCode: code, maTaiKhoan: layMaTk() });
-        if (xuLySuKien.khiKetNoi) xuLySuKien.khiKetNoi();
+        if (xuLySuKien.khiKetNoi) xuLySuKien.khiKetNoi(code);
       };
 
       ws.onmessage = (ev) => {
@@ -1013,6 +1013,7 @@
     const bar = ensureCommsBar();
     let fab = document.getElementById('btn-room-chat-fab');
     let panel = document.getElementById('room-chat-panel');
+    let feed = document.getElementById('room-chat-feed');
 
     if (!fab) {
       fab = document.createElement('button');
@@ -1046,6 +1047,14 @@
         </form>
       `;
       document.body.appendChild(panel);
+    }
+
+    if (!feed) {
+      feed = document.createElement('div');
+      feed.id = 'room-chat-feed';
+      feed.className = 'room-chat-feed';
+      feed.setAttribute('aria-live', 'polite');
+      document.body.appendChild(feed);
     }
 
     const badge = document.getElementById('room-chat-badge');
@@ -1108,6 +1117,23 @@
       }
       list.scrollTop = list.scrollHeight;
 
+      if (feed) {
+        const line = document.createElement('div');
+        line.className = 'room-chat-feed-line';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'room-chat-feed-name';
+        nameEl.style.color = mau;
+        nameEl.textContent = nguoiGui + ': ';
+        const textEl = document.createElement('span');
+        textEl.textContent = String(msg.noiDung);
+        line.appendChild(nameEl);
+        line.appendChild(textEl);
+        feed.appendChild(line);
+        while (feed.children.length > 14) {
+          feed.removeChild(feed.firstElementChild);
+        }
+      }
+
       if (panel.hidden && !laToi) {
         unreadCount += 1;
         capNhatBadge();
@@ -1120,10 +1146,14 @@
       if (list) {
         list.innerHTML = '<div class="room-chat-empty">Chưa có tin nhắn. Gửi lời chào nhé!</div>';
       }
+      if (feed) {
+        feed.innerHTML = '';
+      }
     };
 
     const moPanel = (hien) => {
       panel.hidden = !hien;
+      if (feed) feed.hidden = hien;
       if (hien) {
         unreadCount = 0;
         capNhatBadge();
@@ -1171,12 +1201,169 @@
         { urls: 'stun:stun1.l.google.com:19302' }
       ]
     };
+    let turnReady;
     const peers = new Map();
     const pendingIce = new Map();
     const remoteAudios = new Map();
+    const retryCounts = new Map();
+    const retryTimers = new Map();
+    const relayPlayTime = new Map();
+    const RELAY_SR = 16000;
+    const MULAW_BIAS = 0x84;
+    let audioCtx = null;
+    let relaySource = null;
+    let relayProc = null;
+    let relayZero = null;
+    let relayHangover = 0;
     let localStream = null;
     let micOn = false;
+    let daDong = false;
     let loaTat = localStorage.getItem('soundSfxEnabled') === 'false';
+
+    const peerHong = (pc) => !pc
+      || ['failed', 'closed', 'disconnected'].includes(pc.connectionState)
+      || ['failed', 'closed', 'disconnected'].includes(pc.iceConnectionState);
+
+    const isPeerConnected = (id) => {
+      const pc = peers.get(id);
+      return !!pc && (
+        pc.connectionState === 'connected'
+        || pc.iceConnectionState === 'connected'
+        || pc.iceConnectionState === 'completed'
+      );
+    };
+
+    const encodeMuLaw = (sample) => {
+      let v = Math.max(-1, Math.min(1, sample)) * 32767 | 0;
+      const sign = v < 0 ? 0x80 : 0;
+      if (v < 0) v = -v;
+      if (v > 32635) v = 32635;
+      v += MULAW_BIAS;
+      let exp = 7;
+      for (let mask = 0x4000; (v & mask) === 0 && exp > 0; exp--, mask >>= 1) {}
+      return (~(sign | (exp << 4) | ((v >> (exp + 3)) & 0x0f))) & 0xff;
+    };
+
+    const decodeMuLaw = (u) => {
+      u = (~u) & 0xff;
+      const sign = u & 0x80;
+      const exp = (u >> 4) & 0x07;
+      const val = (((u & 0x0f) << 3) + MULAW_BIAS << exp) - MULAW_BIAS;
+      return (sign ? -val : val) / 32768;
+    };
+
+    const u8ToB64 = (u8) => {
+      let str = '';
+      for (let i = 0; i < u8.length; i++) str += String.fromCharCode(u8[i]);
+      return btoa(str);
+    };
+
+    const b64ToU8 = (b64) => {
+      const str = atob(b64);
+      const out = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i);
+      return out;
+    };
+
+    const datAudioSession = (dangThuMic) => {
+      try {
+        if (navigator.audioSession) {
+          navigator.audioSession.type = dangThuMic ? 'play-and-record' : 'playback';
+        }
+      } catch (_) {}
+    };
+
+    const moAudioCtx = (dangThuMic = micOn) => {
+      datAudioSession(dangThuMic);
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    };
+
+    const dungRelayThuAm = () => {
+      relayHangover = 0;
+      if (relayProc) {
+        relayProc.onaudioprocess = null;
+        try { relayProc.disconnect(); } catch (_) {}
+        relayProc = null;
+      }
+      if (relaySource) {
+        try { relaySource.disconnect(); } catch (_) {}
+        relaySource = null;
+      }
+      if (relayZero) {
+        try { relayZero.disconnect(); } catch (_) {}
+        relayZero = null;
+      }
+    };
+
+    const batRelayThuAm = (stream) => {
+      dungRelayThuAm();
+      const ctx = moAudioCtx();
+      if (!ctx || typeof ctx.createScriptProcessor !== 'function') return;
+      try {
+        relaySource = ctx.createMediaStreamSource(stream);
+        relayProc = ctx.createScriptProcessor(4096, 1, 1);
+        relayZero = ctx.createGain();
+        relayZero.gain.value = 0;
+        const ratio = ctx.sampleRate / RELAY_SR;
+        relayProc.onaudioprocess = (ev) => {
+          if (!micOn || daDong) return;
+          const inp = ev.inputBuffer.getChannelData(0);
+          const outLen = Math.max(1, Math.floor(inp.length / ratio));
+          const ulaw = new Uint8Array(outLen);
+          let sumSq = 0;
+          for (let i = 0; i < outLen; i++) {
+            const pos = i * ratio;
+            const i0 = Math.floor(pos);
+            const i1 = Math.min(inp.length - 1, i0 + 1);
+            const sample = inp[i0] + (inp[i1] - inp[i0]) * (pos - i0);
+            sumSq += sample * sample;
+            ulaw[i] = encodeMuLaw(sample);
+          }
+          const rms = Math.sqrt(sumSq / outLen);
+          if (rms >= 0.0015) relayHangover = 6;
+          else if (relayHangover > 0) relayHangover--;
+          else return;
+          const d = u8ToB64(ulaw);
+          if (d.length <= 5500) guiTinHieu({ action: 'AUDIO', sr: RELAY_SR, d });
+        };
+        relaySource.connect(relayProc);
+        relayProc.connect(relayZero);
+        relayZero.connect(ctx.destination);
+      } catch (_) {
+        dungRelayThuAm();
+      }
+    };
+
+    // Fallback qua WebSocket cho cac may khac mang khi WebRTC chua connected.
+    const phatRelayAudio = (msg) => {
+      if (loaTat || daDong || !msg.d || isPeerConnected(msg.from)) return;
+      const ctx = moAudioCtx();
+      if (!ctx) return;
+      if (ctx.state !== 'running') {
+        ctx.resume().catch(() => {});
+        return;
+      }
+      try {
+        const u8 = b64ToU8(msg.d);
+        if (!u8.length) return;
+        const sr = Math.max(8000, Math.min(48000, Number(msg.sr) || RELAY_SR));
+        const buf = ctx.createBuffer(1, u8.length, sr);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < u8.length; i++) ch[i] = decodeMuLaw(u8[i]);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        const now = ctx.currentTime;
+        const prev = relayPlayTime.get(msg.from) || 0;
+        const startAt = (prev > now && prev - now <= 0.35) ? prev : now + 0.06;
+        src.start(startAt);
+        relayPlayTime.set(msg.from, startAt + buf.duration);
+      } catch (_) {}
+    };
 
     const guiTinHieu = (payload) => {
       if (typeof tuyChon.guiTinHieu !== 'function') return false;
@@ -1194,6 +1381,7 @@
     capNhatNut();
 
     const thuPhatLaiTatCa = () => {
+      if (!loaTat) moAudioCtx();
       remoteAudios.forEach((audio) => {
         if (audio && audio.paused) {
           audio.play().catch(() => {});
@@ -1201,14 +1389,22 @@
       });
     };
     document.addEventListener('pointerdown', thuPhatLaiTatCa, { passive: true });
+    document.addEventListener('touchend', thuPhatLaiTatCa, { passive: true });
+    document.addEventListener('click', thuPhatLaiTatCa, { passive: true });
 
     const xoaPeer = (remoteId) => {
+      const timer = retryTimers.get(remoteId);
+      if (timer) {
+        clearTimeout(timer);
+        retryTimers.delete(remoteId);
+      }
       const pc = peers.get(remoteId);
       if (pc) {
         try { pc.close(); } catch (_) {}
         peers.delete(remoteId);
       }
       pendingIce.delete(remoteId);
+      relayPlayTime.delete(remoteId);
       const audio = remoteAudios.get(remoteId);
       if (audio) {
         try {
@@ -1220,14 +1416,9 @@
       }
     };
 
-    const ganTrackVaoPeer = (pc) => {
-      if (!localStream || !pc) return;
-      const existingTracks = new Set(pc.getSenders().map((s) => s.track).filter(Boolean));
-      localStream.getAudioTracks().forEach((track) => {
-        if (!existingTracks.has(track)) {
-          pc.addTrack(track, localStream);
-        }
-      });
+    const capNhatMic = async (pc) => {
+      const audio = pc.getTransceivers()[0];
+      if (audio) await audio.sender.replaceTrack(localStream?.getAudioTracks()[0] ?? null);
     };
 
     const taoHoacLayPeer = (remoteId) => {
@@ -1258,25 +1449,47 @@
         audio.muted = loaTat;
         audio.srcObject = stream;
         audio.play().catch(() => {});
+        ev.track.onunmute = () => {
+          if (!loaTat && audio.paused) audio.play().catch(() => {});
+        };
       };
 
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-          xoaPeer(remoteId);
+      const xuLyTrangThai = () => {
+        if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected') {
+          retryCounts.delete(remoteId);
+          return;
+        }
+        if (pc.connectionState === 'failed' || pc.iceConnectionState === 'failed' || pc.connectionState === 'closed') {
+          if (peers.get(remoteId) === pc) xoaPeer(remoteId);
+          const count = retryCounts.get(remoteId) || 0;
+          if (!daDong && count < 3 && !retryTimers.has(remoteId)) {
+            retryCounts.set(remoteId, count + 1);
+            const timer = setTimeout(() => {
+              retryTimers.delete(remoteId);
+              if (!daDong && !peers.has(remoteId)) {
+                guiTinHieu({ action: 'JOIN', to: remoteId, hasAudio: micOn });
+              }
+            }, 2000);
+            retryTimers.set(remoteId, timer);
+          }
         }
       };
+      pc.onconnectionstatechange = xuLyTrangThai;
+      pc.oniceconnectionstatechange = xuLyTrangThai;
 
-      if (micOn && localStream) {
-        ganTrackVaoPeer(pc);
-      }
       return pc;
     };
 
     const guiOfferToi = async (remoteId) => {
+      if (peers.has(remoteId) && peerHong(peers.get(remoteId))) {
+        xoaPeer(remoteId);
+      }
       const pc = taoHoacLayPeer(remoteId);
       if (!pc) return;
       try {
-        ganTrackVaoPeer(pc);
+        if (pc.getTransceivers().length) return;
+        pc.addTransceiver('audio', { direction: 'sendrecv' });
+        await capNhatMic(pc);
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         guiTinHieu({ action: 'OFFER', to: remoteId, sdp: pc.localDescription });
@@ -1286,6 +1499,8 @@
     const batTatMic = async () => {
       thuPhatLaiTatCa();
       if (!micOn) {
+        // Phai mo/resume AudioContext dong bo trong click handler cho iOS Safari.
+        moAudioCtx(true);
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           hienThongBao('⚠️ KHÔNG HỖ TRỢ MIC', 'Cần truy cập qua HTTPS hoặc localhost để bật Mic.', 'error');
           return;
@@ -1306,25 +1521,18 @@
         micOn = true;
         capNhatNut();
 
-        const remoteIds = Array.from(peers.keys());
-        for (const remoteId of remoteIds) {
-          await guiOfferToi(remoteId);
-        }
+        batRelayThuAm(localStream);
+        await Promise.allSettled(Array.from(peers.values(), capNhatMic));
         guiTinHieu({ action: 'JOIN', hasAudio: true });
       } else {
+        dungRelayThuAm();
         if (localStream) {
           localStream.getTracks().forEach((t) => {
             try { t.stop(); } catch (_) {}
           });
           localStream = null;
         }
-        peers.forEach((pc) => {
-          pc.getSenders().forEach((sender) => {
-            if (sender.track && sender.track.kind === 'audio') {
-              try { pc.removeTrack(sender); } catch (_) {}
-            }
-          });
-        });
+        await Promise.allSettled(Array.from(peers.values(), capNhatMic));
         micOn = false;
         capNhatNut();
         guiTinHieu({ action: 'MUTE' });
@@ -1335,14 +1543,26 @@
       if (!msg || msg.loai !== 'VOICE_SIGNAL' || !msg.from || msg.from === peerId) return;
       if (msg.to && msg.to !== peerId) return;
 
+      if (msg.action === 'AUDIO') {
+        phatRelayAudio(msg);
+        return;
+      }
+      if (turnReady) await turnReady;
       const remoteId = msg.from;
       if (msg.action === 'JOIN') {
-        if (micOn && localStream) {
+        if (peers.has(remoteId) && peerHong(peers.get(remoteId))) {
+          xoaPeer(remoteId);
+        }
+        // Only one side offers, even for simultaneous joins.
+        if (peerId < remoteId) {
           await guiOfferToi(remoteId);
-        } else {
-          taoHoacLayPeer(remoteId);
+        } else if (!msg.to) {
+          guiTinHieu({ action: 'JOIN', to: remoteId, hasAudio: micOn });
         }
       } else if (msg.action === 'OFFER' && msg.sdp) {
+        if (peers.has(remoteId) && (peerHong(peers.get(remoteId)) || peers.get(remoteId).signalingState !== 'stable')) {
+          xoaPeer(remoteId);
+        }
         const pc = taoHoacLayPeer(remoteId);
         if (!pc) return;
         try {
@@ -1352,7 +1572,9 @@
           for (const cand of queued) {
             await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
           }
-          if (micOn && localStream) ganTrackVaoPeer(pc);
+          const t = pc.getTransceivers()[0];
+          if (t) t.direction = 'sendrecv';
+          await capNhatMic(pc);
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           guiTinHieu({ action: 'ANSWER', to: remoteId, sdp: pc.localDescription });
@@ -1378,16 +1600,41 @@
           q.push(msg.candidate);
           pendingIce.set(remoteId, q);
         }
+      } else if (msg.action === 'MUTE') {
+        relayPlayTime.delete(remoteId);
       } else if (msg.action === 'LEAVE') {
+        retryCounts.delete(remoteId);
         xoaPeer(remoteId);
       }
     };
 
-    const khiKetNoi = () => {
+    const khiKetNoi = async (code) => {
+      daDong = false;
+      if (code) {
+        const ready = goiApi('/api/phong/' + encodeURIComponent(code) + '/turn', {
+          cache: 'no-store', signal: AbortSignal.timeout?.(5000)
+        }).then(server => {
+          if (turnReady !== ready) return;
+          if (server?.urls?.length && server.username && server.credential) {
+            rtcCfg.iceServers.push(server);
+          }
+        }).catch(err => console.warn('TURN unavailable', err.message));
+        rtcCfg.iceServers = rtcCfg.iceServers.filter(s => !s.credential);
+        turnReady = ready;
+        await ready;
+        if (turnReady !== ready) return;
+      }
       guiTinHieu({ action: 'JOIN', hasAudio: micOn });
     };
 
     const dong = () => {
+      daDong = true;
+      turnReady = null;
+      dungRelayThuAm();
+      relayPlayTime.clear();
+      retryCounts.clear();
+      retryTimers.forEach((t) => clearTimeout(t));
+      retryTimers.clear();
       guiTinHieu({ action: 'LEAVE' });
       if (localStream) {
         localStream.getTracks().forEach((t) => {
@@ -1414,6 +1661,7 @@
 
     const datTatLoa = (tat) => {
       loaTat = !!tat;
+      if (loaTat) relayPlayTime.clear();
       remoteAudios.forEach((audio) => {
         if (audio) audio.muted = loaTat;
       });

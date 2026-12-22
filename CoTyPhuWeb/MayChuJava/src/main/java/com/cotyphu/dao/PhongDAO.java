@@ -45,6 +45,8 @@ public class PhongDAO {
         p.setVonKhoiDiem(rs.getInt("von_khoi_diem"));
         p.setThoiGianTranPhut(rs.getInt("thoi_gian_tran_phut"));
         p.setChoPhepBot(rs.getBoolean("cho_phep_bot"));
+        p.setCongBo(rs.getObject("cong_bo") == null || rs.getBoolean("cong_bo"));
+        p.setCheDoChoi(rs.getString("che_do_choi"));
         p.setTrangThai(rs.getString("trang_thai"));
         Timestamp ts = rs.getTimestamp("ngay_tao");
         if (ts != null) p.setNgayTao(ts.toLocalDateTime());
@@ -93,7 +95,7 @@ public class PhongDAO {
 
     public List<PhongChoi> layDanhSachPhongHoatDong() {
         List<PhongChoi> list = jdbc.query(
-                "SELECT * FROM PhongChoi WHERE trang_thai IN ('CHO', 'DANG_CHOI') ORDER BY ngay_tao DESC OFFSET 0 ROWS FETCH NEXT 30 ROWS ONLY",
+                "SELECT * FROM PhongChoi WHERE trang_thai = 'CHO' AND cong_bo = TRUE ORDER BY ngay_tao DESC OFFSET 0 ROWS FETCH NEXT 30 ROWS ONLY",
                 phongMapper);
         for (PhongChoi p : list) {
             p.setDanhSachNguoiChoi(layNguoiChoiTrongPhong(p.getMaPhong()));
@@ -113,8 +115,16 @@ public class PhongDAO {
     public PhongChoi taoPhong(Integer maChuPhong, String tenChuPhong, String tenPhong, String matKhau,
                               int soNguoiToiDa, long mucCuocXu, int vonKhoiDiem, int thoiGianPhut,
                               boolean choPhepBot, int nhanVatChuPhong) {
+        return taoPhong(maChuPhong, tenChuPhong, tenPhong, matKhau, soNguoiToiDa, mucCuocXu,
+                vonKhoiDiem, thoiGianPhut, choPhepBot, nhanVatChuPhong, true, "DON");
+    }
+
+    public PhongChoi taoPhong(Integer maChuPhong, String tenChuPhong, String tenPhong, String matKhau,
+                              int soNguoiToiDa, long mucCuocXu, int vonKhoiDiem, int thoiGianPhut,
+                              boolean choPhepBot, int nhanVatChuPhong, boolean congBo, String cheDoChoi) {
         String code = sinhMaCode();
-        int maxP = Math.max(2, Math.min(4, soNguoiToiDa));
+        String cheDo = "DOI".equalsIgnoreCase(cheDoChoi) ? "DOI" : "DON";
+        int maxP = "DOI".equals(cheDo) ? 4 : Math.max(2, Math.min(4, soNguoiToiDa));
         long cuoc = Math.max(0L, mucCuocXu);
         int von = Math.max(5000, Math.min(50000, vonKhoiDiem));
         int phut = Math.max(5, Math.min(60, thoiGianPhut));
@@ -122,10 +132,10 @@ public class PhongDAO {
         KeyHolder kh = new GeneratedKeyHolder();
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO PhongChoi (ma_code, ten_phong, mat_khau_phong, ma_chu_phong, ten_chu_phong, so_nguoi_toi_da, muc_cuoc_xu, von_khoi_diem, thoi_gian_tran_phut, cho_phep_bot, trang_thai) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'CHO')",
+                    "INSERT INTO PhongChoi (ma_code, ten_phong, mat_khau_phong, ma_chu_phong, ten_chu_phong, so_nguoi_toi_da, muc_cuoc_xu, von_khoi_diem, thoi_gian_tran_phut, cho_phep_bot, cong_bo, che_do_choi, trang_thai) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'CHO')",
                     new String[]{"ma_phong"});
             ps.setString(1, code);
-            ps.setString(2, (tenPhong == null || tenPhong.isBlank()) ? ("Phòng Di Sản #" + code) : tenPhong.trim());
+            ps.setString(2, (tenPhong == null || tenPhong.isBlank()) ? ("DOI".equals(cheDo) ? "Phòng Đấu Đội" : "Phòng Đấu Đơn") : tenPhong.trim());
             ps.setString(3, (matKhau == null || matKhau.isBlank()) ? null : matKhau.trim());
             if (maChuPhong != null) ps.setInt(4, maChuPhong); else ps.setNull(4, Types.INTEGER);
             ps.setString(5, tenChuPhong);
@@ -134,6 +144,8 @@ public class PhongDAO {
             ps.setInt(8, von);
             ps.setInt(9, phut);
             ps.setBoolean(10, choPhepBot);
+            ps.setBoolean(11, congBo);
+            ps.setString(12, cheDo);
             return ps;
         }, kh);
 
@@ -224,9 +236,16 @@ public class PhongDAO {
         } else if (viTriGhe != null) {
             jdbc.update("DELETE FROM NguoiChoi WHERE ma_phong = ? AND vi_tri_ghe = ?", maPhong, viTriGhe);
         }
+        List<PhongChoi> info = jdbc.query("SELECT * FROM PhongChoi WHERE ma_phong = ?", phongMapper, maPhong);
+        if (info.isEmpty()) return;
+        PhongChoi phong = info.get(0);
+        boolean dangCho = "CHO".equalsIgnoreCase(phong.getTrangThai());
+        boolean laPhongBot = "VNBOT1".equalsIgnoreCase(phong.getMaCode()) || "VNBOT2".equalsIgnoreCase(phong.getMaCode());
+        if (laPhongBot && dangCho) return;
+
         List<NguoiChoi> conLai = layNguoiChoiTrongPhong(maPhong);
         boolean conNguoiThat = conLai.stream().anyMatch(n -> !n.isLaBot());
-        if (conLai.isEmpty() || !conNguoiThat) {
+        if (conLai.isEmpty() || (!dangCho && !conNguoiThat)) {
             jdbc.update("UPDATE PhongChoi SET trang_thai = 'KET_THUC' WHERE ma_phong = ?", maPhong);
         }
     }

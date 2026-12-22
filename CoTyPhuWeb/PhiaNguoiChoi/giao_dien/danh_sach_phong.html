@@ -3,38 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Phòng Chơi - Cờ Tỷ Phú</title>
-  <link rel="stylesheet" href="../giao_dien_trang_tri/danh_sach_phong.css">
+  <title>Sảnh Phòng - Cờ Tỷ Phú</title>
+  <link rel="stylesheet" href="../giao_dien_trang_tri/danh_sach_phong.css?v=17">
 </head>
 <body>
-  <div class="ctp-app-shell">
-    <div id="thanh-dieu-huong"></div>
-
-    <section class="ctp-panel">
-      <div class="ctp-panel-header">
-        <h1 class="ctp-panel-title">Phòng trực tuyến</h1>
-        <div style="display:flex;gap:8px">
-          <button type="button" id="btn-lam-moi-phong" class="ctp-btn ctp-btn-cream ctp-btn-sm">↻ Làm mới</button>
-          <a href="tao_phong.html" class="ctp-btn ctp-btn-gold ctp-btn-sm">+ Tạo</a>
-        </div>
+  <div class="ctp-app-shell lobby-shell">
+    <section class="lobby-board">
+      <div class="lobby-ribbon">
+        <span>SẢNH PHÒNG</span>
+        <span id="room-count-badge" class="lobby-count-badge">0</span>
       </div>
 
-      <div class="ctp-panel-body">
-        <div class="lobby-toolbar">
-          <form id="form-vao-ma-phong" class="join-code-form">
-            <input id="inp-ma-code" class="join-code-input" type="text" maxlength="10" placeholder="Mã phòng">
-            <button type="submit" class="ctp-btn ctp-btn-green ctp-btn-sm">Vào</button>
-          </form>
+      <div class="lobby-toolbar">
+        <div class="lobby-filter-tabs" role="tablist" aria-label="Loại phòng">
+          <button type="button" class="lobby-chip active" data-filter-mode="DON">Đấu đơn</button>
+          <button type="button" class="lobby-chip" data-filter-mode="DOI">Đấu đội</button>
         </div>
 
-        <div id="rooms-grid" class="rooms-grid">
-          <div class="empty-box" style="grid-column:1/-1">Đang tải...</div>
-        </div>
+        <a href="trang_chu.html" class="lobby-home-btn" title="Về trang chủ" aria-label="Về trang chủ">🏠</a>
+      </div>
+
+      <div id="rooms-grid" class="rooms-list">
+        <div class="empty-box">Đang tải danh sách phòng...</div>
       </div>
     </section>
   </div>
 
-  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js?v=15"></script>
-  <script src="../xu_ly_giao_dien/danh_sach_phong.js?v=15"></script>
+  <script src="../xu_ly_giao_dien/ket_noi_may_chu.js?v=20"></script>
+  <script src="../xu_ly_giao_dien/danh_sach_phong.js?v=19"></script>
 </body>
 </html>

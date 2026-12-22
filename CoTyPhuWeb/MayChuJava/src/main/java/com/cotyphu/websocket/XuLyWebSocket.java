@@ -5,12 +5,15 @@ import com.cotyphu.game.QuanLyLuotChoi;
 import com.cotyphu.model.PhongChoi;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+import jakarta.annotation.PreDestroy;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -21,10 +24,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 @Component
 public class XuLyWebSocket extends TextWebSocketHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(XuLyWebSocket.class);
     private final ObjectMapper objectMapper;
     private final PhongDAO phongDAO;
     private final QuanLyLuotChoi quanLyLuotChoi;
@@ -32,6 +39,17 @@ public class XuLyWebSocket extends TextWebSocketHandler {
     private final Map<String, Set<WebSocketSession>> kenhPhong = new ConcurrentHashMap<>();
     private final Map<String, String> phienToiPhong = new ConcurrentHashMap<>();
     private final Map<String, Integer> phienToiTaiKhoan = new ConcurrentHashMap<>();
+    private final Map<String, Long> voiceAudioCount = new ConcurrentHashMap<>();
+    private final ScheduledExecutorService donPhongScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "ws-room-cleanup");
+        t.setDaemon(true);
+        return t;
+    });
+
+    @PreDestroy
+    public void dongTaiNguyen() {
+        donPhongScheduler.shutdownNow();
+    }
 
     public XuLyWebSocket(ObjectMapper objectMapper, PhongDAO phongDAO, QuanLyLuotChoi quanLyLuotChoi) {
         this.objectMapper = objectMapper;
@@ -163,6 +181,35 @@ public class XuLyWebSocket extends TextWebSocketHandler {
                 }
                 phatThongDiepPhong(maCode, msg, session.getId());
             }
+            case "VOICE_SIGNAL" -> {
+                if ("AUDIO".equals(msg.get("action"))) {
+                    if (!maCode.equals(phienToiPhong.get(session.getId()))) return;
+                    String from = msg.get("from") instanceof String s ? s : "";
+                    String data = msg.get("d") instanceof String s ? s : "";
+                    if (from.isEmpty() || from.length() > 64 || data.isEmpty() || data.length() > 6000) return;
+                    int sr = msg.get("sr") instanceof Number n ? n.intValue() : 16000;
+                    if (sr < 8000 || sr > 48000) return;
+                    long count = voiceAudioCount.merge(from, 1L, Long::sum);
+                    if (count == 1 || count % 100 == 0) {
+                        Set<WebSocketSession> peersInRoom = kenhPhong.get(maCode);
+                        int recipients = peersInRoom == null ? 0 : Math.max(0, peersInRoom.size() - 1);
+                        log.info("VOICE_AUDIO phong={} tk={} from={} goi={} nguoiNhan={}", maCode, maTk, from, count, recipients);
+                    }
+                    phatThongDiepPhong(maCode, Map.of(
+                            "loai", "VOICE_SIGNAL",
+                            "action", "AUDIO",
+                            "maCode", maCode,
+                            "from", from,
+                            "sr", sr,
+                            "d", data
+                    ), session.getId());
+                    return;
+                }
+                if ("JOIN".equals(msg.get("action"))) {
+                    log.info("VOICE_JOIN phong={} tk={} from={} to={}", maCode, maTk, msg.get("from"), msg.get("to"));
+                }
+                phatThongDiepPhong(maCode, msg, session.getId());
+            }
             case "DONG_BO_VAN_CHOI", "XAC_NHAN_DONG_BO" -> { /* Chỉ máy chủ gửi. */ }
             default -> phatThongDiepPhong(maCode, msg, session.getId());
         }
@@ -170,7 +217,7 @@ public class XuLyWebSocket extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        phienToiTaiKhoan.remove(session.getId());
+        Integer maTk = phienToiTaiKhoan.remove(session.getId());
         String maCode = phienToiPhong.remove(session.getId());
         if (maCode != null) {
             Set<WebSocketSession> set = kenhPhong.get(maCode);
@@ -178,7 +225,41 @@ public class XuLyWebSocket extends TextWebSocketHandler {
                 set.remove(session);
                 if (set.isEmpty()) kenhPhong.remove(maCode);
             }
+            if (maTk != null) {
+                // Chờ 5s tránh kick nhầm khi người chơi F5 hoặc chuyển sang màn bàn cờ.
+                donPhongScheduler.schedule(() -> xoaNguoiChoiNeuMatKetNoi(maCode, maTk), 5, TimeUnit.SECONDS);
+            }
         }
+    }
+
+    private void xoaNguoiChoiNeuMatKetNoi(String maCode, Integer maTk) {
+        try {
+            if (coPhienMoTrongPhong(maCode, maTk)) return;
+            Optional<PhongChoi> opt = phongDAO.timTheoMaCode(maCode);
+            if (opt.isEmpty()) return;
+            PhongChoi phong = opt.get();
+            if (!"CHO".equalsIgnoreCase(phong.getTrangThai())) return;
+            boolean conTrongPhong = phong.getDanhSachNguoiChoi().stream()
+                    .anyMatch(n -> !n.isLaBot() && maTk.equals(n.getMaTaiKhoan()));
+            if (!conTrongPhong) return;
+
+            phongDAO.roiPhong(phong.getMaPhong(), maTk, null);
+            log.info("WS_DISCONNECT_LEAVE phong={} tk={}", maCode, maTk);
+            phongDAO.timTheoMaCode(maCode).ifPresent(this::phatCapNhatPhong);
+        } catch (Exception e) {
+            log.warn("Khong the tu dong xoa nguoi choi mat ket noi phong={} tk={}", maCode, maTk, e);
+        }
+    }
+
+    private boolean coPhienMoTrongPhong(String maCode, Integer maTk) {
+        Set<WebSocketSession> sessions = kenhPhong.get(maCode);
+        if (sessions == null || sessions.isEmpty()) return false;
+        for (WebSocketSession s : sessions) {
+            if (s.isOpen() && maTk.equals(phienToiTaiKhoan.get(s.getId()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Integer parseIntOrNull(String raw) {
@@ -229,17 +310,25 @@ public class XuLyWebSocket extends TextWebSocketHandler {
         Set<WebSocketSession> sessions = kenhPhong.get(code);
         if (sessions == null || sessions.isEmpty()) return;
 
+        TextMessage textMsg;
         try {
-            TextMessage textMsg = new TextMessage(objectMapper.writeValueAsString(payload));
-            for (WebSocketSession s : sessions) {
-                if (boQuaSessionId != null && boQuaSessionId.equals(s.getId())) continue;
-                if (s.isOpen()) {
-                    synchronized (s) {
-                        s.sendMessage(textMsg);
-                    }
-                }
-            }
+            textMsg = new TextMessage(objectMapper.writeValueAsString(payload));
         } catch (Exception ignored) {
+            return;
+        }
+        for (WebSocketSession s : sessions) {
+            if (boQuaSessionId != null && boQuaSessionId.equals(s.getId())) continue;
+            if (!s.isOpen()) {
+                sessions.remove(s);
+                continue;
+            }
+            try {
+                synchronized (s) {
+                    if (s.isOpen()) s.sendMessage(textMsg);
+                }
+            } catch (Exception ignored) {
+                if (!s.isOpen()) sessions.remove(s);
+            }
         }
     }
 
@@ -269,6 +358,8 @@ public class XuLyWebSocket extends TextWebSocketHandler {
         copy.setVonKhoiDiem(goc.getVonKhoiDiem());
         copy.setThoiGianTranPhut(goc.getThoiGianTranPhut());
         copy.setChoPhepBot(goc.isChoPhepBot());
+        copy.setCongBo(goc.isCongBo());
+        copy.setCheDoChoi(goc.getCheDoChoi());
         copy.setTrangThai(goc.getTrangThai());
         copy.setNgayTao(goc.getNgayTao());
         copy.setDanhSachNguoiChoi(goc.getDanhSachNguoiChoi());

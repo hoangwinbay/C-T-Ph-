@@ -980,7 +980,9 @@ body.home-page::before {
   transform: translateY(-4px);
 }
 
-#private-room-card.is-panel-open .rich-card-art {
+#private-room-card.is-panel-open .rich-card-art,
+#play-now-card.is-panel-open .rich-card-art,
+#play-now-card.is-panel-open .rich-online-tag {
   display: none;
 }
 
@@ -988,7 +990,7 @@ body.home-page::before {
   width: 92%;
   min-height: 196px;
   margin-bottom: -10px;
-  padding: 16px 16px 24px;
+  padding: 13px 14px 20px;
   background: var(--ar-paper);
   border-radius: 16px 16px 0 0;
   border: 2.5px solid var(--ar-ink);
@@ -1011,7 +1013,49 @@ body.home-page::before {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 7px;
+}
+
+.play-mode-choices {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+  margin-top: 10px;
+}
+
+.play-mode-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ar-ink);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-shadow: 0 1.5px 0 rgba(90, 62, 44, 0.45);
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.play-mode-btn.is-solo {
+  background: linear-gradient(180deg, #b6db87 0%, #8bbf5b 100%);
+  box-shadow: 0 3px 0 #5e853b;
+}
+
+.play-mode-btn.is-team {
+  background: linear-gradient(180deg, #b6db87 0%, #8bbf5b 100%);
+  box-shadow: 0 3px 0 #5e853b;
+}
+
+.play-mode-btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.play-mode-btn:active {
+  transform: translateY(2px);
 }
 
 .private-panel-title {
@@ -1078,6 +1122,11 @@ body.home-page::before {
   border-color: var(--ar-ink);
   color: #ffffff;
   box-shadow: 0 2px 0 #467da3;
+}
+
+.private-opt-chip:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .private-ok-btn {
