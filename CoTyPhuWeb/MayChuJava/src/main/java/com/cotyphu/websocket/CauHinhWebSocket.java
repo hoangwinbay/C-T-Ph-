@@ -146,6 +146,12 @@ public class CauHinhWebSocket implements WebSocketConfigurer {
         if (originHost == null || originHost.isBlank()) {
             return false;
         }
+        if (request instanceof ServletServerHttpRequest servletReq && servletReq.getServletRequest().isSecure()) {
+            // Chống tấn công hạ cấp giao thức (Downgrade Attack): kết nối wss:// chỉ chấp nhận Origin https://
+            if (!"https".equalsIgnoreCase(originUri.getScheme())) {
+                return false;
+            }
+        }
         String fwdHost = layHostChinh(request.getHeaders().getFirst("X-Forwarded-Host"));
         String reqHost = layHostChinh(request.getHeaders().getFirst(HttpHeaders.HOST));
         return originHost.equalsIgnoreCase(fwdHost) || originHost.equalsIgnoreCase(reqHost);

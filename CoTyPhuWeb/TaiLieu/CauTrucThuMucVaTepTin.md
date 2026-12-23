@@ -20,7 +20,8 @@ d:/CoTyPhu/
     ├── TURN.md                             # Hướng dẫn triển khai máy chủ coturn cho Voice Chat nhóm qua NAT
     ├── TaiLieu/                            # Thư mục lưu trữ tài liệu kỹ thuật & báo cáo học phần
     │   ├── CauTrucThuMucVaTepTin.md
-    │   └── BaoCaoLapTrinhMang.md
+    │   ├── BaoCaoLapTrinhMang.md
+    │   └── BaoCaoLapTrinhMang.docx
     ├── CoSoDuLieu/                         # Bộ kịch bản SQL khởi tạo lược đồ CSDL & dữ liệu mẫu
     │   ├── TaoCoSoDuLieu.sql
     │   ├── TaoBang.sql
@@ -32,7 +33,7 @@ d:/CoTyPhu/
     │   ├── .mvn/wrapper/maven-wrapper.properties
     │   ├── src/main/java/com/cotyphu/
     │   │   ├── CoTyPhuApplication.java
-    │   │   ├── config/                     # (1 tệp) Cấu hình DataSource đa hệ quản trị & tự nạp dữ liệu
+    │   │   ├── config/                     # (3 tệp) Cấu hình CSDL, TLS 1.3 HTTPS/WSS & Mã hóa dữ liệu AES-256-GCM
     │   │   ├── websocket/                  # (3 tệp) Bắt tay xác thực, token phiên & định tuyến WebSocket
     │   │   ├── controller/                 # (8 tệp) Các RESTful API Controller phục vụ Client
     │   │   ├── dao/                        # (7 tệp) Tầng truy xuất cơ sở dữ liệu qua Spring JdbcTemplate
@@ -41,7 +42,7 @@ d:/CoTyPhu/
     │   ├── src/main/resources/
     │   │   ├── application.properties
     │   │   └── static/libs/                # (5 tệp) Thư viện đồ họa Three.js, dữ liệu bàn cờ & sprite gốc
-    │   └── src/test/java/com/cotyphu/      # (3 tệp) Bộ kiểm thử tự động JUnit 5 & Mockito phía Server
+    │   └── src/test/java/com/cotyphu/      # (4 tệp) Bộ kiểm thử tự động JUnit 5 & Mockito phía Server
     └── PhiaNguoiChoi/                      # Phân hệ Frontend (HTML5 / CSS3 / Vanilla JS / Three.js / WebRTC)
         ├── giao_dien/                      # (10 tệp) Các màn hình giao diện người dùng (.html)
         ├── giao_dien_trang_tri/            # (8 tệp) Hệ thống định dạng thẩm mỹ tông Kem Di Sản & Nút 3D (.css)
@@ -117,7 +118,10 @@ d:/CoTyPhu/
 | :--- | :--- |
 | [pom.xml](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/pom.xml) | Khai báo cấu hình Maven kế thừa `spring-boot-starter-parent:3.4.4`, biên dịch Java 21, tích hợp các thư viện `spring-boot-starter-web`, `spring-boot-starter-websocket`, `spring-boot-starter-jdbc`, driver `postgresql`, `mssql-jdbc`, `h2` và `spring-boot-starter-test`. |
 | [mvnw.cmd](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/mvnw.cmd) & [maven-wrapper.properties](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/.mvn/wrapper/maven-wrapper.properties) | Trình bao Maven Wrapper trên Windows giúp tự động tải và chạy đúng phiên bản Apache Maven `3.9.9` mà không cần cài Maven toàn cục trên máy. |
-| [application.properties](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/resources/application.properties) | Thiết lập cổng HTTP (`${PORT:8080}`), cookie phiên an toàn (`http-only=true`, `same-site=lax`), mã hóa UTF-8, chuỗi kết nối PostgreSQL / SQL Server / H2 bền vững (`~/.cotyphu-web/data/cotyphu_db`) và đường dẫn thư mục giao diện. |
+| [application.properties](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/resources/application.properties) | Thiết lập cổng HTTPS/WSS mặc định (`${PORT:8443}`), cấu hình mã hóa **TLS 1.3 / TLS 1.2** với bộ mật mã AEAD (`AES-256-GCM`, `CHACHA20-POLY1305`), keystore `PKCS#12`, cổng HTTP tự động chuyển hướng (`8080 -> 8443`), cookie phiên an toàn (`http-only=true`, `secure=true`, `same-site=lax`) và chuỗi kết nối PostgreSQL / SQL Server / H2. |
+| `resources/keystore/cotyphu-tls.p12` & `cotyphu-tls.cer` | Kho khóa mật mã `PKCS#12` (RSA 2048-bit, `SHA256withRSA`, mở rộng `SAN=dns:localhost,ip:127.0.0.1,ip:::1`) và chứng chỉ công khai X.509 phục vụ mã hóa đường truyền HTTPS & `wss://`. |
+| [CauHinhTls.java](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/java/com/cotyphu/config/CauHinhTls.java) | Cấu hình đầu nối phụ Tomcat tự động chuyển hướng mọi truy cập `http://...:8080` sang `https://...:8443` (`307 Temporary Redirect`) và gắn bộ tiêu đề bảo mật trình duyệt (`Strict-Transport-Security` HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`). |
+| [MaHoaDuLieuAes.java](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/java/com/cotyphu/config/MaHoaDuLieuAes.java) | Dịch vụ mã hóa dữ liệu đối xứng tầng ứng dụng bằng **`javax.crypto.Cipher` (`AES/GCM/NoPadding`, khóa 256-bit, IV ngẫu nhiên 12 byte, Tag xác thực 128-bit)**: dùng để mã hóa mật khẩu phòng chơi (`mat_khau_phong`) lưu trong CSDL và mã hóa tải tin của mã thông báo phiên `wsToken`. |
 | [CoTyPhuApplication.java](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/java/com/cotyphu/CoTyPhuApplication.java) | Điểm vào `main()` khởi chạy ứng dụng Spring Boot; cấu hình `ResourceHandlerRegistry` ánh xạ trực tiếp 4 thư mục tĩnh của `PhiaNguoiChoi` lên HTTP (`/giao_dien/**` tắt cache `no-store`, `/giao_dien_trang_tri/**`, `/xu_ly_giao_dien/**`, `/hinh_anh/**`) và cấu hình CORS. |
 | [CauHinhCoSoDuLieu.java](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/java/com/cotyphu/config/CauHinhCoSoDuLieu.java) | Khởi tạo `HikariDataSource` (pool tối đa 10 kết nối) với cơ chế tự động chuyển đổi dự phòng 3 tầng: PostgreSQL -> SQL Server -> H2; tự động di chuyển file H2 cũ, tạo đủ 12 bảng, nạp 40 địa danh, 4 tài khoản mẫu, âm thanh nhân vật, 2 phòng chờ Bot mặc định (`VNBOT1` Đấu Đơn, `VNBOT2` Đấu Đội) và danh mục 4 linh vật cửa hàng. |
 
@@ -176,6 +180,7 @@ d:/CoTyPhu/
 | [player_sprites.js](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/resources/static/libs/player_sprites.js) | Dữ liệu sprite Base64 nhúng sẵn cho 4 nhân vật mặc định đảm bảo hiển thị mượt không trễ mạng. |
 | [banknote_texture.js](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/resources/static/libs/banknote_texture.js) | Texture tờ tiền hiệu ứng bay 3D khi giao dịch/thu thưởng trên bàn cờ. |
 | [confetti.min.js](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/main/resources/static/libs/confetti.min.js) | Thư viện hiệu ứng pháo giấy ăn mừng khi người chơi giành chiến thắng chung cuộc. |
+| [BaoMatTlsTest.java](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/test/java/com/cotyphu/BaoMatTlsTest.java) | Bộ 2 bài kiểm thử tích hợp mã hóa: (1) Đàm phán `TLSv1.3`, tiêu đề `HSTS`, cờ Cookie `Secure + HttpOnly`, truyền khung tin qua **`wss://`** và chặn hạ cấp `http://` Origin (`403`); (2) Mã hóa `Cipher` `AES-256-GCM` cho `mat_khau_phong` trong CSDL và `wsToken` kèm kiểm tra phát hiện sửa đổi thẻ GCM. |
 | [DongBoWebSocketTest.java](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/test/java/com/cotyphu/DongBoWebSocketTest.java) | Bộ 4 bài kiểm thử bảo mật & đồng bộ `XuLyWebSocket`: từ chối phiên chưa xác thực/ngoài phòng (`1008`), gửi gói hiệu chỉnh `hieuChinh: true`, chống mạo danh `CHAT_PHONG` / `voicePeerId` / `KET_THUC_VAN`, nhịp tim `PING/PONG`, thu hồi socket khi đăng xuất/rời phòng, hạn ngạch 8 kết nối/tài khoản và tự ngắt flood Rate Limit. |
 | [LuatChoiVaXuTest.java](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/test/java/com/cotyphu/LuatChoiVaXuTest.java) | Bộ 7 bài kiểm thử tích hợp `@SpringBootTest`: kiểm tra 40 địa danh, tính tiền thuê độc quyền, thắng đột tử, băm mật khẩu, chống âm Ví Xu, phân tích `DATABASE_URL` PostgreSQL, khóa đồng thời chống trừ Xu hai lần (`CyclicBarrier` 2 luồng) và phân quyền lượt người/Bot/thoát trận. |
 | [TrangDangNhapTest.java](file:///d:/CoTyPhu/CoTyPhuWeb/MayChuJava/src/test/java/com/cotyphu/TrangDangNhapTest.java) | Kiểm thử tích hợp HTTP thật trên cổng ngẫu nhiên (`RANDOM_PORT`): xác minh `/` và `/index.html` trả trực tiếp biểu mẫu đăng nhập `200 OK` và chỉ phiên Cookie hợp lệ đúng chủ tài khoản mới mua được nhân vật trong cửa hàng (`401`/`403`/`200`). |

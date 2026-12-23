@@ -1,5 +1,6 @@
 package com.cotyphu.controller;
 
+import com.cotyphu.config.MaHoaDuLieuAes;
 import com.cotyphu.dao.PhongDAO;
 import com.cotyphu.dao.TaiKhoanDAO;
 import com.cotyphu.game.QuanLyLuotChoi;
@@ -24,17 +25,20 @@ public class PhongController {
     private final TaiKhoanDAO taiKhoanDAO;
     private final QuanLyLuotChoi quanLyLuotChoi;
     private final XacThucWebSocket xacThucWebSocket;
+    private final MaHoaDuLieuAes maHoaDuLieuAes;
     private final XuLyWebSocket xuLyWebSocket;
 
     public PhongController(PhongDAO phongDAO,
                            TaiKhoanDAO taiKhoanDAO,
                            QuanLyLuotChoi quanLyLuotChoi,
                            XacThucWebSocket xacThucWebSocket,
+                           MaHoaDuLieuAes maHoaDuLieuAes,
                            XuLyWebSocket xuLyWebSocket) {
         this.phongDAO = phongDAO;
         this.taiKhoanDAO = taiKhoanDAO;
         this.quanLyLuotChoi = quanLyLuotChoi;
         this.xacThucWebSocket = xacThucWebSocket;
+        this.maHoaDuLieuAes = maHoaDuLieuAes;
         this.xuLyWebSocket = xuLyWebSocket;
     }
 
@@ -124,7 +128,7 @@ public class PhongController {
             }
             if (phong.isCoMatKhau()) {
                 String nhapMk = String.valueOf(body.getOrDefault("matKhauPhong", "")).trim();
-                if (!nhapMk.equals(phong.getMatKhauPhong())) {
+                if (!maHoaDuLieuAes.xacMinhChuoiBaoMat(nhapMk, phong.getMatKhauPhong())) {
                     return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("loi", "Mật khẩu phòng không chính xác!"));
                 }
             }

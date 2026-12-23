@@ -1,14 +1,16 @@
 package com.cotyphu.websocket;
 
+import com.cotyphu.config.MaHoaDuLieuAes;
 import com.cotyphu.controller.TaiKhoanController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -24,7 +26,17 @@ public class XacThucWebSocket {
     private static final int MAX_ACTIVE_TOKENS = 10_000;
 
     private final SecureRandom random = new SecureRandom();
+    private final MaHoaDuLieuAes maHoaDuLieuAes;
     private final Map<String, TokenEntry> tokens = new ConcurrentHashMap<>();
+
+    public XacThucWebSocket() {
+        this(new MaHoaDuLieuAes());
+    }
+
+    @Autowired
+    public XacThucWebSocket(MaHoaDuLieuAes maHoaDuLieuAes) {
+        this.maHoaDuLieuAes = maHoaDuLieuAes;
+    }
 
     public String capToken(int maTaiKhoan) {
         long now = Instant.now().getEpochSecond();
@@ -37,22 +49,40 @@ public class XacThucWebSocket {
                     .map(Map.Entry::getKey)
                     .ifPresent(tokens::remove);
         }
-        byte[] raw = new byte[32];
-        random.nextBytes(raw);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
-        tokens.put(token, new TokenEntry(maTaiKhoan, now + TOKEN_TTL_SECONDS));
+        long exp = now + TOKEN_TTL_SECONDS;
+        byte[] nonce = new byte[8];
+        random.nextBytes(nonce);
+        String payload = maTaiKhoan + ":" + exp + ":" + HexFormat.of().formatHex(nonce);
+        String token = maHoaDuLieuAes.maHoaKhongTienTo(payload);
+        tokens.put(token, new TokenEntry(maTaiKhoan, exp));
         return token;
     }
 
     public Integer xacThucToken(String token) {
-        if (token == null || token.isBlank() || token.length() > 128) return null;
-        TokenEntry entry = tokens.get(token.trim());
+        if (token == null || token.isBlank() || token.length() > 256) return null;
+        String trimmed = token.trim();
+        TokenEntry entry = tokens.get(trimmed);
         if (entry == null) return null;
-        if (entry.hetHan(Instant.now().getEpochSecond())) {
-            tokens.remove(token.trim());
+        long now = Instant.now().getEpochSecond();
+        if (entry.hetHan(now)) {
+            tokens.remove(trimmed);
             return null;
         }
-        return entry.maTaiKhoan();
+        try {
+            String plain = maHoaDuLieuAes.giaiMa(trimmed);
+            String[] parts = plain.split(":");
+            if (parts.length != 3) return null;
+            int maTk = Integer.parseInt(parts[0]);
+            long exp = Long.parseLong(parts[1]);
+            if (maTk != entry.maTaiKhoan() || now >= exp) {
+                tokens.remove(trimmed);
+                return null;
+            }
+            return maTk;
+        } catch (RuntimeException e) {
+            tokens.remove(trimmed);
+            return null;
+        }
     }
 
     public Integer xacThucYeuCauHttp(HttpServletRequest request) {

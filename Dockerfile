@@ -10,5 +10,7 @@ WORKDIR /app
 COPY --from=build /build/target/cotyphu-web-*.jar /app/app.jar
 COPY CoTyPhuWeb/PhiaNguoiChoi /app/PhiaNguoiChoi
 ENV COTYPHU_FRONTEND_DIR=/app/PhiaNguoiChoi
-EXPOSE 8080
+ENV SSL_ENABLED=false
+ENV PORT=8080
+EXPOSE 8080 8443
 ENTRYPOINT ["java", "-XX:+UseSerialGC", "-Xms64m", "-Xmx320m", "-jar", "/app/app.jar"]

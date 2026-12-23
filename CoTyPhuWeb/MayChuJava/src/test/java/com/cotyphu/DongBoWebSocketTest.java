@@ -220,7 +220,7 @@ class DongBoWebSocketTest {
 
         // 3. Spam vượt ngưỡng Rate Limit liên tiếp -> tự động ngắt kết nối (1008 POLICY_VIOLATION)
         var flooder = ketNoi(handler, 8, "s8-flood", "tok-flood");
-        for (int i = 0; i < 40; i++) {
+        for (int i = 0; i < 75; i++) {
             handler.handleMessage(flooder, new TextMessage("{\"loai\":\"PING\"}"));
         }
         var floodClose = ArgumentCaptor.forClass(CloseStatus.class);

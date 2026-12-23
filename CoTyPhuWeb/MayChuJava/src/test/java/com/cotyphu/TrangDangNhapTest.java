@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "server.ssl.enabled=false",
+        "cotyphu.tls.http-redirect-port=0",
         "cotyphu.db.postgres.url=",
         "cotyphu.db.mssql.url=",
         "cotyphu.db.h2.url=jdbc:h2:mem:test_trang_dang_nhap;MODE=MSSQLServer;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1"

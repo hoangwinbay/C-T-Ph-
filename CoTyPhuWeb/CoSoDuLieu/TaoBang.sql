@@ -62,7 +62,7 @@ CREATE TABLE dbo.PhongChoi (
     ma_phong             INT IDENTITY(1,1) PRIMARY KEY,
     ma_code              NVARCHAR(12)  NOT NULL UNIQUE,
     ten_phong            NVARCHAR(100) NOT NULL,
-    mat_khau_phong       NVARCHAR(60)  NULL,
+    mat_khau_phong       NVARCHAR(255) NULL,
     ma_chu_phong         INT           NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
     ten_chu_phong        NVARCHAR(100) NOT NULL,
     so_nguoi_toi_da      INT           NOT NULL DEFAULT 4 CHECK (so_nguoi_toi_da BETWEEN 2 AND 4),

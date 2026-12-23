@@ -59,7 +59,7 @@
   ].map((nv) => [nv.id, nv]));
 
   const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-  const API_GOC = isHttp ? window.location.origin : 'http://localhost:8080';
+  const API_GOC = isHttp ? window.location.origin : 'https://localhost:8443';
   const WS_GOC = API_GOC.replace(/^http/i, 'ws') + '/ws/cotyphu';
 
   const SESSION_KEY = 'cotyphu_phien_tab';
