@@ -1,6 +1,6 @@
 # 🎲 Tỷ Phú Đất Việt 3D - Hành Trình Di Sản (`CoTyPhuWeb`)
 
-Hệ thống trò chơi **Cờ Tỷ Phú Việt Nam 3D** trực tuyến được xây dựng theo kiến trúc **Client – Server (Spring Boot + WebSocket + WebRTC/TURN + PostgreSQL / SQL Server / H2)** kết hợp đồ họa **Three.js 3D Isometric**.
+Hệ thống trò chơi **Cờ Tỷ Phú Việt Nam 3D** trực tuyến được xây dựng theo kiến trúc **Client – Server (Spring Boot + HTTPS/WSS TLS 1.3 + WebRTC/TURN + PostgreSQL / SQL Server / H2)** kết hợp đồ họa **Three.js 3D Isometric**.
 
 ---
 
@@ -19,17 +19,17 @@ Hệ thống trò chơi **Cờ Tỷ Phú Việt Nam 3D** trực tuyến được
     │   └── tests/                     # Kiểm thử đồng bộ bàn cờ, voice và cửa hàng nhân vật (*.test.cjs)
     ├── MayChuJava/                    # Phân hệ Máy chủ Java 21 / Spring Boot 3.4.4
     │   ├── src/main/java/com/cotyphu/
-    │   │   ├── config/                # CauHinhCoSoDuLieu (ưu tiên PostgreSQL DATABASE_URL, SQL Server :1433, dự phòng H2)
+    │   │   ├── config/                # CauHinhCoSoDuLieu & CauHinhTls (mã hóa HTTPS/WSS TLS 1.3, HSTS, tự chuyển hướng 8080 -> 8443)
     │   │   ├── controller/            # 8 REST Controller (Tài khoản, Trang chủ, Phòng, Bạn bè, Ván chơi, Ví Xu, Lịch sử, TURN)
     │   │   ├── dao/                   # 7 lớp DAO truy xuất dữ liệu qua Spring JDBC
     │   │   ├── game/                  # 5 lớp lõi luật chơi, bàn cờ 40 ô, xúc xắc & quản lý lượt
     │   │   ├── model/                 # 8 thực thể dữ liệu cốt lõi
     │   │   ├── websocket/             # CauHinhWebSocket & XuLyWebSocket đồng bộ thời gian thực, chat, tín hiệu voice & tự rời phòng sau 5s khi mất kết nối
     │   │   └── CoTyPhuApplication.java
-    │   ├── src/main/resources/        # application.properties & thư viện tĩnh 3D (/static/libs)
-    │   ├── src/test/                  # 3 bộ kiểm thử JUnit 5 (Đăng nhập, Luật chơi & Ví Xu, Đồng bộ WebSocket)
+    │   ├── src/main/resources/        # application.properties, keystore PKCS#12 TLS & thư viện tĩnh 3D (/static/libs)
+    │   ├── src/test/                  # 4 bộ kiểm thử JUnit 5 (Mã hóa TLS/WSS, Đăng nhập, Luật chơi & Ví Xu, Bảo mật WebSocket)
     │   └── pom.xml
-    ├── CoSoDuLieu/                    # 4 kịch bản SQL khởi tạo CSDL (11 bảng, 40 địa danh & 4 tài khoản mẫu)
+    ├── CoSoDuLieu/                    # 4 kịch bản SQL khởi tạo CSDL (12 bảng, 40 địa danh, 4 linh vật shop & 4 tài khoản mẫu)
     ├── TURN.md                        # Hướng dẫn dựng máy chủ coturn cho voice chat nhóm
     └── README.md
 ```
@@ -44,7 +44,7 @@ Thứ tự ưu tiên kết nối trong `CauHinhCoSoDuLieu`:
 2. **Microsoft SQL Server (`localhost:1433`):** thực thi lần lượt 4 tệp trong `CoSoDuLieu/` (`TaoCoSoDuLieu.sql`, `TaoBang.sql`, `DuLieuDiaDanh.sql`, `DuLieuXuBanDau.sql`), sau đó cập nhật cấu hình trong `MayChuJava/src/main/resources/application.properties`.
 3. **H2 tự động (mặc định khi chạy local):** lưu bền vững tại `${user.home}/.cotyphu-web/data/cotyphu_db` và tự nạp sẵn 40 ô địa danh cùng 4 tài khoản mẫu.
 
-### Bước 2: Chạy Máy Chủ Java (Cổng `8080`)
+### Bước 2: Chạy Máy Chủ Java Mã Hóa TLS 1.3 (HTTPS/WSS Cổng `8443`, Tự chuyển hướng từ `8080`)
 Đóng gói JAR rồi chạy bằng `java -jar` (khuyến nghị trên Windows, tránh lỗi nạp class khi đường dẫn có dấu tiếng Việt/khoảng trắng):
 ```powershell
 cd CoTyPhuWeb\MayChuJava
@@ -52,6 +52,7 @@ cd CoTyPhuWeb\MayChuJava
 $env:COTYPHU_FRONTEND_DIR = "$PWD\..\PhiaNguoiChoi"
 java -XX:+UseSerialGC -Xms64m -Xmx320m -jar target\cotyphu-web-1.0.0.jar
 ```
+*(Nếu muốn chạy chế độ HTTP thường không bật SSL cục bộ, đặt `$env:SSL_ENABLED="false"` và `$env:PORT="8080"`).*
 
 Hoặc chạy trực tiếp bằng Maven (khi đường dẫn không có ký tự đặc biệt):
 ```powershell
@@ -62,7 +63,7 @@ cd CoTyPhuWeb\MayChuJava
 > **Voice chat qua mạng (tùy chọn):** Đặt `TURN_URLS` và `TURN_SECRET` theo hướng dẫn trong `TURN.md`. Nếu không đặt, voice chat chỉ dùng STUN.
 
 ### Bước 3: Mở Trình Duyệt & Trải Nghiệm
-* Truy cập: **http://localhost:8080**
+* Truy cập trực tiếp qua TLS: **https://localhost:8443** (hoặc **http://localhost:8080** sẽ tự động chuyển hướng `307` sang `https://localhost:8443`; lần đầu mở chứng chỉ nội bộ có thể cài tệp `MayChuJava/src/main/resources/keystore/cotyphu-tls.cer` hoặc chọn *Advanced -> Proceed to localhost*).
 * **Tài khoản mẫu có sẵn (Mật khẩu chung: `123456`):**
   * `soixam` (50,000 Xu)
   * `meolaitau` (35,000 Xu)

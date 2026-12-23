@@ -3,6 +3,8 @@ package com.cotyphu.controller;
 import com.cotyphu.dao.TaiKhoanDAO;
 import com.cotyphu.dao.XuDAO;
 import com.cotyphu.model.TaiKhoan;
+import com.cotyphu.websocket.XacThucWebSocket;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,10 +20,12 @@ public class XuController {
 
     private final XuDAO xuDAO;
     private final TaiKhoanDAO taiKhoanDAO;
+    private final XacThucWebSocket xacThucWebSocket;
 
-    public XuController(XuDAO xuDAO, TaiKhoanDAO taiKhoanDAO) {
+    public XuController(XuDAO xuDAO, TaiKhoanDAO taiKhoanDAO, XacThucWebSocket xacThucWebSocket) {
         this.xuDAO = xuDAO;
         this.taiKhoanDAO = taiKhoanDAO;
+        this.xacThucWebSocket = xacThucWebSocket;
     }
 
     @GetMapping("/{maTaiKhoan}")
@@ -88,8 +92,8 @@ public class XuController {
     }
 
     @PostMapping("/mua-nhan-vat")
-    public ResponseEntity<?> muaNhanVat(@RequestBody Map<String, Object> body,
-                                      @SessionAttribute(name = TaiKhoanController.TAI_KHOAN_PHIEN, required = false) Integer maPhien) {
+    public ResponseEntity<?> muaNhanVat(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        Integer maPhien = xacThucWebSocket.xacThucYeuCauHttp(request);
         if (maPhien == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("loi", "Hãy đăng nhập lại để mua nhân vật."));
         }

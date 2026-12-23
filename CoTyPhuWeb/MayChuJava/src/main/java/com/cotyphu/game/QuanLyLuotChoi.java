@@ -177,6 +177,50 @@ public class QuanLyLuotChoi {
                 .anyMatch(nc -> !nc.isLaBot() && maTaiKhoan.equals(nc.getMaTaiKhoan()));
     }
 
+    public boolean laChuPhongHieuLuc(PhongChoi phong, Integer maTaiKhoan) {
+        if (phong == null || maTaiKhoan == null) return false;
+        if (phong.getMaChuPhong() != null) {
+            return phong.getMaChuPhong().equals(maTaiKhoan);
+        }
+        return phong.getDanhSachNguoiChoi().stream()
+                .filter(nc -> !nc.isLaBot() && nc.getMaTaiKhoan() != null)
+                .map(NguoiChoi::getMaTaiKhoan)
+                .findFirst()
+                .map(maTaiKhoan::equals)
+                .orElse(false);
+    }
+
+    public boolean kiemTraQuyenKetThucVan(String maCode, Integer maTaiKhoan, Integer viTriGheThang) {
+        if (maCode == null || maCode.isBlank() || maTaiKhoan == null) return false;
+        String code = maCode.trim().toUpperCase();
+        synchronized (layKhoaPhong(code)) {
+            PhongChoi phong = phongDAO.timTheoMaCode(code).orElse(null);
+            if (phong == null) return false;
+            boolean laThanhVien = phong.getDanhSachNguoiChoi().stream()
+                    .anyMatch(nc -> !nc.isLaBot() && maTaiKhoan.equals(nc.getMaTaiKhoan()));
+            if (!laThanhVien) return false;
+
+            Map<String, Object> snap = trangThaiPhongCache.get(code);
+            int currentSeat = timGheHienTai(phong, snap);
+            if (laNguoiDieuKhienGheHopLe(phong, snap, maTaiKhoan, currentSeat)) {
+                return true;
+            }
+            Integer botCoord = timMaTaiKhoanDieuPhoiBot(phong, snap);
+            if (maTaiKhoan.equals(botCoord)) {
+                return true;
+            }
+            if (viTriGheThang != null && kiemTraQuyenSoHuuGhe(code, maTaiKhoan, viTriGheThang) && snap != null) {
+                if (snap.get("players") instanceof List<?> rawPlayers) {
+                    long aliveCount = rawPlayers.stream()
+                            .filter(item -> item instanceof Map<?, ?> m && !Boolean.TRUE.equals(m.get("isBankrupt")))
+                            .count();
+                    return aliveCount <= 1;
+                }
+            }
+            return false;
+        }
+    }
+
     public boolean kiemTraQuyenSoHuuGhe(String maCode, Integer maTaiKhoan, int seat) {
         if (maCode == null || maCode.isBlank()) return false;
         String code = maCode.trim().toUpperCase();

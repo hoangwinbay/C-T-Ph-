@@ -35,6 +35,7 @@ public class CauHinhWebSocket implements WebSocketConfigurer {
 
     private static final Logger log = LoggerFactory.getLogger(CauHinhWebSocket.class);
     private static final int MAX_BUFFER_BYTES = 64 * 1024;
+    private static final long MAX_IDLE_TIMEOUT_MS = 180_000L;
 
     private final XuLyWebSocket xuLyWebSocket;
     private final XacThucWebSocket xacThucWebSocket;
@@ -59,6 +60,7 @@ public class CauHinhWebSocket implements WebSocketConfigurer {
             if (attr instanceof ServerContainer container) {
                 container.setDefaultMaxTextMessageBufferSize(MAX_BUFFER_BYTES);
                 container.setDefaultMaxBinaryMessageBufferSize(MAX_BUFFER_BYTES);
+                container.setDefaultMaxSessionIdleTimeout(MAX_IDLE_TIMEOUT_MS);
             }
         };
     }
@@ -66,7 +68,7 @@ public class CauHinhWebSocket implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(xuLyWebSocket, "/ws/cotyphu")
-                // Kiểm tra Origin động và xác thực người dùng chặt chẽ trong HandshakeInterceptor.
+                // Kiểm tra Origin động, hạn ngạch kết nối và xác thực người dùng chặt chẽ trong HandshakeInterceptor.
                 .setAllowedOriginPatterns("*")
                 .addInterceptors(new XacThucHandshakeInterceptor());
     }
@@ -83,14 +85,26 @@ public class CauHinhWebSocket implements WebSocketConfigurer {
                 return false;
             }
 
-            Integer maTk = xacThucDanhTinh(request);
+            String[] tokenUsedHolder = new String[1];
+            Integer maTk = xacThucDanhTinh(request, tokenUsedHolder);
             if (maTk == null) {
                 log.warn("WS_REJECT_UNAUTH uri={}", request.getURI().getPath());
                 response.setStatusCode(HttpStatus.UNAUTHORIZED);
                 return false;
             }
 
+            String clientIp = layDiaChiIp(request);
+            if (!xuLyWebSocket.choPhepMoKetNoiMoi(maTk, clientIp)) {
+                log.warn("WS_REJECT_CONN_LIMIT tk={} ip={}", maTk, clientIp);
+                response.setStatusCode(HttpStatus.TOO_MANY_REQUESTS);
+                return false;
+            }
+
             attributes.put(XacThucWebSocket.ATTR_MA_TAI_KHOAN, maTk);
+            attributes.put(XacThucWebSocket.ATTR_CLIENT_IP, clientIp);
+            if (tokenUsedHolder[0] != null) {
+                attributes.put(XacThucWebSocket.ATTR_WS_TOKEN, tokenUsedHolder[0]);
+            }
             return true;
         }
 
@@ -99,6 +113,17 @@ public class CauHinhWebSocket implements WebSocketConfigurer {
                                    WebSocketHandler wsHandler, Exception exception) {
             // Không cần xử lý thêm.
         }
+    }
+
+    private String layDiaChiIp(ServerHttpRequest request) {
+        String xff = request.getHeaders().getFirst("X-Forwarded-For");
+        if (xff != null && !xff.isBlank()) {
+            return xff.split(",")[0].trim();
+        }
+        if (request.getRemoteAddress() != null && request.getRemoteAddress().getAddress() != null) {
+            return request.getRemoteAddress().getAddress().getHostAddress();
+        }
+        return "unknown";
     }
 
     private boolean originHopLe(ServerHttpRequest request) {
@@ -121,6 +146,12 @@ public class CauHinhWebSocket implements WebSocketConfigurer {
         if (originHost == null || originHost.isBlank()) {
             return false;
         }
+        if (request instanceof ServletServerHttpRequest servletReq && servletReq.getServletRequest().isSecure()) {
+            // Chống tấn công hạ cấp giao thức (Downgrade Attack): kết nối wss:// chỉ chấp nhận Origin https://
+            if (!"https".equalsIgnoreCase(originUri.getScheme())) {
+                return false;
+            }
+        }
         String fwdHost = layHostChinh(request.getHeaders().getFirst("X-Forwarded-Host"));
         String reqHost = layHostChinh(request.getHeaders().getFirst(HttpHeaders.HOST));
         return originHost.equalsIgnoreCase(fwdHost) || originHost.equalsIgnoreCase(reqHost);
@@ -137,11 +168,15 @@ public class CauHinhWebSocket implements WebSocketConfigurer {
         return colon > 0 ? first.substring(0, colon) : first;
     }
 
-    private Integer xacThucDanhTinh(ServerHttpRequest request) {
+    private Integer xacThucDanhTinh(ServerHttpRequest request, String[] tokenUsedHolder) {
         // Ưu tiên wsToken do máy chủ cấp theo từng lần đăng nhập (an toàn cho nhiều tab trên cùng trình duyệt).
         String wsToken = layQueryParam(request.getURI(), "wsToken");
+        if (wsToken == null || wsToken.isBlank()) {
+            wsToken = request.getHeaders().getFirst(XacThucWebSocket.HEADER_WS_TOKEN);
+        }
         Integer tkTuToken = xacThucWebSocket.xacThucToken(wsToken);
         if (tkTuToken != null) {
+            if (tokenUsedHolder != null) tokenUsedHolder[0] = wsToken.trim();
             return tkTuToken;
         }
         if (request instanceof ServletServerHttpRequest servletReq) {

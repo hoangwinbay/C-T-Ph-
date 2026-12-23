@@ -1,7 +1,9 @@
 package com.cotyphu.dao;
 
+import com.cotyphu.config.MaHoaDuLieuAes;
 import com.cotyphu.model.NguoiChoi;
 import com.cotyphu.model.PhongChoi;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -26,9 +28,17 @@ public class PhongDAO {
 
     private final TaiKhoanDAO taiKhoanDAO;
 
+    private final MaHoaDuLieuAes maHoaDuLieuAes;
+
     public PhongDAO(JdbcTemplate jdbc, TaiKhoanDAO taiKhoanDAO) {
+        this(jdbc, taiKhoanDAO, new MaHoaDuLieuAes());
+    }
+
+    @Autowired
+    public PhongDAO(JdbcTemplate jdbc, TaiKhoanDAO taiKhoanDAO, MaHoaDuLieuAes maHoaDuLieuAes) {
         this.jdbc = jdbc;
         this.taiKhoanDAO = taiKhoanDAO;
+        this.maHoaDuLieuAes = maHoaDuLieuAes;
     }
 
     private final RowMapper<PhongChoi> phongMapper = (rs, rowNum) -> {
@@ -136,7 +146,8 @@ public class PhongDAO {
                     new String[]{"ma_phong"});
             ps.setString(1, code);
             ps.setString(2, (tenPhong == null || tenPhong.isBlank()) ? ("DOI".equals(cheDo) ? "Phòng Đấu Đội" : "Phòng Đấu Đơn") : tenPhong.trim());
-            ps.setString(3, (matKhau == null || matKhau.isBlank()) ? null : matKhau.trim());
+            String matKhauMaHoa = (matKhau == null || matKhau.isBlank()) ? null : maHoaDuLieuAes.maHoa(matKhau.trim());
+            ps.setString(3, matKhauMaHoa);
             if (maChuPhong != null) ps.setInt(4, maChuPhong); else ps.setNull(4, Types.INTEGER);
             ps.setString(5, tenChuPhong);
             ps.setInt(6, maxP);
