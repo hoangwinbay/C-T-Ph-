@@ -1,37 +1,26 @@
 -- =====================================================================
 -- TỶ PHÚ ĐẤT VIỆT 3D - HÀNH TRÌNH DI SẢN
 -- Tệp: TaoBang.sql
--- Mô tả: Khởi tạo 8 bảng dữ liệu cốt lõi khớp với tầng Model/DAO Java
+-- Mô tả: Khởi tạo trọn bộ 12 bảng dữ liệu chuẩn hóa khớp 100% với tầng Model/DAO Java
+-- Thứ tự chạy: 1. TaoCoSoDuLieu.sql -> 2. TaoBang.sql -> 3. DuLieuDiaDanh.sql -> 4. DuLieuXuBanDau.sql
 -- =====================================================================
 
 USE CoTyPhuDB;
--- 11. Bảng Âm Thanh Lồng Tiếng Nhân Vật
-CREATE TABLE dbo.AmThanhNhanVat (
-    ma_nhan_vat      INT           PRIMARY KEY,
-    ten_nhan_vat     NVARCHAR(100) NOT NULL,
-    am_thanh_nhay    NVARCHAR(MAX) NOT NULL,
-    am_thanh_dap_dat NVARCHAR(MAX) NOT NULL
-);
 GO
 
+-- Xóa các bảng cũ theo đúng thứ tự phụ thuộc khóa ngoại (bảng con trước, bảng cha sau)
+IF OBJECT_ID(N'dbo.NhanVatCuaHang', N'U') IS NOT NULL DROP TABLE dbo.NhanVatCuaHang;
 IF OBJECT_ID(N'dbo.AmThanhNhanVat', N'U') IS NOT NULL DROP TABLE dbo.AmThanhNhanVat;
-IF OBJECT_ID(N'dbo.LoiMoiPhong', N'U') IS NOT NULL DROP TABLE dbo.LoiMoiPhong;
-IF OBJECT_ID(N'dbo.BanBe', N'U') IS NOT NULL DROP TABLE dbo.BanBe;
-IF OBJECT_ID(N'dbo.LichSuChoi', N'U') IS NOT NULL DROP TABLE dbo.LichSuChoi;
-IF OBJECT_ID(N'dbo.TaiSan', N'U') IS NOT NULL DROP TABLE dbo.TaiSan;
-IF OBJECT_ID(N'dbo.VanChoi', N'U') IS NOT NULL DROP TABLE dbo.VanChoi;
-IF OBJECT_ID(N'dbo.NguoiChoi', N'U') IS NOT NULL DROP TABLE dbo.NguoiChoi;
-IF OBJECT_ID(N'dbo.PhongChoi', N'U') IS NOT NULL DROP TABLE dbo.PhongChoi;
-IF OBJECT_ID(N'dbo.GiaoDichXu', N'U') IS NOT NULL DROP TABLE dbo.GiaoDichXu;
-IF OBJECT_ID(N'dbo.DiaDanh', N'U') IS NOT NULL DROP TABLE dbo.DiaDanh;
-IF OBJECT_ID(N'dbo.TaiKhoan', N'U') IS NOT NULL DROP TABLE dbo.TaiKhoan;
--- 11. Bảng Âm Thanh Lồng Tiếng Nhân Vật
-CREATE TABLE dbo.AmThanhNhanVat (
-    ma_nhan_vat      INT           PRIMARY KEY,
-    ten_nhan_vat     NVARCHAR(100) NOT NULL,
-    am_thanh_nhay    NVARCHAR(MAX) NOT NULL,
-    am_thanh_dap_dat NVARCHAR(MAX) NOT NULL
-);
+IF OBJECT_ID(N'dbo.LoiMoiPhong', N'U')    IS NOT NULL DROP TABLE dbo.LoiMoiPhong;
+IF OBJECT_ID(N'dbo.BanBe', N'U')          IS NOT NULL DROP TABLE dbo.BanBe;
+IF OBJECT_ID(N'dbo.LichSuChoi', N'U')     IS NOT NULL DROP TABLE dbo.LichSuChoi;
+IF OBJECT_ID(N'dbo.TaiSan', N'U')         IS NOT NULL DROP TABLE dbo.TaiSan;
+IF OBJECT_ID(N'dbo.VanChoi', N'U')        IS NOT NULL DROP TABLE dbo.VanChoi;
+IF OBJECT_ID(N'dbo.NguoiChoi', N'U')      IS NOT NULL DROP TABLE dbo.NguoiChoi;
+IF OBJECT_ID(N'dbo.PhongChoi', N'U')      IS NOT NULL DROP TABLE dbo.PhongChoi;
+IF OBJECT_ID(N'dbo.GiaoDichXu', N'U')     IS NOT NULL DROP TABLE dbo.GiaoDichXu;
+IF OBJECT_ID(N'dbo.DiaDanh', N'U')        IS NOT NULL DROP TABLE dbo.DiaDanh;
+IF OBJECT_ID(N'dbo.TaiKhoan', N'U')       IS NOT NULL DROP TABLE dbo.TaiKhoan;
 GO
 
 -- 1. Bảng Tài Khoản Người Dùng
@@ -44,7 +33,7 @@ CREATE TABLE dbo.TaiKhoan (
     nhan_vat_mac_dinh  INT           NOT NULL DEFAULT 0,
     nhan_vat_so_huu    NVARCHAR(100) NOT NULL DEFAULT N'0,1,2,3',
     anh_dai_dien       NVARCHAR(MAX) NULL,
-    so_du_xu           BIGINT        NOT NULL DEFAULT 20000,
+    so_du_xu           BIGINT        NOT NULL DEFAULT 25000 CHECK (so_du_xu >= 0),
     so_tran_thang      INT           NOT NULL DEFAULT 0,
     so_tran_choi       INT           NOT NULL DEFAULT 0,
     ngay_diem_danh     DATE          NULL,
@@ -68,7 +57,7 @@ CREATE TABLE dbo.DiaDanh (
     mo_ta                 NVARCHAR(300) NULL
 );
 
--- 3. Bảng Phòng Chơi
+-- 3. Bảng Phòng Chơi (Hỗ trợ Đấu Đơn 'DON' & Đấu Đội 2v2 'DOI')
 CREATE TABLE dbo.PhongChoi (
     ma_phong             INT IDENTITY(1,1) PRIMARY KEY,
     ma_code              NVARCHAR(12)  NOT NULL UNIQUE,
@@ -76,8 +65,8 @@ CREATE TABLE dbo.PhongChoi (
     mat_khau_phong       NVARCHAR(60)  NULL,
     ma_chu_phong         INT           NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
     ten_chu_phong        NVARCHAR(100) NOT NULL,
-    so_nguoi_toi_da      INT           NOT NULL DEFAULT 4,
-    muc_cuoc_xu          BIGINT        NOT NULL DEFAULT 1000,
+    so_nguoi_toi_da      INT           NOT NULL DEFAULT 4 CHECK (so_nguoi_toi_da BETWEEN 2 AND 4),
+    muc_cuoc_xu          BIGINT        NOT NULL DEFAULT 1000 CHECK (muc_cuoc_xu >= 0),
     von_khoi_diem        INT           NOT NULL DEFAULT 15000,
     thoi_gian_tran_phut  INT           NOT NULL DEFAULT 20,
     cho_phep_bot         BIT           NOT NULL DEFAULT 1,
@@ -94,7 +83,7 @@ CREATE TABLE dbo.NguoiChoi (
     ma_tai_khoan    INT           NULL REFERENCES dbo.TaiKhoan(ma_tai_khoan),
     ten_hien_thi    NVARCHAR(100) NOT NULL,
     la_bot          BIT           NOT NULL DEFAULT 0,
-    vi_tri_ghe      INT           NOT NULL,
+    vi_tri_ghe      INT           NOT NULL CHECK (vi_tri_ghe BETWEEN 0 AND 3),
     nhan_vat        INT           NOT NULL DEFAULT 0,
     san_sang        BIT           NOT NULL DEFAULT 1,
     tien_mat        INT           NOT NULL DEFAULT 15000,
@@ -181,6 +170,7 @@ CREATE TABLE dbo.LoiMoiPhong (
     trang_thai     NVARCHAR(20)  NOT NULL DEFAULT N'CHO',
     ngay_tao       DATETIME2     NOT NULL DEFAULT SYSDATETIME()
 );
+
 -- 11. Bảng Âm Thanh Lồng Tiếng Nhân Vật
 CREATE TABLE dbo.AmThanhNhanVat (
     ma_nhan_vat      INT           PRIMARY KEY,
@@ -188,4 +178,20 @@ CREATE TABLE dbo.AmThanhNhanVat (
     am_thanh_nhay    NVARCHAR(MAX) NOT NULL,
     am_thanh_dap_dat NVARCHAR(MAX) NOT NULL
 );
+
+-- 12. Bảng Danh Mục Nhân Vật Mở Khóa Trong Cửa Hàng
+CREATE TABLE dbo.NhanVatCuaHang (
+    ma_nhan_vat   INT           PRIMARY KEY,
+    ten_nhan_vat  NVARCHAR(100) NOT NULL,
+    gia_xu        BIGINT        NOT NULL CHECK (gia_xu > 0)
+);
+GO
+
+-- Các chỉ mục tối ưu truy vấn phòng chơi, bạn bè và lịch sử giao dịch
+CREATE INDEX IX_PhongChoi_TrangThai_CongBo ON dbo.PhongChoi(trang_thai, cong_bo);
+CREATE INDEX IX_NguoiChoi_MaPhong_Ghe      ON dbo.NguoiChoi(ma_phong, vi_tri_ghe);
+CREATE INDEX IX_GiaoDichXu_TaiKhoan        ON dbo.GiaoDichXu(ma_tai_khoan, ma_giao_dich DESC);
+CREATE INDEX IX_LichSuChoi_TaiKhoan        ON dbo.LichSuChoi(ma_tai_khoan, ma_lich_su DESC);
+CREATE INDEX IX_BanBe_CapTaiKhoan          ON dbo.BanBe(ma_nguoi_gui, ma_nguoi_nhan, trang_thai);
+CREATE INDEX IX_LoiMoiPhong_NguoiNhan      ON dbo.LoiMoiPhong(ma_nguoi_nhan, trang_thai);
 GO

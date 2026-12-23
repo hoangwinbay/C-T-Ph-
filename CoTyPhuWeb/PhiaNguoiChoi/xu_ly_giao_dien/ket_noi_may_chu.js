@@ -135,8 +135,13 @@
 
   async function goiApi(duongDan, tuyChon = {}) {
     const url = duongDan.startsWith('http') ? duongDan : `${API_GOC}${duongDan}`;
-    const headers = Object.assign({ 'Content-Type': 'application/json' }, tuyChon.headers || {});
-    const cauHinh = Object.assign({}, tuyChon, { headers });
+    const tk = layTaiKhoanHienTai();
+    const baseHeaders = { 'Content-Type': 'application/json' };
+    if (tk && tk.wsToken) {
+      baseHeaders['X-WS-Token'] = String(tk.wsToken);
+    }
+    const headers = Object.assign(baseHeaders, tuyChon.headers || {});
+    const cauHinh = Object.assign({ credentials: 'same-origin' }, tuyChon, { headers });
     if (cauHinh.body && typeof cauHinh.body !== 'string') {
       cauHinh.body = JSON.stringify(cauHinh.body);
     }
@@ -947,10 +952,19 @@
     let ws = null;
     let daDongChuDong = false;
     let timerKetNoiLai = null;
+    let timerHeartbeat = null;
     let soLanLoiLienTiep = 0;
+
+    const dungHeartbeat = () => {
+      if (timerHeartbeat) {
+        clearInterval(timerHeartbeat);
+        timerHeartbeat = null;
+      }
+    };
 
     const moKetNoi = () => {
       if (daDongChuDong) return;
+      dungHeartbeat();
       const params = new URLSearchParams({ phong: code });
       const wsToken = layWsToken();
       if (wsToken) params.set('wsToken', wsToken);
@@ -964,17 +978,23 @@
       ws.onopen = () => {
         soLanLoiLienTiep = 0;
         gui({ loai: 'DANG_KY_PHONG', maCode: code });
+        dungHeartbeat();
+        timerHeartbeat = setInterval(() => {
+          gui({ loai: 'PING' });
+        }, 25000);
         if (xuLySuKien.khiKetNoi) xuLySuKien.khiKetNoi(code);
       };
 
       ws.onmessage = (ev) => {
         try {
           const data = JSON.parse(ev.data);
+          if (data && data.loai === 'PONG') return;
           if (xuLySuKien.khiNhanThongDiep) xuLySuKien.khiNhanThongDiep(data);
         } catch (_) {}
       };
 
       ws.onclose = (ev) => {
+        dungHeartbeat();
         if (xuLySuKien.khiMatKetNoi) xuLySuKien.khiMatKetNoi();
         if (ev && ev.code === 1008) {
           daDongChuDong = true;
@@ -997,6 +1017,7 @@
 
     const dong = () => {
       daDongChuDong = true;
+      dungHeartbeat();
       if (timerKetNoiLai) clearTimeout(timerKetNoiLai);
       if (ws) {
         try { ws.close(); } catch (_) {}

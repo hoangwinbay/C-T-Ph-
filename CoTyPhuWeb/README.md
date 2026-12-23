@@ -29,7 +29,7 @@ Hệ thống trò chơi **Cờ Tỷ Phú Việt Nam 3D** trực tuyến được
     │   ├── src/main/resources/        # application.properties & thư viện tĩnh 3D (/static/libs)
     │   ├── src/test/                  # 3 bộ kiểm thử JUnit 5 (Đăng nhập, Luật chơi & Ví Xu, Đồng bộ WebSocket)
     │   └── pom.xml
-    ├── CoSoDuLieu/                    # 4 kịch bản SQL khởi tạo CSDL (11 bảng, 40 địa danh & 4 tài khoản mẫu)
+    ├── CoSoDuLieu/                    # 4 kịch bản SQL khởi tạo CSDL (12 bảng, 40 địa danh, 4 linh vật shop & 4 tài khoản mẫu)
     ├── TURN.md                        # Hướng dẫn dựng máy chủ coturn cho voice chat nhóm
     └── README.md
 ```

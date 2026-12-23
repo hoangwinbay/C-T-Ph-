@@ -3,6 +3,7 @@ package com.cotyphu.controller;
 import com.cotyphu.dao.TaiKhoanDAO;
 import com.cotyphu.model.TaiKhoan;
 import com.cotyphu.websocket.XacThucWebSocket;
+import com.cotyphu.websocket.XuLyWebSocket;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +20,14 @@ public class TaiKhoanController {
 
     private final TaiKhoanDAO taiKhoanDAO;
     private final XacThucWebSocket xacThucWebSocket;
+    private final XuLyWebSocket xuLyWebSocket;
 
-    public TaiKhoanController(TaiKhoanDAO taiKhoanDAO, XacThucWebSocket xacThucWebSocket) {
+    public TaiKhoanController(TaiKhoanDAO taiKhoanDAO,
+                              XacThucWebSocket xacThucWebSocket,
+                              XuLyWebSocket xuLyWebSocket) {
         this.taiKhoanDAO = taiKhoanDAO;
         this.xacThucWebSocket = xacThucWebSocket;
+        this.xuLyWebSocket = xuLyWebSocket;
     }
 
     @PostMapping("/dang-ky")
@@ -79,21 +84,33 @@ public class TaiKhoanController {
     public ResponseEntity<Void> dangXuat(HttpServletRequest request,
                                          @RequestHeader(name = XacThucWebSocket.HEADER_WS_TOKEN, required = false) String wsToken) {
         xacThucWebSocket.thuHoiToken(wsToken);
+        xuLyWebSocket.dongPhienTheoToken(wsToken);
         var phien = request.getSession(false);
         if (phien != null) phien.invalidate();
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{maTaiKhoan}")
-    public ResponseEntity<?> layThongTin(@PathVariable int maTaiKhoan) {
+    public ResponseEntity<?> layThongTin(@PathVariable int maTaiKhoan, HttpServletRequest request) {
+        Integer maNguoiGoi = xacThucWebSocket.xacThucYeuCauHttp(request);
+        String headerToken = request != null ? request.getHeader(XacThucWebSocket.HEADER_WS_TOKEN) : null;
         return taiKhoanDAO.timTheoMa(maTaiKhoan)
-                .<ResponseEntity<?>>map(tk -> ResponseEntity.ok(anMatKhau(tk)))
+                .<ResponseEntity<?>>map(tk -> {
+                    TaiKhoan safe = anMatKhau(tk);
+                    if (Integer.valueOf(maTaiKhoan).equals(maNguoiGoi)
+                            && (headerToken == null || xacThucWebSocket.xacThucToken(headerToken) == null)) {
+                        safe.setWsToken(xacThucWebSocket.capToken(maTaiKhoan));
+                    }
+                    return ResponseEntity.ok(safe);
+                })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("loi", "Không tìm thấy tài khoản")));
     }
 
     @PutMapping("/{maTaiKhoan}/nhan-vat")
-    public ResponseEntity<?> doiNhanVat(@PathVariable int maTaiKhoan, @RequestBody Map<String, Object> body,
-                                      @SessionAttribute(name = TAI_KHOAN_PHIEN, required = false) Integer maPhien) {
+    public ResponseEntity<?> doiNhanVat(@PathVariable int maTaiKhoan,
+                                        @RequestBody Map<String, Object> body,
+                                        HttpServletRequest request) {
+        Integer maPhien = xacThucWebSocket.xacThucYeuCauHttp(request);
         if (!(body.get("nhanVat") instanceof Integer nhanVat)) {
             return ResponseEntity.badRequest().body(Map.of("loi", "Mã nhân vật không hợp lệ."));
         }
@@ -105,11 +122,17 @@ public class TaiKhoanController {
                     .body(Map.of("loi", "Bạn chưa sở hữu nhân vật này, hãy mua trong Cửa Hàng!"));
         }
         taiKhoanDAO.capNhatNhanVat(maTaiKhoan, nhanVat);
-        return layThongTin(maTaiKhoan);
+        return layThongTin(maTaiKhoan, request);
     }
 
     @PutMapping("/{maTaiKhoan}/anh-dai-dien")
-    public ResponseEntity<?> doiAnhDaiDien(@PathVariable int maTaiKhoan, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> doiAnhDaiDien(@PathVariable int maTaiKhoan,
+                                           @RequestBody Map<String, Object> body,
+                                           HttpServletRequest request) {
+        Integer maPhien = xacThucWebSocket.xacThucYeuCauHttp(request);
+        if (maPhien != null && !Integer.valueOf(maTaiKhoan).equals(maPhien)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("loi", "Không có quyền đổi ảnh đại diện của tài khoản khác."));
+        }
         Object raw = body.get("anhDaiDien");
         String dataUrl = raw == null ? null : String.valueOf(raw).trim();
         if (dataUrl != null && !dataUrl.isEmpty()) {
@@ -120,7 +143,7 @@ public class TaiKhoanController {
             dataUrl = null;
         }
         taiKhoanDAO.capNhatAnhDaiDien(maTaiKhoan, dataUrl);
-        return layThongTin(maTaiKhoan);
+        return layThongTin(maTaiKhoan, request);
     }
 
     public static TaiKhoan anMatKhau(TaiKhoan goc) {

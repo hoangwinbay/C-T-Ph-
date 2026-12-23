@@ -7,6 +7,7 @@
 USE CoTyPhuDB;
 GO
 
+IF OBJECT_ID(N'dbo.TaiSan', N'U') IS NOT NULL DELETE FROM dbo.TaiSan;
 DELETE FROM dbo.DiaDanh;
 GO
 

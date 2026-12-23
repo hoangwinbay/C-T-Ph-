@@ -1,6 +1,8 @@
 package com.cotyphu.controller;
 
 import com.cotyphu.dao.PhongDAO;
+import com.cotyphu.websocket.XacThucWebSocket;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -18,21 +20,25 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @RestController
 public class TurnController {
     private final PhongDAO rooms;
+    private final XacThucWebSocket xacThucWebSocket;
     private final String urls;
     private final String secret;
 
-    public TurnController(PhongDAO rooms, @Value("${TURN_URLS:}") String urls,
+    public TurnController(PhongDAO rooms,
+                          XacThucWebSocket xacThucWebSocket,
+                          @Value("${TURN_URLS:}") String urls,
                           @Value("${TURN_SECRET:}") String secret) {
         this.rooms = rooms;
+        this.xacThucWebSocket = xacThucWebSocket;
         this.urls = urls.trim();
         this.secret = secret;
     }
 
     @GetMapping("/api/phong/{code}/turn")
-    public ResponseEntity<?> credentials(@PathVariable String code,
-            @SessionAttribute(name = TaiKhoanController.TAI_KHOAN_PHIEN, required = false) Integer user)
+    public ResponseEntity<?> credentials(@PathVariable String code, HttpServletRequest request)
             throws GeneralSecurityException {
         if (urls.isEmpty() || secret.isBlank()) return ResponseEntity.noContent().build();
+        Integer user = xacThucWebSocket.xacThucYeuCauHttp(request);
         if (user == null || rooms.timTheoMaCode(code).stream()
                 .flatMap(room -> room.getDanhSachNguoiChoi().stream())
                 .noneMatch(player -> !player.isLaBot() && user.equals(player.getMaTaiKhoan()))) {
